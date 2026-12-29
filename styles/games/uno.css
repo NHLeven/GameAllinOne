@@ -1,4 +1,4 @@
-/* Bài Đổi Màu (UNO) — Scoped Bright Sky-Teal Tabletop & Glossy Diorama Card Styles */
+/* Bài Đổi Màu (UNO) — Capote Golden-Hour Boteco Comic-Poster Styles */
 
 .game-uno {
   width: 100%;
@@ -13,41 +13,61 @@
   -webkit-user-select: none;
   touch-action: manipulation;
 
-  --uno-red: #EF4444;
-  --uno-red-deep: #DC2626;
-  --uno-jade: #16B368;
-  --uno-jade-deep: #0F9456;
-  --uno-gold: #F59E0B;
-  --uno-gold-deep: #B45309;
-  --uno-blue: #2394F7;
-  --uno-blue-deep: #1475CE;
-  --uno-wild: #1B2432;
-  --uno-cream: #FFFFFF;
+  --uno-ink: #1E1510;
+  --uno-cream: #FFF7E6;
+  --uno-cream-deep: #F6E6C4;
+  --uno-red: #DF2A22;
+  --uno-red-bright: #F24B42;
+  --uno-red-deep: #A81B15;
+  --uno-jade: #1F9D55;
+  --uno-jade-bright: #2EC26E;
+  --uno-jade-deep: #146941;
+  --uno-gold: #F4B41A;
+  --uno-gold-bright: #FFD046;
+  --uno-gold-deep: #9A6000;
+  --uno-blue: #1D6FE0;
+  --uno-blue-bright: #3B8DF2;
+  --uno-blue-deep: #134FA3;
+  --uno-wild: #1E1510;
+  --uno-lime: #2EE63E;
+  --uno-lime-glow: rgba(46, 230, 62, 0.55);
 
-  --uno-felt-1: #36D6AE;
-  --uno-felt-2: #12A391;
-  --uno-felt-rim: #FFFFFF;
-  --uno-felt-lip: #0E7A74;
-  --uno-card-shadow: rgba(23, 52, 92, 0.22);
+  --uno-felt-1: #1E8E5A;
+  --uno-felt-2: #146941;
+  --uno-felt-rim: #1E1510;
+  --uno-felt-inner: rgba(244, 180, 26, 0.42);
+  --uno-surface: #FFF7E6;
+  --uno-surface-alt: #FBEBD0;
+  --uno-card-shadow: rgba(30, 21, 16, 0.3);
 }
 
 [data-theme="dark"] .game-uno {
-  --uno-red: #F05252;
-  --uno-red-deep: #C82D2D;
-  --uno-jade: #22C97A;
-  --uno-jade-deep: #13965A;
-  --uno-gold: #FBBF24;
-  --uno-gold-deep: #A16207;
-  --uno-blue: #4DA8FF;
-  --uno-blue-deep: #1D6FB8;
-  --uno-wild: #132033;
-  --uno-cream: #F2F7FF;
+  --uno-ink: #0E0A10;
+  --uno-cream: #FFF4E2;
+  --uno-cream-deep: #2E2533;
+  --uno-red: #E84038;
+  --uno-red-bright: #FF625A;
+  --uno-red-deep: #A81E18;
+  --uno-jade: #22B866;
+  --uno-jade-bright: #3AD67F;
+  --uno-jade-deep: #146E3D;
+  --uno-gold: #FFC132;
+  --uno-gold-bright: #FFD866;
+  --uno-gold-deep: #9E6500;
+  --uno-blue: #2F80EC;
+  --uno-blue-bright: #5DA2FF;
+  --uno-blue-deep: #1752A6;
+  --uno-wild: #231D26;
+  --uno-lime: #2EE63E;
+  --uno-lime-glow: rgba(46, 230, 62, 0.6);
 
-  --uno-felt-1: #18645E;
-  --uno-felt-2: #0D3A40;
-  --uno-felt-rim: #3E6D82;
-  --uno-felt-lip: #08242A;
-  --uno-card-shadow: rgba(4, 10, 22, 0.54);
+  --uno-felt-1: #176946;
+  --uno-felt-2: #0E3F2C;
+  --uno-felt-rim: #3B4B63;
+  --uno-felt-inner: rgba(255, 193, 50, 0.3);
+  --uno-surface: #231D26;
+  --uno-surface-alt: #2E2533;
+  --uno-card-shadow: rgba(6, 4, 10, 0.58);
 }
 
 .game-uno .uno-root {
@@ -60,7 +80,7 @@
   display: flex;
   flex-direction: column;
   gap: clamp(6px, 1.4cqh, 10px);
-  padding: 2px 0 4px;
+  padding: 2px 0 6px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -69,11 +89,18 @@
   margin: auto;
   padding: 16px 20px;
   border-radius: var(--radius-md, 14px);
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background: var(--uno-surface);
+  border: 2px solid var(--uno-ink);
+  color: var(--uno-ink);
   font-size: 0.88rem;
-  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--uno-ink);
+}
+
+[data-theme="dark"] .game-uno .uno-loading {
+  border-color: #3B4B63;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #0E0A10;
 }
 
 /* 1. Opponent Strip */
@@ -83,7 +110,7 @@
   align-items: stretch;
   justify-content: center;
   gap: 6px;
-  padding: 0 4px;
+  padding: 2px 4px 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -101,17 +128,28 @@
   gap: 6px;
   padding: 6px 8px;
   border-radius: 14px;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  background: var(--uno-surface);
+  border: 2px solid var(--uno-ink);
+  box-shadow: 0 3px 0 var(--uno-ink);
   position: relative;
   box-sizing: border-box;
 }
 
+[data-theme="dark"] .game-uno .uno-opp-pill {
+  border-color: #3B4B63;
+  box-shadow: 0 3px 0 #0E0A10;
+}
+
 .game-uno .uno-opp-pill.is-turn {
-  border-color: var(--accent-brass);
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 2px var(--accent-brass-soft), var(--shadow-sm);
+  background: #FFF1C2;
+  border-color: var(--uno-ink);
+  box-shadow: 0 0 0 2px var(--uno-gold), 0 3px 0 var(--uno-ink);
+}
+
+[data-theme="dark"] .game-uno .uno-opp-pill.is-turn {
+  background: #33293A;
+  border-color: var(--uno-gold);
+  box-shadow: 0 0 0 1px var(--uno-gold), 0 3px 0 #0E0A10;
 }
 
 .game-uno .uno-opp-avatar {
@@ -119,14 +157,20 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--bg-elevated);
-  border: 1.5px solid var(--border-subtle);
+  background: var(--uno-gold);
+  border: 2px solid var(--uno-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: var(--uno-ink);
+}
+
+[data-theme="dark"] .game-uno .uno-opp-avatar {
+  background: var(--uno-surface-alt);
+  border-color: var(--uno-gold);
+  color: #FFF4E2;
 }
 
 .game-uno .uno-opp-info {
@@ -139,17 +183,25 @@
 
 .game-uno .uno-opp-name {
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: var(--uno-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+[data-theme="dark"] .game-uno .uno-opp-name {
+  color: #FFF4E2;
+}
+
 .game-uno .uno-opp-count {
   font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-weight: 700;
+  color: #5C4636;
+}
+
+[data-theme="dark"] .game-uno .uno-opp-count {
+  color: #C9BCA8;
 }
 
 .game-uno .uno-opp-tag {
@@ -159,46 +211,47 @@
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--uno-red);
-  color: #FFFFFF;
+  border: 1.5px solid var(--uno-ink);
+  color: var(--uno-cream);
 }
 
 .game-uno .uno-catch-btn {
   flex: 0 0 auto;
-  border: 0;
+  border: 2px solid var(--uno-ink);
   border-radius: 999px;
   padding: 4px 8px;
   min-height: 26px;
   background: var(--uno-red);
-  color: #FFFFFF;
+  color: var(--uno-cream);
   font-family: var(--font-sans);
   font-size: 0.66rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 2px 0 var(--uno-ink);
   animation: uno-pulse-btn 1s ease-in-out infinite;
 }
 
-/* 2. Bright Sky-Teal / Emerald Felt Tabletop Center */
+/* 2. Warm Sunlit Boteco Emerald Bar-Green Felt Tabletop Center */
 .game-uno .uno-table {
   position: relative;
   flex: 1 1 auto;
-  min-height: 150px;
+  min-height: 158px;
   margin: 0 4px;
-  border-radius: 26px;
-  background: radial-gradient(ellipse at 50% 34%, var(--uno-felt-1), var(--uno-felt-2));
-  border: 3.5px solid var(--uno-felt-rim);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 50% 34%, var(--uno-felt-1) 0%, var(--uno-felt-2) 100%);
+  border: 2.5px solid var(--uno-felt-rim);
   box-shadow:
-    inset 0 2px 14px rgba(10, 82, 82, 0.2),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.35),
-    0 4px 0 var(--uno-felt-lip),
-    var(--shadow-md);
+    inset 0 2px 16px rgba(10, 46, 28, 0.32),
+    inset 0 0 0 3px var(--uno-felt-inner),
+    0 4px 0 var(--uno-ink);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2cqh, 14px);
+  gap: clamp(8px, 1.8cqh, 14px);
   overflow: hidden;
-  padding: 12px;
+  padding: 14px 12px 12px;
   box-sizing: border-box;
 }
 
@@ -207,7 +260,7 @@
   width: min(74%, 220px);
   aspect-ratio: 1;
   pointer-events: none;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 247, 230, 0.52);
   animation: uno-spin-cw 18s linear infinite;
 }
 
@@ -238,21 +291,23 @@
   align-items: center;
   justify-content: center;
   gap: clamp(18px, 6vw, 32px);
+  padding-top: 6px;
 }
 
-/* Stacked Draw Deck */
+/* Stacked Cobalt-Blue Draw Deck with Gold Crest */
 .game-uno .uno-draw-deck {
   position: relative;
   width: clamp(66px, 18vw, 82px);
   height: clamp(96px, 26vw, 118px);
   border-radius: 13px;
-  border: 3px solid var(--uno-cream);
-  background: linear-gradient(155deg, #2B4263, #1B2432);
+  border: 2.5px solid var(--uno-ink);
+  background: linear-gradient(155deg, #2D82F0 0%, var(--uno-blue) 58%, var(--uno-blue-deep) 100%);
   box-shadow:
-    3px 3px 0 #131C28,
-    6px 6px 0 rgba(255, 255, 255, 0.88),
-    0 10px 22px rgba(14, 52, 68, 0.34);
-  padding: 5px;
+    inset 0 0 0 3px var(--uno-cream),
+    3px 3px 0 var(--uno-ink),
+    6px 6px 0 var(--uno-cream),
+    0 10px 20px var(--uno-card-shadow);
+  padding: 6px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -267,6 +322,9 @@
 
 .game-uno .uno-draw-deck:not(:disabled):active {
   transform: scale(0.95) translateY(2px);
+  box-shadow:
+    inset 0 0 0 3px var(--uno-cream),
+    1px 1px 0 var(--uno-ink);
 }
 
 .game-uno .uno-draw-deck.is-pulse {
@@ -274,15 +332,27 @@
 }
 
 @keyframes uno-deck-pulse {
-  0%, 100% { box-shadow: 3px 3px 0 #131C28, 0 0 0 0 rgba(251, 191, 36, 0.72), 0 10px 22px rgba(14, 52, 68, 0.34); }
-  50% { box-shadow: 3px 3px 0 #131C28, 0 0 0 8px rgba(251, 191, 36, 0), 0 12px 24px rgba(14, 52, 68, 0.38); }
+  0%, 100% {
+    box-shadow:
+      inset 0 0 0 3px var(--uno-cream),
+      3px 3px 0 var(--uno-ink),
+      0 0 0 0 rgba(46, 230, 62, 0.78),
+      0 10px 20px var(--uno-card-shadow);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 3px var(--uno-cream),
+      3px 3px 0 var(--uno-ink),
+      0 0 0 9px rgba(46, 230, 62, 0),
+      0 12px 22px var(--uno-card-shadow);
+  }
 }
 
 .game-uno .uno-deck-inner {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
-  border: 1.5px dashed rgba(253, 224, 71, 0.65);
+  border-radius: 7px;
+  border: 1.5px dashed rgba(244, 180, 26, 0.82);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -292,42 +362,44 @@
   width: 44px;
   height: 58px;
   border-radius: 50%;
-  background: linear-gradient(155deg, #FF6B6B, var(--uno-red));
-  border: 2px solid #FBBF24;
+  background: linear-gradient(155deg, var(--uno-gold-bright) 0%, var(--uno-gold) 70%, #D99200 100%);
+  border: 2.5px solid var(--uno-ink);
   transform: rotate(-18deg);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 0 rgba(30, 21, 16, 0.4);
 }
 
 .game-uno .uno-deck-diamond span {
   transform: rotate(18deg);
-  color: #FFFFFF;
+  color: #1E1510;
   font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: 0.74rem;
+  font-weight: 900;
   letter-spacing: 0.04em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 0 rgba(255, 247, 230, 0.65);
 }
 
 .game-uno .uno-deck-count {
   position: absolute;
-  top: -8px;
-  right: -8px;
+  top: -9px;
+  right: -9px;
   min-width: 26px;
   height: 22px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #F59E0B;
-  color: #172436;
+  background: var(--uno-gold);
+  color: #1E1510;
   font-size: 0.72rem;
-  font-weight: 800;
-  border: 2px solid var(--uno-cream);
+  font-weight: 900;
+  border: 2px solid var(--uno-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(23, 52, 92, 0.28);
+  box-shadow: 0 2px 0 var(--uno-ink);
 }
 
 /* Discard Pile Ring */
@@ -335,28 +407,43 @@
   padding: 5px;
   border-radius: 17px;
   border: 3px solid var(--uno-cream);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.34), 0 12px 24px rgba(14, 52, 68, 0.28);
+  box-shadow:
+    0 0 0 2.5px var(--uno-ink),
+    0 4px 0 var(--uno-ink),
+    0 10px 20px var(--uno-card-shadow);
   transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
 .game-uno .uno-discard-ring.is-color-red {
-  border-color: #EF4444;
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.36), 0 12px 24px rgba(14, 52, 68, 0.3);
+  border-color: var(--uno-red-bright);
+  box-shadow:
+    0 0 0 2.5px var(--uno-ink),
+    0 0 16px rgba(223, 42, 34, 0.55),
+    0 4px 0 var(--uno-ink);
 }
 
 .game-uno .uno-discard-ring.is-color-jade {
-  border-color: #16B368;
-  box-shadow: 0 0 0 4px rgba(22, 179, 104, 0.36), 0 12px 24px rgba(14, 52, 68, 0.3);
+  border-color: var(--uno-jade-bright);
+  box-shadow:
+    0 0 0 2.5px var(--uno-ink),
+    0 0 16px rgba(46, 194, 110, 0.5),
+    0 4px 0 var(--uno-ink);
 }
 
 .game-uno .uno-discard-ring.is-color-gold {
-  border-color: #F59E0B;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4), 0 12px 24px rgba(14, 52, 68, 0.3);
+  border-color: var(--uno-gold-bright);
+  box-shadow:
+    0 0 0 2.5px var(--uno-ink),
+    0 0 16px rgba(244, 180, 26, 0.55),
+    0 4px 0 var(--uno-ink);
 }
 
 .game-uno .uno-discard-ring.is-color-blue {
-  border-color: #2394F7;
-  box-shadow: 0 0 0 4px rgba(35, 148, 247, 0.36), 0 12px 24px rgba(14, 52, 68, 0.3);
+  border-color: var(--uno-blue-bright);
+  box-shadow:
+    0 0 0 2.5px var(--uno-ink),
+    0 0 16px rgba(29, 111, 224, 0.55),
+    0 4px 0 var(--uno-ink);
 }
 
 /* Table Caption */
@@ -377,11 +464,12 @@
   gap: 5px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(23, 36, 54, 0.62);
-  color: #FFFFFF;
+  background: #1E1510;
+  color: var(--uno-cream);
   font-size: 0.72rem;
-  font-weight: 700;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  font-weight: 800;
+  border: 2px solid var(--uno-gold);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .game-uno .uno-color-dot {
@@ -389,31 +477,32 @@
   height: 9px;
   border-radius: 50%;
   background: var(--uno-red);
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 1.5px var(--uno-cream);
 }
 
-.game-uno .uno-color-pill.is-color-jade .uno-color-dot { background: #16B368; }
-.game-uno .uno-color-pill.is-color-gold .uno-color-dot { background: #F59E0B; }
-.game-uno .uno-color-pill.is-color-blue .uno-color-dot { background: #2394F7; }
+.game-uno .uno-color-pill.is-color-jade .uno-color-dot { background: var(--uno-jade-bright); }
+.game-uno .uno-color-pill.is-color-gold .uno-color-dot { background: var(--uno-gold); }
+.game-uno .uno-color-pill.is-color-blue .uno-color-dot { background: var(--uno-blue-bright); }
 
 .game-uno .uno-stack-badge {
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--uno-red);
-  color: #FFFFFF;
+  color: var(--uno-cream);
   font-size: 0.72rem;
   font-weight: 800;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 2px 6px rgba(23, 52, 92, 0.24);
+  border: 2px solid var(--uno-ink);
+  box-shadow: 0 2px 0 var(--uno-ink);
 }
 
 .game-uno .uno-last-action {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(23, 36, 54, 0.42);
-  color: #FFFFFF;
+  background: rgba(30, 21, 16, 0.68);
+  border: 1.5px solid rgba(255, 247, 230, 0.32);
+  color: var(--uno-cream);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   max-width: 240px;
   white-space: nowrap;
   overflow: hidden;
@@ -435,30 +524,39 @@
   min-width: 108px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-muted);
+  border: 2px solid var(--uno-ink);
+  background: var(--uno-surface);
+  color: #6B5342;
   font-family: var(--font-sans);
   font-size: 0.84rem;
   font-weight: 800;
   cursor: default;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 3px 0 var(--uno-ink);
   transition: transform 140ms ease, background 180ms ease;
 }
 
+[data-theme="dark"] .game-uno .uno-btn-uno {
+  border-color: #3B4B63;
+  color: #C9BCA8;
+  box-shadow: 0 3px 0 #0E0A10;
+}
+
 .game-uno .uno-btn-uno.is-alert {
-  background: linear-gradient(180deg, #FF6B6B, var(--uno-red));
-  border-color: #FFFFFF;
-  color: #FFFFFF;
+  background: linear-gradient(180deg, var(--uno-red-bright), var(--uno-red));
+  border-color: var(--uno-ink);
+  color: var(--uno-cream);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), 0 0 0 2px rgba(245, 158, 11, 0.55);
+  box-shadow:
+    0 3px 0 var(--uno-ink),
+    0 0 0 2.5px var(--uno-gold);
   animation: uno-pulse-btn 0.9s ease-in-out infinite;
 }
 
 .game-uno .uno-btn-uno.is-safe {
-  background: var(--accent-jade-soft);
-  border-color: var(--accent-jade);
-  color: var(--accent-jade);
+  background: var(--uno-jade);
+  border-color: var(--uno-ink);
+  color: var(--uno-cream);
+  box-shadow: 0 3px 0 var(--uno-ink);
 }
 
 @keyframes uno-pulse-btn {
@@ -470,36 +568,48 @@
   min-height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  border: 2px solid var(--uno-ink);
+  background: var(--uno-cream);
+  color: #1E1510;
   font-family: var(--font-sans);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 3px 0 var(--uno-ink);
+}
+
+[data-theme="dark"] .game-uno .uno-btn-pass {
+  background: var(--uno-surface-alt);
+  border-color: #FFC132;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #0E0A10;
 }
 
 .game-uno .uno-btn-pass:active {
-  transform: scale(0.96);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--uno-ink);
 }
 
 .game-uno .uno-turn-hint {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  font-weight: 800;
+  color: #4A3528;
   text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 4. Player Hand Dock — True Held-in-Hand Fanned Card Arc */
+[data-theme="dark"] .game-uno .uno-turn-hint {
+  color: #E2D5C0;
+}
+
+/* 4. Player Hand Dock — True Held-in-Hand Fanned Card Arc (geometry preserved) */
 .game-uno .uno-hand-dock {
   flex: 0 0 auto;
   width: 100%;
-  min-height: 122px;
-  padding: 0 2px 2px;
+  min-height: 138px;
+  padding: 0 2px 4px;
   box-sizing: border-box;
   overflow: visible;
 }
@@ -512,7 +622,7 @@
   gap: 0;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 20px 16px 20px;
+  padding: 22px 18px 34px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
@@ -537,21 +647,22 @@
   margin-left: -18px;
 }
 
-/* Playing Card — Crisp Snow-White Frame & Glossy Vibrant Colors */
+/* Playing Card — Glossy Comic-Outlined Capote Card with Crisp Cream Inner Frame */
 .game-uno .uno-card {
   position: relative;
   flex: 0 0 auto;
   width: clamp(54px, 14.5vw, 66px);
   height: clamp(78px, 21vw, 94px);
   border-radius: 11px;
-  border: 3px solid var(--uno-cream);
+  border: 2.5px solid #1E1510;
   padding: 0;
   margin: 0;
   background: var(--uno-red);
   color: var(--uno-cream);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.36),
-    0 5px 12px var(--uno-card-shadow);
+    inset 0 0 0 2.5px var(--uno-cream),
+    inset 0 4px 0 rgba(255, 255, 255, 0.25),
+    0 3px 0 #1E1510;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -573,23 +684,23 @@
 }
 
 .game-uno .uno-card.is-color-red {
-  background: linear-gradient(155deg, #FF6B6B 0%, var(--uno-red) 55%, var(--uno-red-deep) 100%);
+  background: linear-gradient(155deg, var(--uno-red-bright) 0%, var(--uno-red) 56%, var(--uno-red-deep) 100%);
 }
 
 .game-uno .uno-card.is-color-jade {
-  background: linear-gradient(155deg, #34D399 0%, var(--uno-jade) 55%, var(--uno-jade-deep) 100%);
+  background: linear-gradient(155deg, var(--uno-jade-bright) 0%, var(--uno-jade) 56%, var(--uno-jade-deep) 100%);
 }
 
 .game-uno .uno-card.is-color-gold {
-  background: linear-gradient(155deg, #FCD34D 0%, var(--uno-gold) 58%, #D97706 100%);
+  background: linear-gradient(155deg, var(--uno-gold-bright) 0%, var(--uno-gold) 60%, #C98600 100%);
 }
 
 .game-uno .uno-card.is-color-blue {
-  background: linear-gradient(155deg, #5BB4FF 0%, var(--uno-blue) 55%, var(--uno-blue-deep) 100%);
+  background: linear-gradient(155deg, var(--uno-blue-bright) 0%, var(--uno-blue) 56%, var(--uno-blue-deep) 100%);
 }
 
 .game-uno .uno-card.is-color-wild {
-  background: conic-gradient(from 45deg, #EF4444 0deg 90deg, #2394F7 90deg 180deg, #16B368 180deg 270deg, #F59E0B 270deg 360deg);
+  background: conic-gradient(from 45deg, #DF2A22 0deg 90deg, #1D6FE0 90deg 180deg, #1F9D55 180deg 270deg, #F4B41A 270deg 360deg);
 }
 
 .game-uno .uno-card-oval {
@@ -597,24 +708,26 @@
   height: 76%;
   border-radius: 50%;
   background: var(--uno-cream);
+  border: 2px solid #1E1510;
   transform: rotate(-18deg);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow:
-    inset 0 1px 3px rgba(23, 52, 92, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.12);
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    0 2px 0 rgba(30, 21, 16, 0.25);
 }
 
 .game-uno .uno-card-oval.is-wild-oval {
   background: var(--uno-wild);
+  border-color: var(--uno-cream);
 }
 
 .game-uno .uno-card-glyph {
   transform: rotate(18deg);
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 5.2vw, 1.55rem);
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
   color: var(--uno-red-deep);
 }
@@ -626,36 +739,38 @@
 .game-uno .uno-card.is-color-jade .uno-card-glyph { color: var(--uno-jade-deep); }
 .game-uno .uno-card.is-color-gold .uno-card-glyph { color: var(--uno-gold-deep); }
 .game-uno .uno-card.is-color-blue .uno-card-glyph { color: var(--uno-blue-deep); }
-.game-uno .uno-card.is-color-wild .uno-card-glyph { color: #FFFFFF; }
+.game-uno .uno-card.is-color-wild .uno-card-glyph { color: var(--uno-cream); }
 
 .game-uno .uno-card-corner {
   position: absolute;
   font-family: var(--font-sans);
   font-size: 0.64rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
-  color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.42);
+  color: #FFF7E6;
+  text-shadow: 0 1px 0 #1E1510, 1px 0 0 #1E1510, -1px 0 0 #1E1510, 0 -1px 0 #1E1510;
 }
 
 .game-uno .uno-card-corner.is-tl {
-  top: 4px;
-  left: 5px;
+  top: 5px;
+  left: 6px;
 }
 
 .game-uno .uno-card-corner.is-br {
-  bottom: 4px;
-  right: 5px;
+  bottom: 5px;
+  right: 6px;
   transform: rotate(180deg);
 }
 
+/* Capote signature neon-lime #2EE63E glowing selection highlight */
 .game-uno .uno-card.is-playable {
   cursor: pointer;
   transform: translateY(-7px);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.4),
-    0 9px 18px var(--uno-card-shadow),
-    0 0 0 2px rgba(255, 255, 255, 0.95);
+    inset 0 0 0 2.5px var(--uno-cream),
+    0 0 0 3px #2EE63E,
+    0 0 14px rgba(46, 230, 62, 0.55),
+    0 3px 0 #1E1510;
   z-index: 2;
 }
 
@@ -667,7 +782,11 @@
 .game-uno .uno-hand-card.is-playable:hover,
 .game-uno .uno-hand-card.is-playable:focus-visible {
   transform: translateY(-16px) rotate(0deg) scale(1.06);
-  box-shadow: 0 14px 24px var(--uno-card-shadow), 0 0 0 2.5px #FFFFFF;
+  box-shadow:
+    inset 0 0 0 2.5px var(--uno-cream),
+    0 0 0 3px #2EE63E,
+    0 0 14px rgba(46, 230, 62, 0.55),
+    0 4px 0 #1E1510;
   z-index: 30 !important;
   outline: none;
 }
@@ -695,13 +814,21 @@
 .game-uno .uno-card.is-hint {
   z-index: 30 !important;
   transform: translateY(-16px) rotate(0deg) scale(1.06);
-  box-shadow: 0 0 0 3px #F59E0B, 0 12px 24px rgba(245, 158, 11, 0.42);
+  box-shadow:
+    inset 0 0 0 2.5px var(--uno-cream),
+    0 0 0 3px #2EE63E,
+    0 0 16px rgba(46, 230, 62, 0.68),
+    0 4px 0 #1E1510;
 }
 
 .game-uno .uno-card.is-just-drawn {
   z-index: 25 !important;
   transform: translateY(-13px) rotate(0deg) scale(1.04);
-  box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 5px var(--uno-jade);
+  box-shadow:
+    inset 0 0 0 2.5px var(--uno-cream),
+    0 0 0 3px var(--uno-gold),
+    0 0 14px rgba(244, 180, 26, 0.6),
+    0 4px 0 #1E1510;
 }
 
 /* 5. Pass-and-Play Privacy Curtain */
@@ -709,7 +836,7 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(14, 116, 116, 0.88);
+  background: rgba(20, 105, 65, 0.88);
   backdrop-filter: blur(6px);
   border-radius: 18px;
   display: flex;
@@ -720,18 +847,23 @@
 }
 
 [data-theme="dark"] .game-uno .uno-curtain {
-  background: rgba(10, 22, 34, 0.92);
+  background: rgba(14, 10, 16, 0.9);
 }
 
 .game-uno .uno-curtain-card {
   width: 100%;
   max-width: 280px;
-  background: var(--bg-surface);
-  border: 2px solid var(--accent-brass);
+  background: var(--uno-surface);
+  border: 2.5px solid var(--uno-ink);
   border-radius: 20px;
   padding: 22px 18px;
   text-align: center;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 4px 0 var(--uno-ink);
+}
+
+[data-theme="dark"] .game-uno .uno-curtain-card {
+  border-color: var(--uno-gold);
+  box-shadow: 0 4px 0 #0E0A10;
 }
 
 .game-uno .uno-curtain-avatar {
@@ -739,41 +871,268 @@
   height: 52px;
   margin: 0 auto 10px;
   border-radius: 50%;
-  background: var(--bg-elevated);
-  border: 2px solid var(--accent-brass);
+  background: var(--uno-gold);
+  border: 2.5px solid var(--uno-ink);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: #1E1510;
+  box-shadow: 0 3px 0 var(--uno-ink);
 }
 
 .game-uno .uno-curtain-title {
   font-family: var(--font-display);
   font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: var(--uno-ink);
   margin-bottom: 6px;
+}
+
+[data-theme="dark"] .game-uno .uno-curtain-title {
+  color: #FFF4E2;
 }
 
 .game-uno .uno-curtain-sub {
   margin: 0 0 16px;
   font-size: 0.82rem;
   line-height: 1.4;
-  color: var(--text-secondary);
+  color: #5C4636;
+}
+
+[data-theme="dark"] .game-uno .uno-curtain-sub {
+  color: #C9BCA8;
 }
 
 .game-uno .uno-curtain-btn {
   width: 100%;
   min-height: 46px;
-  border: 0;
+  border: 2px solid var(--uno-ink);
   border-radius: 12px;
-  background: var(--accent-jade);
-  color: #FFFFFF;
+  background: var(--uno-jade);
+  color: var(--uno-cream);
   font-family: var(--font-sans);
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(22, 179, 104, 0.3);
+  box-shadow: 0 3px 0 var(--uno-ink);
 }
+
+/* 6. Compact Landscape (e.g. 920×520, ~295–310px board-stage height) */
+@media (min-width: 641px) and (max-height: 640px) {
+  .game-uno .uno-root {
+    max-width: 660px;
+    gap: 3px;
+    padding: 2px 4px 2px;
+  }
+
+  .game-uno .uno-opponents {
+    gap: 5px;
+    padding: 1px 4px 2px;
+  }
+
+  .game-uno .uno-opp-pill {
+    padding: 3px 8px;
+    gap: 5px;
+    border-radius: 10px;
+    box-shadow: 0 2px 0 var(--uno-ink);
+  }
+
+  .game-uno .uno-opp-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+    border-width: 1.5px;
+  }
+
+  .game-uno .uno-opp-name {
+    font-size: 0.65rem;
+  }
+
+  .game-uno .uno-opp-count {
+    font-size: 0.58rem;
+  }
+
+  .game-uno .uno-catch-btn {
+    min-height: 22px;
+    padding: 2px 7px;
+    font-size: 0.6rem;
+    box-shadow: 0 1px 0 var(--uno-ink);
+  }
+
+  .game-uno .uno-table {
+    min-height: 0;
+    padding: 8px 12px 7px;
+    gap: 4px;
+    border-radius: 18px;
+    justify-content: center;
+  }
+
+  .game-uno .uno-dir-ring {
+    width: 112px;
+  }
+
+  .game-uno .uno-piles-row {
+    gap: 20px;
+    padding-top: 5px;
+  }
+
+  .game-uno .uno-draw-deck {
+    width: 48px;
+    height: 66px;
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow:
+      inset 0 0 0 2px var(--uno-cream),
+      2px 2px 0 var(--uno-ink),
+      4px 4px 0 var(--uno-cream);
+  }
+
+  .game-uno .uno-deck-inner {
+    border-radius: 6px;
+  }
+
+  .game-uno .uno-deck-diamond {
+    width: 28px;
+    height: 38px;
+    border-width: 2px;
+  }
+
+  .game-uno .uno-deck-diamond span {
+    font-size: 0.54rem;
+  }
+
+  .game-uno .uno-deck-count {
+    top: -6px;
+    right: -8px;
+    min-width: 22px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.62rem;
+    border-width: 1.5px;
+  }
+
+  .game-uno .uno-discard-ring {
+    padding: 3px;
+    border-radius: 12px;
+  }
+
+  .game-uno .uno-card.is-pile {
+    width: 48px;
+    height: 66px;
+    border-radius: 10px;
+  }
+
+  .game-uno .uno-card.is-pile .uno-card-glyph {
+    font-size: 1.15rem;
+  }
+
+  .game-uno .uno-table-caption {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .game-uno .uno-color-pill,
+  .game-uno .uno-stack-badge,
+  .game-uno .uno-last-action {
+    padding: 2px 8px;
+    font-size: 0.62rem;
+  }
+
+  .game-uno .uno-action-strip {
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  .game-uno .uno-btn-uno,
+  .game-uno .uno-btn-pass {
+    min-height: 28px;
+    min-width: 78px;
+    padding: 0 11px;
+    font-size: 0.7rem;
+    box-shadow: 0 2px 0 var(--uno-ink);
+  }
+
+  .game-uno .uno-turn-hint {
+    font-size: 0.68rem;
+  }
+
+  .game-uno .uno-hand-dock {
+    min-height: 0;
+    padding: 0 2px 0;
+  }
+
+  .game-uno .uno-hand-scroll,
+  .game-uno .uno-hand {
+    padding: 12px 16px 18px;
+  }
+
+  .game-uno .uno-hand .uno-hand-card:nth-child(n+2) {
+    margin-left: -10px;
+  }
+
+  .game-uno .uno-hand.is-dense .uno-hand-card:nth-child(n+2) {
+    margin-left: -14px;
+  }
+
+  .game-uno .uno-card {
+    width: 48px;
+    height: 64px;
+    border-radius: 9px;
+    border-width: 2px;
+    box-shadow:
+      inset 0 0 0 2px var(--uno-cream),
+      0 2px 0 #1E1510;
+  }
+
+  .game-uno .uno-card-oval {
+    border-width: 1.5px;
+  }
+
+  .game-uno .uno-card-glyph {
+    font-size: 1rem;
+  }
+
+  .game-uno .uno-card-corner {
+    font-size: 0.52rem;
+  }
+
+  .game-uno .uno-card-corner.is-tl {
+    top: 4px;
+    left: 4px;
+  }
+
+  .game-uno .uno-card-corner.is-br {
+    bottom: 4px;
+    right: 4px;
+  }
+
+  .game-uno .uno-hand-card {
+    transform: translateY(calc(var(--fan-y, 0px) * 0.4)) rotate(calc(var(--fan-deg, 0deg) * 0.6));
+  }
+
+  .game-uno .uno-hand-card.is-playable {
+    transform: translateY(calc(var(--fan-y, 0px) * 0.4 - 4px)) rotate(calc(var(--fan-deg, 0deg) * 0.6));
+  }
+
+  .game-uno .uno-hand-card.is-dimmed {
+    transform: translateY(calc(var(--fan-y, 0px) * 0.4 + 2px)) rotate(calc(var(--fan-deg, 0deg) * 0.6));
+  }
+
+  .game-uno .uno-hand-card.is-playable:hover,
+  .game-uno .uno-hand-card.is-playable:focus-visible,
+  .game-uno .uno-card.is-hinted,
+  .game-uno .uno-card.is-hint {
+    transform: translateY(-9px) rotate(0deg) scale(1.05);
+  }
+
+  .game-uno .uno-card.is-just-drawn {
+    transform: translateY(-7px) rotate(0deg) scale(1.03);
+  }
+
+  .game-uno .uno-hand-card.is-playable:active {
+    transform: translateY(-5px) rotate(0deg) scale(0.98);
+  }
+}
+

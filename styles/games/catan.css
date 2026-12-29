@@ -1,6 +1,6 @@
 /* ==========================================================================
    Đảo Catan — Scoped Styles (.game-catan, .catan-*)
-   Bright Toy-Diorama Tropical Edition + Crisp Midnight-Azure Dark Mode
+   Capote Golden-Hour Boteco Beachfront Edition + Betejack Dark Mode
    ========================================================================== */
 
 .game-catan {
@@ -52,30 +52,31 @@
   gap: 1px;
   padding: 4px 6px 5px;
   border-radius: 10px;
-  background: #FFFFFF;
-  border: 1.5px solid #CFE4F7;
-  border-top: 3.5px solid var(--catan-pcolor, #2394F7);
-  box-shadow: 0 2px 6px rgba(24, 62, 108, 0.1), 0 2px 0 #CFE4F7;
+  background: #FFF7E6;
+  border: 2px solid #1E1510;
+  border-top: 4px solid var(--catan-pcolor, #1D6FE0);
+  box-shadow: 0 3px 0 #1E1510;
   min-width: 0;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 [data-theme="dark"] .game-catan .catan-pchip {
-  background: #17243B;
-  border-color: #2D4568;
-  border-top-color: var(--catan-pcolor, #4DA8FF);
-  box-shadow: 0 2px 8px rgba(4, 10, 22, 0.45), 0 2px 0 #0D1829;
+  background: #231D26;
+  border-color: #0B080D;
+  border-top-color: var(--catan-pcolor, #3B8AF5);
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-catan .catan-pchip.is-active {
-  border-color: var(--catan-pcolor, #FF8A2B);
-  background: color-mix(in srgb, var(--catan-pcolor, #FF8A2B) 9%, #FFFFFF);
-  box-shadow: 0 0 0 1.5px var(--catan-pcolor, #FF8A2B), 0 4px 10px rgba(24, 62, 108, 0.16);
+  border-color: #1E1510;
+  background: color-mix(in srgb, var(--catan-pcolor, #F4B41A) 13%, #FFFDF5);
+  box-shadow: 0 0 0 2px #F4B41A, 0 3px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-pchip.is-active {
-  background: color-mix(in srgb, var(--catan-pcolor, #FF8A2B) 16%, #17243B);
-  box-shadow: 0 0 0 1.5px var(--catan-pcolor, #FF8A2B), 0 4px 12px rgba(4, 10, 22, 0.55);
+  border-color: #0B080D;
+  background: color-mix(in srgb, var(--catan-pcolor, #FFC132) 18%, #231D26);
+  box-shadow: 0 0 0 2px #FFC132, 0 3px 0 #09070B;
 }
 
 .game-catan .catan-pchip-row {
@@ -98,30 +99,37 @@
   height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--catan-pcolor, #F24E8C);
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  background: var(--catan-pcolor, #D9362B);
+  border: 1.5px solid #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-pdot {
+  border-color: #0B080D;
 }
 
 .game-catan .catan-pname {
   font-size: 0.67rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: #1E1510;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+[data-theme="dark"] .game-catan .catan-pname {
+  color: #FFF4E2;
+}
+
 .game-catan .catan-pvp {
   font-size: 0.68rem;
   font-weight: 800;
-  color: #D97706;
+  color: #B45309;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 [data-theme="dark"] .game-catan .catan-pvp {
-  color: #FBBF24;
+  color: #FFC132;
 }
 
 .game-catan .catan-pmeta {
@@ -130,8 +138,12 @@
   gap: 5px;
   font-size: 0.6rem;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: #543D2C;
   font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .game-catan .catan-pmeta {
+  color: #CBBBA6;
 }
 
 .game-catan .catan-badge {
@@ -139,16 +151,18 @@
   font-weight: 800;
   padding: 0 4px;
   border-radius: 999px;
-  background: #FEF3C7;
-  color: #B45309;
+  background: #F4B41A;
+  border: 1px solid #1E1510;
+  color: #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-badge {
-  background: rgba(245, 158, 11, 0.2);
-  color: #FDE68A;
+  background: rgba(255, 193, 50, 0.22);
+  border-color: #FFC132;
+  color: #FFE188;
 }
 
-/* Island Map Stage — Fresh Bright Tropical Sky-Turquoise Ocean */
+/* Island Map Stage — Sunny Beachfront Sea with Comic Frame */
 .game-catan .catan-map-wrap {
   position: relative;
   flex: 1 1 0;
@@ -159,22 +173,20 @@
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: radial-gradient(circle at 50% 48%, #38BDF8 0%, #0EA5E9 58%, #0284C7 100%);
-  border: 2px solid #BAE6FD;
+  background: radial-gradient(circle at 50% 48%, #289CD4 0%, #1772A8 60%, #104E78 100%);
+  border: 2.5px solid #1E1510;
   box-shadow:
-    0 10px 24px rgba(14, 116, 184, 0.26),
-    0 3px 0 #7DD3FC,
-    inset 0 2px 14px rgba(255, 255, 255, 0.26);
+    0 4px 0 #1E1510,
+    inset 0 2px 14px rgba(255, 247, 230, 0.22);
   overflow: hidden;
 }
 
 [data-theme="dark"] .game-catan .catan-map-wrap {
-  background: radial-gradient(circle at 50% 48%, #0E4D7A 0%, #0A3557 64%, #07223B 100%);
-  border-color: #2E5B88;
+  background: radial-gradient(circle at 50% 48%, #27486B 0%, #1B334E 60%, #132336 100%);
+  border-color: #0B080D;
   box-shadow:
-    0 12px 28px rgba(4, 10, 22, 0.55),
-    0 3px 0 #0A192E,
-    inset 0 2px 14px rgba(0, 0, 0, 0.4);
+    0 4px 0 #09070B,
+    inset 0 2px 14px rgba(0, 0, 0, 0.38);
 }
 
 .game-catan .catan-svg {
@@ -186,7 +198,7 @@
   touch-action: manipulation;
 }
 
-/* Floating compact dice chip over ocean corner */
+/* Floating compact warm cream dice chip over ocean corner */
 .game-catan .catan-dice-chip {
   position: absolute;
   top: 7px;
@@ -196,10 +208,10 @@
   gap: 4px;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid #93C5FD;
-  box-shadow: 0 3px 10px rgba(2, 62, 118, 0.24);
-  color: #172436;
+  background: #FFF7E6;
+  border: 2px solid #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+  color: #1E1510;
   font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -207,10 +219,10 @@
 }
 
 [data-theme="dark"] .game-catan .catan-dice-chip {
-  background: rgba(17, 30, 50, 0.94);
-  border-color: #3B608C;
-  color: #F2F7FF;
-  box-shadow: 0 4px 12px rgba(4, 10, 22, 0.45);
+  background: #231D26;
+  border-color: #0B080D;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-catan .catan-dice-chip.is-rolling {
@@ -229,12 +241,19 @@
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  background: #FFFFFF;
-  border: 1px solid #93C5FD;
-  box-shadow: 0 1px 0 #BFDBFE;
-  color: #172436;
+  background: #FFFDF5;
+  border: 1.5px solid #1E1510;
+  box-shadow: 0 1px 0 #1E1510;
+  color: #1E1510;
   font-size: 0.68rem;
   font-weight: 800;
+}
+
+[data-theme="dark"] .game-catan .catan-die-mini {
+  background: #FFF4E2;
+  border-color: #0B080D;
+  box-shadow: 0 1px 0 #09070B;
+  color: #1E1510;
 }
 
 .game-catan .catan-mode-pill {
@@ -243,18 +262,20 @@
   right: 7px;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #1B2432;
-  color: #FFFFFF;
-  border: 1.5px solid rgba(186, 230, 253, 0.55);
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.3);
+  background: #1E1510;
+  color: #FFF7E6;
+  border: 2px solid #F4B41A;
+  box-shadow: 0 3px 0 rgba(30, 21, 16, 0.45);
   font-size: 0.64rem;
   font-weight: 800;
   pointer-events: none;
 }
 
 [data-theme="dark"] .game-catan .catan-mode-pill {
-  background: #0B1322;
-  border-color: #38BDF8;
+  background: #120E14;
+  border-color: #FFC132;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-catan .catan-free-banner {
@@ -264,14 +285,20 @@
   transform: translateX(-50%);
   padding: 3.5px 11px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #FFC229 0%, #F59E0B 100%);
-  color: #1B2432;
-  border: 1.5px solid #FFFBEB;
+  background: linear-gradient(180deg, #FFC83D 0%, #F4B41A 100%);
+  color: #1E1510;
+  border: 2px solid #1E1510;
   font-size: 0.66rem;
   font-weight: 800;
-  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.32);
+  box-shadow: 0 3px 0 #1E1510;
   pointer-events: none;
   white-space: nowrap;
+}
+
+[data-theme="dark"] .game-catan .catan-free-banner {
+  background: linear-gradient(180deg, #FFD057 0%, #FFC132 100%);
+  border-color: #0B080D;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 /* Interactive SVG pulse states */
@@ -298,7 +325,7 @@
 }
 
 .game-catan .catan-robber-target polygon {
-  stroke: #FFC229;
+  stroke: #F4B41A;
   stroke-width: 3;
 }
 
@@ -330,21 +357,22 @@
   gap: 3px;
   padding: 5px 4px;
   border-radius: 10px;
-  background: #FFFFFF;
-  border: 1.5px solid #CFE4F7;
-  border-bottom: 3px solid var(--res-color, #93C5FD);
+  background: #FFF7E6;
+  border: 2px solid #1E1510;
+  border-bottom: 3.5px solid var(--res-color, #1D6FE0);
   font-size: 0.72rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: #1E1510;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 5px rgba(24, 62, 108, 0.1);
+  box-shadow: 0 2px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-res-pill {
-  background: #17243B;
-  border-color: #2D4568;
-  border-bottom-color: var(--res-color, #4DA8FF);
-  box-shadow: 0 2px 6px rgba(4, 10, 22, 0.4);
+  background: #231D26;
+  border-color: #0B080D;
+  border-bottom-color: var(--res-color, #3B8AF5);
+  color: #FFF4E2;
+  box-shadow: 0 2px 0 #09070B;
 }
 
 .game-catan .catan-res-pill.is-zero {
@@ -363,23 +391,24 @@
   gap: 2px;
   padding: 5px 8px;
   border-radius: 10px;
-  background: #FEF3C7;
-  border: 1.5px solid #FCD34D;
+  background: #F4B41A;
+  border: 2px solid #1E1510;
   font-size: 0.68rem;
   font-weight: 800;
-  color: #B45309;
+  color: #1E1510;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  box-shadow: 0 2px 5px rgba(180, 83, 9, 0.14);
+  box-shadow: 0 2px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-dev-count {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: #B45309;
-  color: #FDE68A;
+  background: rgba(255, 193, 50, 0.2);
+  border-color: #FFC132;
+  color: #FFE188;
+  box-shadow: 0 2px 0 #09070B;
 }
 
-/* Action Bar — Tactile 3D Pill Buttons */
+/* Action Bar — Chunky Capote Comic Buttons */
 .game-catan .catan-actions {
   flex: 0 0 auto;
   width: 100%;
@@ -395,7 +424,7 @@
   flex: 1 1 0;
   min-width: 0;
   appearance: none;
-  border: 1.5px solid #BFD9F2;
+  border: 2px solid #1E1510;
   border-radius: 11px;
   padding: 7px 3px;
   min-height: 36px;
@@ -403,9 +432,9 @@
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1.1;
-  background: #FFFFFF;
-  color: #172436;
-  box-shadow: 0 2.5px 0 #B6D7F5, 0 4px 8px rgba(24, 62, 108, 0.1);
+  background: #FFF7E6;
+  color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
@@ -417,19 +446,19 @@
 }
 
 [data-theme="dark"] .game-catan .catan-btn {
-  background: #1E324F;
-  border-color: #3B5B87;
-  color: #F2F7FF;
-  box-shadow: 0 2.5px 0 #0D1829, 0 4px 10px rgba(4, 10, 22, 0.4);
+  background: #2F2734;
+  border-color: #0B080D;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-catan .catan-btn:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 0.5px 0 #B6D7F5;
+  box-shadow: 0 1px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-btn:active:not(:disabled) {
-  box-shadow: 0 0.5px 0 #0D1829;
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-catan .catan-btn:disabled {
@@ -438,53 +467,88 @@
 }
 
 .game-catan .catan-btn-primary {
-  background: linear-gradient(180deg, #FF7A45 0%, #F4512C 100%);
-  color: #FFFFFF;
-  border-color: #E04520;
-  box-shadow: 0 2.5px 0 #C83A1A, 0 4px 10px rgba(244, 81, 44, 0.28);
+  background: linear-gradient(180deg, #EF443B 0%, #DF2A22 100%);
+  color: #FFF9EC;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
   flex: 1.4 1 0;
 }
 
+[data-theme="dark"] .game-catan .catan-btn-primary {
+  background: linear-gradient(180deg, #EF443B 0%, #C41E17 100%);
+  border-color: #0B080D;
+  color: #FFF9EC;
+  box-shadow: 0 3px 0 #09070B;
+}
+
 .game-catan .catan-btn-primary:active:not(:disabled) {
-  box-shadow: 0 0.5px 0 #C83A1A;
+  box-shadow: 0 1px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-catan .catan-btn-jade {
-  background: linear-gradient(180deg, #22C97A 0%, #16A35E 100%);
-  color: #FFFFFF;
-  border-color: #138F52;
-  box-shadow: 0 2.5px 0 #0F7A45, 0 4px 10px rgba(22, 163, 94, 0.26);
+  background: linear-gradient(180deg, #27B866 0%, #1F9D55 100%);
+  color: #FFF9EC;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-btn-jade {
+  background: linear-gradient(180deg, #28C76F 0%, #1A9E54 100%);
+  border-color: #0B080D;
+  color: #FFF9EC;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-catan .catan-btn-jade:active:not(:disabled) {
-  box-shadow: 0 0.5px 0 #0F7A45;
+  box-shadow: 0 1px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-btn-jade:active:not(:disabled) {
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-catan .catan-btn-brass,
 .game-catan .catan-btn.is-armed {
-  background: linear-gradient(180deg, #FFC229 0%, #F59E0B 100%);
-  color: #1B2432;
-  border-color: #D97706;
-  box-shadow: 0 2.5px 0 #B45309, 0 4px 10px rgba(245, 158, 11, 0.28);
+  background: linear-gradient(180deg, #FFC83D 0%, #F4B41A 100%);
+  color: #1E1510;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-btn-brass,
+[data-theme="dark"] .game-catan .catan-btn.is-armed {
+  background: linear-gradient(180deg, #FFD057 0%, #FFC132 100%);
+  border-color: #0B080D;
+  color: #1E1510;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-catan .catan-btn-brass:active:not(:disabled),
 .game-catan .catan-btn.is-armed:active:not(:disabled) {
-  box-shadow: 0 0.5px 0 #B45309;
+  box-shadow: 0 1px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-btn-brass:active:not(:disabled),
+[data-theme="dark"] .game-catan .catan-btn.is-armed:active:not(:disabled) {
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-catan .catan-btn.is-ready {
-  border-color: #16B368;
-  color: #129B58;
-  background: #ECFDF5;
-  box-shadow: 0 2.5px 0 #6EE7B7;
+  border-color: #1F9D55;
+  color: #146C3B;
+  background: #E8F9EE;
+  box-shadow: 0 3px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-btn.is-ready {
-  border-color: #34D399;
-  color: #34D399;
-  background: rgba(22, 179, 104, 0.16);
-  box-shadow: 0 2.5px 0 #0F5132;
+  border-color: #28C76F;
+  color: #28C76F;
+  background: rgba(40, 199, 111, 0.16);
+  box-shadow: 0 3px 0 #09070B;
 }
 
 /* In-board Overlay Modal (Trade / Dev / Discard / Victim) */
@@ -492,7 +556,7 @@
   position: absolute;
   inset: 0;
   z-index: 15;
-  background: rgba(14, 23, 38, 0.56);
+  background: rgba(30, 21, 16, 0.58);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -506,9 +570,9 @@
   max-height: 94%;
   overflow-y: auto;
   border-radius: 15px;
-  background: #FFFFFF;
-  border: 1.5px solid #93C5FD;
-  box-shadow: 0 12px 28px rgba(14, 23, 38, 0.34);
+  background: #FFF7E6;
+  border: 2.5px solid #1E1510;
+  box-shadow: 0 5px 0 #1E1510;
   padding: 11px;
   display: flex;
   flex-direction: column;
@@ -517,9 +581,9 @@
 }
 
 [data-theme="dark"] .game-catan .catan-modal {
-  background: #17243B;
-  border-color: #355885;
-  box-shadow: 0 14px 32px rgba(4, 10, 22, 0.62);
+  background: #231D26;
+  border-color: #0B080D;
+  box-shadow: 0 5px 0 #09070B;
 }
 
 .game-catan .catan-modal-head {
@@ -533,29 +597,45 @@
   font-family: var(--font-display);
   font-size: 0.92rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-modal-title {
+  color: #FFF4E2;
 }
 
 .game-catan .catan-modal-close {
   appearance: none;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  border: 2px solid #1E1510;
+  background: #F6E6C6;
+  color: #1E1510;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   cursor: pointer;
   padding: 0;
+  box-shadow: 0 2px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-modal-close {
+  border-color: #0B080D;
+  background: #2F2734;
+  color: #FFF4E2;
+  box-shadow: 0 2px 0 #09070B;
 }
 
 .game-catan .catan-modal-sub {
   font-size: 0.68rem;
-  color: var(--text-secondary);
+  color: #543D2C;
   line-height: 1.3;
   margin: 0;
+}
+
+[data-theme="dark"] .game-catan .catan-modal-sub {
+  color: #CBBBA6;
 }
 
 .game-catan .catan-picker-row {
@@ -566,9 +646,9 @@
 
 .game-catan .catan-pick-btn {
   appearance: none;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  border: 2px solid #1E1510;
+  background: #F6E6C6;
+  color: #1E1510;
   border-radius: 10px;
   padding: 6px 2px;
   display: flex;
@@ -577,21 +657,29 @@
   gap: 2px;
   font-family: inherit;
   font-size: 0.64rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: 0 2px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-pick-btn {
+  border-color: #0B080D;
+  background: #2F2734;
+  color: #FFF4E2;
+  box-shadow: 0 2px 0 #09070B;
 }
 
 .game-catan .catan-pick-btn.is-selected {
-  border-color: #F59E0B;
-  background: #FEF3C7;
-  color: #1B2432;
+  border-color: #1E1510;
+  background: #F4B41A;
+  color: #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-pick-btn.is-selected {
-  border-color: #FBBF24;
-  background: rgba(245, 158, 11, 0.22);
-  color: #FDE68A;
+  border-color: #FFC132;
+  background: rgba(255, 193, 50, 0.25);
+  color: #FFE188;
 }
 
 .game-catan .catan-pick-btn:disabled {
@@ -612,19 +700,32 @@
   gap: 6px;
   padding: 6px 8px;
   border-radius: 10px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  background: #F6E6C6;
+  border: 1.5px solid #3A2A1E;
   font-size: 0.7rem;
+}
+
+[data-theme="dark"] .game-catan .catan-dev-item {
+  background: #2F2734;
+  border-color: #4A3D52;
 }
 
 .game-catan .catan-dev-item strong {
   display: block;
-  color: var(--text-primary);
+  color: #1E1510;
+}
+
+[data-theme="dark"] .game-catan .catan-dev-item strong {
+  color: #FFF4E2;
 }
 
 .game-catan .catan-dev-item small {
-  color: var(--text-muted);
+  color: #543D2C;
   font-size: 0.6rem;
+}
+
+[data-theme="dark"] .game-catan .catan-dev-item small {
+  color: #CBBBA6;
 }
 
 .game-catan .catan-discard-list {
@@ -639,9 +740,17 @@
   justify-content: space-between;
   padding: 4px 6px;
   border-radius: 9px;
-  background: var(--bg-elevated);
+  background: #F6E6C6;
+  border: 1.5px solid #3A2A1E;
+  color: #1E1510;
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+[data-theme="dark"] .game-catan .catan-discard-row {
+  background: #2F2734;
+  border-color: #4A3D52;
+  color: #FFF4E2;
 }
 
 .game-catan .catan-step-grp {
@@ -652,18 +761,22 @@
 
 .game-catan .catan-step-btn {
   appearance: none;
-  border: 1.5px solid #BFD9F2;
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  border: 2px solid #1E1510;
+  background: #FFF7E6;
+  color: #1E1510;
   width: 26px;
   height: 26px;
   border-radius: 8px;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 2px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-step-btn {
-  border-color: #3B5B87;
+  border-color: #0B080D;
+  background: #231D26;
+  color: #FFF4E2;
+  box-shadow: 0 2px 0 #09070B;
 }
 
 .game-catan .catan-victim-list {
@@ -691,6 +804,10 @@
   justify-content: center;
   gap: 6px;
   font-size: 0.62rem;
-  color: var(--text-muted);
+  color: #543D2C;
   font-weight: 700;
+}
+
+[data-theme="dark"] .game-catan .catan-cost-row {
+  color: #CBBBA6;
 }

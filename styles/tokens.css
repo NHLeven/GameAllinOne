@@ -1,48 +1,49 @@
-/* Hội Cờ Việt — Cheerful Toy-Diorama Design Tokens */
+/* Hội Cờ Việt — Capote-Inspired Golden-Hour Boteco Design Tokens */
 
 :root {
   color-scheme: light;
 
-  /* Light Theme: Bright Sky & Snow-White Diorama */
-  --bg-canvas: #E6F3FF;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #F1F8FF;
-  --bg-sunken: #D9ECFF;
-  --border-subtle: #CBE2F7;
-  --border-strong: #A6CBEB;
+  /* Light Theme: Sun-Drenched Golden-Hour Boteco & Cream Parchment */
+  --bg-canvas: #F3DFBE;
+  --bg-surface: #FFF7E6;
+  --bg-elevated: #F6E6C6;
+  --bg-sunken: #E8CEA0;
+  --border-subtle: #3A2A1E;
+  --border-strong: #1E1510;
 
-  --text-primary: #172436;
-  --text-secondary: #4D627A;
-  --text-muted: #7288A1;
-  --text-on-accent: #FFFFFF;
+  --text-primary: #1E1510;
+  --text-secondary: #543D2C;
+  --text-muted: #7C6049;
+  --text-on-accent: #FFF9EC;
 
-  --accent-primary: #FF6B4A;
-  --accent-primary-hover: #EB5737;
-  --accent-primary-soft: rgba(255, 107, 74, 0.14);
+  --accent-primary: #DF2A22;
+  --accent-primary-hover: #C41E17;
+  --accent-primary-soft: rgba(223, 42, 34, 0.14);
 
-  --accent-jade: #16B368;
-  --accent-jade-hover: #119958;
-  --accent-jade-soft: rgba(22, 179, 104, 0.14);
+  --accent-jade: #1F9D55;
+  --accent-jade-hover: #178345;
+  --accent-jade-soft: rgba(31, 157, 85, 0.15);
 
-  --accent-brass: #F59E0B;
-  --accent-brass-soft: rgba(245, 158, 11, 0.16);
+  --accent-brass: #F4B41A;
+  --accent-brass-soft: rgba(244, 180, 26, 0.22);
 
-  --accent-sky: #2394F7;
-  --accent-sky-hover: #1580DF;
-  --accent-sky-soft: rgba(35, 148, 247, 0.14);
-  --accent-pink: #F24E8C;
-  --accent-orange: #FF8A2B;
-  --navy-pill: #1B2432;
+  --accent-sky: #1D6FE0;
+  --accent-sky-hover: #155BC0;
+  --accent-sky-soft: rgba(29, 111, 224, 0.15);
+  --accent-pink: #E04035;
+  --accent-orange: #F27A21;
+  --accent-lime: #2EE63E;
+  --navy-pill: #1C1512;
 
-  --backdrop-color: rgba(23, 52, 92, 0.42);
-  --shadow-sm: 0 2px 6px rgba(23, 52, 92, 0.08), 0 1px 2px rgba(23, 52, 92, 0.05);
-  --shadow-md: 0 8px 22px rgba(23, 52, 92, 0.12), 0 2px 6px rgba(23, 52, 92, 0.06);
-  --shadow-lg: 0 -8px 34px rgba(23, 52, 92, 0.18), 0 -1px 4px rgba(23, 52, 92, 0.08);
-  --shadow-card-hover: 0 12px 26px rgba(23, 52, 92, 0.14), 0 3px 8px rgba(23, 52, 92, 0.07);
-  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --backdrop-color: rgba(24, 15, 10, 0.54);
+  --shadow-sm: 0 2px 0 #1E1510;
+  --shadow-md: 0 4px 0 #1E1510;
+  --shadow-lg: 0 -4px 0 #1E1510, 0 -10px 28px rgba(24, 15, 10, 0.38);
+  --shadow-card-hover: 0 6px 0 #1E1510;
+  --inset-highlight: inset 0 2px 0 rgba(255, 255, 255, 0.55);
 
   /* Typography */
-  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-display: 'Baloo 2', 'Be Vietnam Pro', system-ui, sans-serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Spacing & Radii */
@@ -71,43 +72,44 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Dark Theme: Crisp Starry Midnight-Azure */
-  --bg-canvas: #0E1726;
-  --bg-surface: #17243B;
-  --bg-elevated: #21324F;
-  --bg-sunken: #0A111D;
-  --border-subtle: #2A3F61;
-  --border-strong: #3C5680;
+  /* Dark Theme: Capote "Betejack" Candlelit Back Room */
+  --bg-canvas: #151218;
+  --bg-surface: #231D26;
+  --bg-elevated: #2F2734;
+  --bg-sunken: #0E0B10;
+  --border-subtle: #4A3D52;
+  --border-strong: #0B080D;
 
-  --text-primary: #F2F7FF;
-  --text-secondary: #9CB4D4;
-  --text-muted: #6E88AA;
-  --text-on-accent: #FFFFFF;
+  --text-primary: #FFF4E2;
+  --text-secondary: #CBBBA6;
+  --text-muted: #938273;
+  --text-on-accent: #FFF9EC;
 
-  --accent-primary: #FF7A5C;
-  --accent-primary-hover: #FF9077;
-  --accent-primary-soft: rgba(255, 122, 92, 0.2);
+  --accent-primary: #EF443B;
+  --accent-primary-hover: #FF5D54;
+  --accent-primary-soft: rgba(239, 68, 59, 0.2);
 
-  --accent-jade: #22C97A;
-  --accent-jade-hover: #36D88C;
-  --accent-jade-soft: rgba(34, 201, 122, 0.18);
+  --accent-jade: #28C76F;
+  --accent-jade-hover: #3CD982;
+  --accent-jade-soft: rgba(40, 199, 111, 0.18);
 
-  --accent-brass: #FBBF24;
-  --accent-brass-soft: rgba(251, 191, 36, 0.2);
+  --accent-brass: #FFC132;
+  --accent-brass-soft: rgba(255, 193, 50, 0.22);
 
-  --accent-sky: #4DA8FF;
-  --accent-sky-hover: #6BB7FF;
-  --accent-sky-soft: rgba(77, 168, 255, 0.2);
-  --accent-pink: #F66DA2;
-  --accent-orange: #FF9F4A;
-  --navy-pill: #0A1220;
+  --accent-sky: #3B8AF5;
+  --accent-sky-hover: #5CA0FA;
+  --accent-sky-soft: rgba(59, 138, 245, 0.2);
+  --accent-pink: #F2574C;
+  --accent-orange: #FF8F33;
+  --accent-lime: #39F04A;
+  --navy-pill: #120E14;
 
-  --backdrop-color: rgba(6, 11, 20, 0.72);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.22);
-  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.28);
-  --shadow-lg: 0 -8px 36px rgba(0, 0, 0, 0.6), 0 -1px 4px rgba(0, 0, 0, 0.34);
-  --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.48), 0 3px 8px rgba(0, 0, 0, 0.3);
-  --inset-highlight: inset 0 1px 0 rgba(210, 232, 255, 0.08);
+  --backdrop-color: rgba(9, 7, 11, 0.76);
+  --shadow-sm: 0 2px 0 #09070B;
+  --shadow-md: 0 4px 0 #09070B;
+  --shadow-lg: 0 -4px 0 #09070B, 0 -10px 34px rgba(0, 0, 0, 0.65);
+  --shadow-card-hover: 0 6px 0 #09070B;
+  --inset-highlight: inset 0 2px 0 rgba(255, 244, 226, 0.08);
 
   --paper-grain: none;
 }

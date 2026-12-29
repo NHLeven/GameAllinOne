@@ -31,7 +31,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
   };
 
   const PERSONA_CYCLE = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
-  const SEAT_ACCENTS = ['#16B368', '#F24E8C', '#FF8A2B', '#2394F7', '#FF6B4A', '#14B8A6'];
+  const SEAT_ACCENTS = ['#1D6FE0', '#D9362B', '#1F9D55', '#F27A21', '#8B4CE6', '#0D9488'];
   const POV_ZOOM_MIN = 0.88;
   const POV_ZOOM_MAX = 1.10;
   const POV_ZOOM_STEP = 0.08;
@@ -142,7 +142,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     const resolved = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', resolved);
     if (els.metaTheme) {
-      els.metaTheme.setAttribute('content', resolved === 'dark' ? '#0E1726' : '#E6F3FF');
+      els.metaTheme.setAttribute('content', resolved === 'dark' ? '#151218' : '#F3DFBE');
     }
     if (els.btnTheme) {
       els.btnTheme.innerHTML = resolved === 'dark' ? ICONS.sun : ICONS.moon;
@@ -426,8 +426,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
             ${stashHtml}
             <span class="pov-seat-pips" aria-hidden="true">
               <i style="background:${ui.escapeHtml(seatAccent)}"></i>
-              <i style="background:#2394F7"></i>
-              <i style="background:#FFC229"></i>
+              <i style="background:#1D6FE0"></i>
+              <i style="background:#F4B41A"></i>
             </span>
           </span>
         </span>
@@ -760,7 +760,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'game-card';
-      card.style.setProperty('--card-accent', game.accentColor || '#FF6B4A');
+      card.style.setProperty('--card-accent', game.accentColor || '#DF2A22');
       card.setAttribute('aria-label', `${game.name}: ${game.subtitle}`);
 
       const badges = [];

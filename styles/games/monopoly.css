@@ -1,6 +1,6 @@
 /* ==========================================================================
    Cờ Tỷ Phú (Vietnamese Monopoly) — Scoped Styles (.game-monopoly, .mono-*)
-   Bright Toy-Diorama Edition + Crisp Midnight-Azure Dark Mode
+   Capote Golden-Hour Boteco Comic Edition + Betejack Dark Mode
    ========================================================================== */
 
 .game-monopoly {
@@ -46,30 +46,31 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   gap: 2px;
   padding: 4px 6px 5px;
   border-radius: 10px;
-  background: #FFFFFF;
-  border: 1.5px solid #CFE4F7;
-  border-top: 3.5px solid var(--mono-pcolor, #2394F7);
-  box-shadow: 0 2px 6px rgba(24, 62, 108, 0.1), 0 2px 0 #CFE4F7;
+  background: #FFF7E6;
+  border: 2px solid #1E1510;
+  border-top: 4px solid var(--mono-pcolor, #1D6FE0);
+  box-shadow: 0 3px 0 #1E1510;
   min-width: 0;
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
 [data-theme="dark"] .game-monopoly .mono-pchip {
-  background: #17243B;
-  border-color: #2D4568;
-  border-top-color: var(--mono-pcolor, #4DA8FF);
-  box-shadow: 0 2px 8px rgba(4, 10, 22, 0.45), 0 2px 0 #0D1829;
+  background: #231D26;
+  border-color: #0B080D;
+  border-top-color: var(--mono-pcolor, #3B8AF5);
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-monopoly .mono-pchip.is-active {
-  border-color: var(--mono-pcolor, #FF8A2B);
-  background: color-mix(in srgb, var(--mono-pcolor, #FF8A2B) 9%, #FFFFFF);
-  box-shadow: 0 0 0 1.5px var(--mono-pcolor, #FF8A2B), 0 4px 10px rgba(24, 62, 108, 0.16);
+  border-color: #1E1510;
+  background: color-mix(in srgb, var(--mono-pcolor, #F4B41A) 15%, #FFFDF5);
+  box-shadow: 0 0 0 2px #F4B41A, 0 3px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-monopoly .mono-pchip.is-active {
-  background: color-mix(in srgb, var(--mono-pcolor, #FF8A2B) 16%, #17243B);
-  box-shadow: 0 0 0 1.5px var(--mono-pcolor, #FF8A2B), 0 4px 12px rgba(4, 10, 22, 0.55);
+  border-color: #0B080D;
+  background: color-mix(in srgb, var(--mono-pcolor, #FFC132) 20%, #231D26);
+  box-shadow: 0 0 0 2px #FFC132, 0 3px 0 #09070B;
 }
 
 .game-monopoly .mono-pchip.is-bankrupt {
@@ -90,15 +91,18 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--mono-pcolor, #F24E8C);
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  background: var(--mono-pcolor, #D9362B);
+  border: 1.5px solid #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-pdot {
+  border-color: #0B080D;
 }
 
 .game-monopoly .mono-pname {
   font-size: 0.68rem;
   font-weight: 800;
-  color: #172436;
+  color: #1E1510;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -106,7 +110,7 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-pname {
-  color: #F2F7FF;
+  color: #FFF4E2;
 }
 
 .game-monopoly .mono-pchip-bot {
@@ -117,44 +121,48 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   gap: 3px;
   font-size: 0.67rem;
   font-weight: 800;
-  color: #4D627A;
+  color: #543D2C;
   font-variant-numeric: tabular-nums;
 }
 
 [data-theme="dark"] .game-monopoly .mono-pchip-bot {
-  color: #9CB4D4;
+  color: #CBBBA6;
 }
 
 .game-monopoly .mono-pcash {
-  color: #129B58;
+  color: #178345;
 }
 
 [data-theme="dark"] .game-monopoly .mono-pcash {
-  color: #34D399;
+  color: #28C76F;
 }
 
 .game-monopoly .mono-ptag {
   font-size: 0.59rem;
-  font-weight: 700;
+  font-weight: 800;
   padding: 0 4px;
   border-radius: 999px;
-  background: #EAF4FF;
-  color: #355885;
+  background: #F6E6C6;
+  border: 1px solid #3A2A1E;
+  color: #1E1510;
 }
 
 [data-theme="dark"] .game-monopoly .mono-ptag {
-  background: #223654;
-  color: #B8D1EE;
+  background: #2F2734;
+  border-color: #4A3D52;
+  color: #FFF4E2;
 }
 
 .game-monopoly .mono-ptag.is-jail {
-  background: #FFE4E6;
-  color: #E11D48;
+  background: #DF2A22;
+  border-color: #1E1510;
+  color: #FFF7E6;
 }
 
 [data-theme="dark"] .game-monopoly .mono-ptag.is-jail {
-  background: rgba(244, 63, 94, 0.22);
-  color: #FDA4AF;
+  background: rgba(239, 68, 59, 0.28);
+  border-color: #EF443B;
+  color: #FFC4C0;
 }
 
 /* Square Board Stage */
@@ -179,22 +187,20 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   gap: 3px;
   padding: 4px;
   box-sizing: border-box;
-  border-radius: 16px;
-  background: #D3ECFF;
-  border: 2px solid #93C5FD;
+  border-radius: 15px;
+  background: #F4C44E;
+  border: 2.5px solid #1E1510;
   box-shadow:
-    0 10px 24px rgba(24, 62, 108, 0.16),
-    0 3px 0 #7AB6F5,
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 5px 0 #1E1510,
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 
 [data-theme="dark"] .game-monopoly .mono-board {
-  background: #172A45;
-  border-color: #355885;
+  background: #3B4B63;
+  border-color: #0B080D;
   box-shadow:
-    0 12px 28px rgba(4, 10, 22, 0.55),
-    0 3px 0 #0D1829,
-    inset 0 1px 0 rgba(186, 230, 253, 0.14);
+    0 5px 0 #09070B,
+    inset 0 2px 0 rgba(255, 244, 226, 0.14);
 }
 
 /* Individual Perimeter Tile */
@@ -204,13 +210,13 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 1px 1px 4px;
+  padding: 1px 1px 3px;
   gap: 0;
   box-sizing: border-box;
-  border-radius: 6px;
-  background: #FFFFFF;
-  border: 1px solid #CFE4F7;
-  box-shadow: 0 2px 0 #B6D7F5;
+  border-radius: 5px;
+  background: #FFF7E6;
+  border: 1.5px solid #2A1D15;
+  box-shadow: 0 1.5px 0 #2A1D15;
   overflow: hidden;
   cursor: pointer;
   min-width: 0;
@@ -220,9 +226,9 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile {
-  background: #1E324F;
-  border-color: #35527A;
-  box-shadow: 0 2px 0 #0F1D33;
+  background: #231D26;
+  border-color: #4A3D52;
+  box-shadow: 0 1.5px 0 #0B080D;
 }
 
 .game-monopoly .mono-tile:active {
@@ -230,72 +236,80 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 .game-monopoly .mono-tile.is-corner {
-  background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
-  border-color: #93C5FD;
+  background: linear-gradient(180deg, #FFF5DB 0%, #FCE7B2 100%);
+  border-color: #2A1D15;
   justify-content: center;
   gap: 0;
   padding: 1px;
 }
 
 .game-monopoly .mono-tile.is-corner[data-tile-idx="0"] {
-  background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
-  border-color: #6EE7B7;
-  box-shadow: 0 2px 0 #6EE7B7;
+  background: linear-gradient(180deg, #E8F9EE 0%, #BFEFD0 100%);
+  border-color: #1E1510;
+  box-shadow: 0 1.5px 0 #1E1510;
   justify-content: flex-end;
   padding: 1px 1px 2px;
 }
 
 .game-monopoly .mono-tile.is-corner[data-tile-idx="6"] {
-  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
-  border-color: #FCD34D;
-  box-shadow: 0 2px 0 #FCD34D;
+  background: linear-gradient(180deg, #FFF6D6 0%, #FDE294 100%);
+  border-color: #2A1D15;
+  box-shadow: 0 1.5px 0 #2A1D15;
 }
 
 .game-monopoly .mono-tile.is-corner[data-tile-idx="12"] {
-  background: linear-gradient(180deg, #F0F9FF 0%, #DBEAFE 100%);
-  border-color: #93C5FD;
-  box-shadow: 0 2px 0 #93C5FD;
+  background: linear-gradient(180deg, #EAF4FF 0%, #C8E1FF 100%);
+  border-color: #2A1D15;
+  box-shadow: 0 1.5px 0 #2A1D15;
 }
 
 .game-monopoly .mono-tile.is-corner[data-tile-idx="18"] {
-  background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%);
-  border-color: #FDA4AF;
-  box-shadow: 0 2px 0 #FDA4AF;
+  background: linear-gradient(180deg, #FFECEA 0%, #FFC8C4 100%);
+  border-color: #2A1D15;
+  box-shadow: 0 1.5px 0 #2A1D15;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile.is-corner {
-  background: linear-gradient(180deg, #213B5E 0%, #192E4A 100%);
-  border-color: #3E6799;
-  box-shadow: 0 2px 0 #0D1829;
+  background: linear-gradient(180deg, #2F2734 0%, #231D26 100%);
+  border-color: #4A3D52;
+  box-shadow: 0 1.5px 0 #0B080D;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile.is-corner[data-tile-idx="0"] {
-  background: linear-gradient(180deg, #163E38 0%, #102F2B 100%);
-  border-color: #267A68;
+  background: linear-gradient(180deg, #1E4432 0%, #153124 100%);
+  border-color: #28C76F;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile.is-corner[data-tile-idx="6"] {
-  background: linear-gradient(180deg, #3C3220 0%, #2C2518 100%);
-  border-color: #8E6E2D;
+  background: linear-gradient(180deg, #42341C 0%, #302514 100%);
+  border-color: #FFC132;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile.is-corner[data-tile-idx="12"] {
-  background: linear-gradient(180deg, #19385C 0%, #122A45 100%);
-  border-color: #3B73B0;
+  background: linear-gradient(180deg, #213752 0%, #18293D 100%);
+  border-color: #3B8AF5;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile.is-corner[data-tile-idx="18"] {
-  background: linear-gradient(180deg, #3F2230 0%, #2E1924 100%);
-  border-color: #9A415D;
+  background: linear-gradient(180deg, #452427 0%, #31191C 100%);
+  border-color: #EF443B;
 }
 
 .game-monopoly .mono-tile.is-selected {
-  box-shadow: inset 0 0 0 2px #F59E0B, 0 2px 0 #F59E0B;
+  box-shadow: inset 0 0 0 2px #F4B41A, 0 0 0 1.5px #1E1510;
   z-index: 4;
 }
 
 .game-monopoly .mono-tile.is-buildable {
-  box-shadow: inset 0 0 0 2px #16B368, 0 2px 0 #16B368;
+  box-shadow: inset 0 0 0 2px #1F9D55, 0 0 0 1.5px #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-tile.is-selected {
+  box-shadow: inset 0 0 0 2px #FFC132, 0 0 0 1.5px #0B080D;
+}
+
+[data-theme="dark"] .game-monopoly .mono-tile.is-buildable {
+  box-shadow: inset 0 0 0 2px #28C76F, 0 0 0 1.5px #0B080D;
 }
 
 .game-monopoly .mono-tile.is-mortgaged {
@@ -311,15 +325,16 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-weight: 800;
   padding: 0 2.5px;
   border-radius: 3px;
-  background: #FF5A5F;
-  color: #FFFFFF;
-  line-height: 1.3;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  background: #DF2A22;
+  color: #FFF7E6;
+  border: 1px solid #1E1510;
+  line-height: 1.25;
+  box-shadow: 0 1px 0 #1E1510;
 }
 
 .game-monopoly .mono-tile-band {
   width: 100%;
-  height: 21%;
+  height: 22%;
   min-height: 5px;
   max-height: 11px;
   flex-shrink: 0;
@@ -327,46 +342,53 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   align-items: center;
   justify-content: center;
   gap: 1.5px;
-  border-radius: 4px 4px 2px 2px;
+  border-radius: 3px 3px 1px 1px;
+  border-bottom: 1.5px solid #2A1D15;
+  box-sizing: border-box;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.1) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 48%, rgba(30, 21, 16, 0.14) 100%),
     var(--tile-group, transparent);
+}
+
+[data-theme="dark"] .game-monopoly .mono-tile-band {
+  border-bottom-color: #0B080D;
 }
 
 .game-monopoly .mono-house-dot {
   width: 5.5px;
   height: 5.5px;
   border-radius: 1.5px;
-  background: #16B368;
-  border: 1px solid #FFFFFF;
-  box-shadow: 0 1px 1.5px rgba(15, 23, 42, 0.3);
+  background: #1F9D55;
+  border: 1px solid #1E1510;
+  box-shadow: 0 1px 0 rgba(30, 21, 16, 0.35);
   flex-shrink: 0;
 }
 
 .game-monopoly .mono-hotel-pill {
-  font-size: 0.44rem;
+  font-size: 0.42rem;
   line-height: 1;
   font-weight: 900;
-  color: #FFFFFF;
-  background: linear-gradient(180deg, #FF6B6B 0%, #E11D48 100%);
+  color: #FFF7E6;
+  background: linear-gradient(180deg, #EF443B 0%, #C41E17 100%);
   padding: 1px 3px;
   border-radius: 3px;
-  border: 1px solid #FFC229;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+  border: 1px solid #F4B41A;
+  box-shadow: 0 1px 0 #1E1510;
 }
 
+/* Shrunk slightly so dense 2-line utility/transit tiles have zero overlap at ~279px */
 .game-monopoly .mono-tile-icon {
-  font-size: clamp(0.58rem, 2.8cqw, 1rem);
+  font-size: clamp(0.46rem, 2.2cqw, 0.9rem);
   line-height: 1;
   flex-shrink: 0;
 }
 
 .game-monopoly .mono-tile-name {
-  font-size: clamp(0.36rem, 1.65cqw, 0.56rem);
+  font-size: clamp(0.35rem, 1.56cqw, 0.55rem);
   font-weight: 800;
-  line-height: 1.04;
+  line-height: 1.02;
   text-align: center;
-  color: #172436;
+  color: #1E1510;
   word-break: break-word;
   overflow: hidden;
   display: -webkit-box;
@@ -377,14 +399,14 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile-name {
-  color: #F1F5F9;
+  color: #FFF4E2;
 }
 
 .game-monopoly .mono-tile-price {
-  font-size: clamp(0.36rem, 1.55cqw, 0.52rem);
+  font-size: clamp(0.34rem, 1.48cqw, 0.51rem);
   font-weight: 800;
   line-height: 1;
-  color: #0F4C81;
+  color: #1E1510;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
@@ -392,19 +414,21 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 .game-monopoly .mono-tile.is-corner[data-tile-idx="0"] .mono-tile-price {
   position: relative;
   z-index: 4;
-  color: #047857;
-  background: rgba(236, 253, 245, 0.9);
+  color: #146C3B;
+  background: rgba(255, 247, 230, 0.94);
+  border: 1px solid #1E1510;
   padding: 0 3px;
   border-radius: 4px;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile-price {
-  color: #7DD3FC;
+  color: #FFD566;
 }
 
 [data-theme="dark"] .game-monopoly .mono-tile.is-corner[data-tile-idx="0"] .mono-tile-price {
-  color: #34D399;
-  background: rgba(16, 47, 43, 0.9);
+  color: #28C76F;
+  background: rgba(21, 49, 36, 0.94);
+  border-color: #28C76F;
 }
 
 .game-monopoly .mono-owner-bar {
@@ -451,33 +475,34 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   height: clamp(10px, 3cqw, 15px);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), transparent 55%),
-    var(--mono-pcolor, #F24E8C);
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35);
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.32), transparent 55%),
+    var(--mono-pcolor, #D9362B);
+  border: 1.5px solid #1E1510;
+  box-shadow: 0 1.5px 0 #1E1510;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.44rem;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #FFF9EC;
+  text-shadow: 0 1px 0 #1E1510, 0 0 2px #1E1510;
   transition: transform 180ms cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .game-monopoly .mono-token.is-active {
   transform: scale(1.22);
-  box-shadow: 0 0 0 2px #FFC229, 0 3px 6px rgba(15, 23, 42, 0.42);
+  box-shadow: 0 0 0 2px #F4B41A, 0 2px 0 #1E1510;
 }
 
-/* Center Sunlit Icy-Sky Plaza (cols 2..6, rows 2..6) */
+/* Center Sunlit Golden-Cream Bar Plaza (cols 2..6, rows 2..6) */
 .game-monopoly .mono-courtyard {
   position: relative;
   grid-column: 2 / 7;
   grid-row: 2 / 7;
   container-type: size;
-  border-radius: 11px;
-  background: radial-gradient(circle at 50% 42%, #F6FDFF 0%, #DDF4FF 65%, #C7ECFF 100%);
-  border: 2px dashed #8BB0D2;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 42%, #FFFDF5 0%, #FDECC2 66%, #F6D88C 100%);
+  border: 2px dashed #8B6334;
   padding: clamp(3px, 2cqw, 8px);
   display: flex;
   flex-direction: column;
@@ -487,16 +512,16 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  box-shadow: inset 0 2px 10px rgba(30, 90, 150, 0.08);
+  box-shadow: inset 0 2px 10px rgba(139, 99, 52, 0.14);
 }
 
 [data-theme="dark"] .game-monopoly .mono-courtyard {
-  background: radial-gradient(circle at 50% 42%, #1D3554 0%, #142640 65%, #0F1E33 100%);
-  border-color: #476D99;
-  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35);
+  background: radial-gradient(circle at 50% 42%, #2F3C50 0%, #232C3C 66%, #1B212D 100%);
+  border-color: #5C6F8C;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 
-/* Subtle Vietnamese Festival Centerpiece behind courtyard controls */
+/* Visible Vietnamese Boteco Centerpiece behind courtyard controls */
 .game-monopoly .mono-center-ornament {
   position: absolute;
   left: 50%;
@@ -506,14 +531,14 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.46;
+  opacity: 0.44;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 [data-theme="dark"] .game-monopoly .mono-center-ornament {
-  opacity: 0.3;
+  opacity: 0.28;
 }
 
 .game-monopoly .mono-center-ornament svg {
@@ -545,14 +570,16 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-family: var(--font-display);
   font-size: clamp(0.56rem, 5cqw, 0.94rem);
   font-weight: 800;
-  color: #0E3A64;
+  color: #1E1510;
   letter-spacing: 0.01em;
   line-height: 1.1;
   white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 247, 230, 0.8);
 }
 
 [data-theme="dark"] .game-monopoly .mono-brand {
-  color: #E0F2FE;
+  color: #FFC132;
+  text-shadow: 0 1px 0 #0B080D;
 }
 
 .game-monopoly .mono-badges {
@@ -579,22 +606,23 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-weight: 800;
   letter-spacing: 0.015em;
   line-height: 1.18;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
-  background: #1B2432;
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  color: #FFFFFF;
+  background: #1E1510;
+  border: 1.5px solid #F4B41A;
+  color: #FFF7E6;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 2.5px 0 rgba(30, 21, 16, 0.35);
 }
 
 [data-theme="dark"] .game-monopoly .mono-dark-pill {
-  background: #0B1322;
-  border-color: #38BDF8;
-  color: #F8FAFC;
+  background: #120E14;
+  border-color: #FFC132;
+  color: #FFF4E2;
+  box-shadow: 0 2.5px 0 #09070B;
 }
 
 .game-monopoly .mono-pot-pill {
@@ -602,18 +630,19 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-weight: 800;
   padding: 1.5px 5px;
   border-radius: 999px;
-  background: #FEF3C7;
-  border: 1.5px solid #F59E0B;
-  color: #B45309;
+  background: #F4B41A;
+  border: 1.5px solid #1E1510;
+  color: #1E1510;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  box-shadow: 0 2px 5px rgba(180, 83, 9, 0.16);
+  box-shadow: 0 2px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-monopoly .mono-pot-pill {
-  background: rgba(245, 158, 11, 0.2);
-  border-color: #FBBF24;
-  color: #FDE68A;
+  background: rgba(255, 193, 50, 0.2);
+  border-color: #FFC132;
+  color: #FFE188;
+  box-shadow: 0 2px 0 #09070B;
 }
 
 /* Center Dice Area */
@@ -630,12 +659,11 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   width: clamp(26px, 15cqh, 46px);
   height: clamp(26px, 15cqh, 46px);
   border-radius: clamp(6px, 4cqh, 10px);
-  background: linear-gradient(155deg, #FFFFFF 0%, #E8F4FD 100%);
-  border: 1.5px solid #93C5FD;
+  background: linear-gradient(155deg, #FFFDF5 0%, #F6E6C6 100%);
+  border: 2px solid #1E1510;
   box-shadow:
-    0 3px 0 #9CC2E5,
-    0 5px 10px rgba(24, 62, 108, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 3px 0 #1E1510,
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
@@ -646,12 +674,11 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-die {
-  background: linear-gradient(155deg, #FFFFFF 0%, #DCEEFF 100%);
-  border-color: #60A5FA;
+  background: linear-gradient(155deg, #FFF4E2 0%, #E6D6BA 100%);
+  border-color: #0B080D;
   box-shadow:
-    0 3px 0 #2B4C7E,
-    0 6px 14px rgba(4, 10, 22, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 3px 0 #09070B,
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .game-monopoly .mono-die.is-rolling {
@@ -662,11 +689,11 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   width: 72%;
   height: 72%;
   border-radius: 50%;
-  background: #1B2432;
+  background: #1E1510;
 }
 
 .game-monopoly .mono-pip.is-red {
-  background: #FF4D5A;
+  background: #DF2A22;
 }
 
 @keyframes mono-dice-spin {
@@ -679,17 +706,17 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-family: var(--font-display);
   font-size: clamp(0.68rem, 5.2cqw, 1.04rem);
   font-weight: 800;
-  color: #1B2432;
+  color: #1E1510;
   min-width: clamp(16px, 9cqw, 24px);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 [data-theme="dark"] .game-monopoly .mono-dice-sum {
-  color: #F2F7FF;
+  color: #FFF4E2;
 }
 
-/* Compact Frosted Event Banner so centerpiece ornament shines through */
+/* Compact Frosted Warm Event Banner so centerpiece ornament shines through */
 .game-monopoly .mono-event-box {
   width: 100%;
   box-sizing: border-box;
@@ -701,25 +728,25 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   gap: 1px;
   padding: clamp(3px, 1.8cqh, 5px) clamp(5px, 2.8cqw, 8px);
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 247, 230, 0.78);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  border: 1.5px solid rgba(203, 228, 248, 0.92);
-  box-shadow: 0 2px 6px rgba(24, 62, 108, 0.08);
+  border: 1.5px solid #1E1510;
+  box-shadow: 0 2px 0 rgba(30, 21, 16, 0.25);
   text-align: center;
   overflow: hidden;
 }
 
 [data-theme="dark"] .game-monopoly .mono-event-box {
-  background: rgba(15, 29, 51, 0.74);
-  border-color: rgba(51, 82, 122, 0.92);
-  box-shadow: 0 2px 8px rgba(4, 10, 22, 0.35);
+  background: rgba(35, 29, 38, 0.84);
+  border-color: #4A3D52;
+  box-shadow: 0 2px 0 #09070B;
 }
 
 .game-monopoly .mono-event-title {
   font-size: clamp(0.5rem, 3.6cqw, 0.72rem);
   font-weight: 800;
-  color: #0369A1;
+  color: #1D6FE0;
   line-height: 1.15;
   max-width: 100%;
   white-space: nowrap;
@@ -728,29 +755,29 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-event-title {
-  color: #38BDF8;
+  color: #6DB0FF;
 }
 
 .game-monopoly .mono-event-box.is-chance .mono-event-title {
-  color: #D97706;
+  color: #C45309;
 }
 
 [data-theme="dark"] .game-monopoly .mono-event-box.is-chance .mono-event-title {
-  color: #FBBF24;
+  color: #FFC132;
 }
 
 .game-monopoly .mono-event-box.is-chest .mono-event-title {
-  color: #059669;
+  color: #178345;
 }
 
 [data-theme="dark"] .game-monopoly .mono-event-box.is-chest .mono-event-title {
-  color: #34D399;
+  color: #28C76F;
 }
 
 .game-monopoly .mono-event-text {
   font-size: clamp(0.46rem, 3.1cqw, 0.66rem);
   font-weight: 600;
-  color: #354A63;
+  color: #3A2A1E;
   line-height: 1.18;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -759,7 +786,7 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-event-text {
-  color: #C7DBF2;
+  color: #CBBBA6;
 }
 
 .game-monopoly .mono-turn-cash {
@@ -771,38 +798,50 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-size: clamp(0.5rem, 3.2cqw, 0.68rem);
   font-weight: 700;
   line-height: 1.15;
-  color: #355070;
+  color: #543D2C;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 [data-theme="dark"] .game-monopoly .mono-turn-cash {
-  color: #A8C1DF;
+  color: #CBBBA6;
 }
 
 .game-monopoly .mono-turn-cash strong {
-  color: #172436;
+  color: #1E1510;
 }
 
 [data-theme="dark"] .game-monopoly .mono-turn-cash strong {
-  color: #F2F7FF;
+  color: #FFF4E2;
+}
+
+.game-monopoly .mono-turn-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.game-monopoly .mono-turn-player .mono-pdot {
+  width: 7px;
+  height: 7px;
+  border-width: 1.25px;
 }
 
 .game-monopoly .mono-wait-text {
   font-size: clamp(0.5rem, 3.4cqw, 0.68rem);
   font-weight: 800;
-  color: #355070;
+  color: #543D2C;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .game-monopoly .mono-wait-text {
-  color: #B8D1EE;
+  color: #CBBBA6;
 }
 
-/* Courtyard Action Controls — Crisp Tactile 3D Pills */
+/* Courtyard Action Controls — Chunky Capote Comic Buttons */
 .game-monopoly .mono-actions {
   width: 100%;
   display: flex;
@@ -816,7 +855,7 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 
 .game-monopoly .mono-btn {
   appearance: none;
-  border: 1.5px solid #BFD9F2;
+  border: 2px solid #1E1510;
   border-radius: 999px;
   min-height: clamp(24px, 11cqh, 34px);
   padding: 0 clamp(7px, 3.5cqw, 12px);
@@ -828,9 +867,9 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   font-size: clamp(0.52rem, 3.4cqw, 0.7rem);
   font-weight: 800;
   line-height: 1.1;
-  background: #FFFFFF;
-  color: #172436;
-  box-shadow: 0 3px 0 #BFD9F2, 0 4px 8px rgba(24, 62, 108, 0.12);
+  background: #FFF7E6;
+  color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
@@ -838,19 +877,19 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-btn {
-  background: #1E324F;
-  border-color: #3B5B87;
-  color: #F2F7FF;
-  box-shadow: 0 3px 0 #0D1829, 0 4px 10px rgba(4, 10, 22, 0.4);
+  background: #2F2734;
+  border-color: #0B080D;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-monopoly .mono-btn:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #BFD9F2, 0 2px 4px rgba(24, 62, 108, 0.14);
+  box-shadow: 0 1px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-monopoly .mono-btn:active:not(:disabled) {
-  box-shadow: 0 1px 0 #0D1829, 0 2px 4px rgba(4, 10, 22, 0.4);
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-monopoly .mono-btn:disabled {
@@ -859,54 +898,87 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 .game-monopoly .mono-btn-primary {
-  background: linear-gradient(180deg, #FF7A45 0%, #F4512C 100%);
-  color: #FFFFFF;
-  border-color: #E04520;
-  box-shadow: 0 3px 0 #C83A1A, 0 5px 12px rgba(244, 81, 44, 0.3);
+  background: linear-gradient(180deg, #EF443B 0%, #DF2A22 100%);
+  color: #FFF9EC;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-btn-primary {
+  background: linear-gradient(180deg, #EF443B 0%, #C41E17 100%);
+  border-color: #0B080D;
+  color: #FFF9EC;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-monopoly .mono-btn-primary:active:not(:disabled) {
-  box-shadow: 0 1px 0 #C83A1A, 0 2px 6px rgba(244, 81, 44, 0.25);
+  box-shadow: 0 1px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-monopoly .mono-btn-jade {
-  background: linear-gradient(180deg, #22C97A 0%, #16A35E 100%);
-  color: #FFFFFF;
-  border-color: #138F52;
-  box-shadow: 0 3px 0 #0F7A45, 0 5px 12px rgba(22, 163, 94, 0.28);
+  background: linear-gradient(180deg, #27B866 0%, #1F9D55 100%);
+  color: #FFF9EC;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-btn-jade {
+  background: linear-gradient(180deg, #28C76F 0%, #1A9E54 100%);
+  border-color: #0B080D;
+  color: #FFF9EC;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-monopoly .mono-btn-jade:active:not(:disabled) {
-  box-shadow: 0 1px 0 #0F7A45, 0 2px 6px rgba(22, 163, 94, 0.24);
+  box-shadow: 0 1px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-btn-jade:active:not(:disabled) {
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-monopoly .mono-btn-brass {
-  background: linear-gradient(180deg, #FFC229 0%, #F59E0B 100%);
-  color: #1B2432;
-  border-color: #D97706;
-  box-shadow: 0 3px 0 #B45309, 0 5px 12px rgba(245, 158, 11, 0.28);
+  background: linear-gradient(180deg, #FFC83D 0%, #F4B41A 100%);
+  color: #1E1510;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-btn-brass {
+  background: linear-gradient(180deg, #FFD057 0%, #FFC132 100%);
+  border-color: #0B080D;
+  color: #1E1510;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 .game-monopoly .mono-btn-brass:active:not(:disabled) {
-  box-shadow: 0 1px 0 #B45309, 0 2px 6px rgba(245, 158, 11, 0.24);
+  box-shadow: 0 1px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-btn-brass:active:not(:disabled) {
+  box-shadow: 0 1px 0 #09070B;
 }
 
 .game-monopoly .mono-btn-danger {
-  background: #FFF1F2;
-  color: #E11D48;
-  border-color: #FDA4AF;
-  box-shadow: 0 3px 0 #FECDD3;
+  background: #FFE8E6;
+  color: #C41E17;
+  border-color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
 }
 
 .game-monopoly .mono-btn-danger:active:not(:disabled) {
-  box-shadow: 0 1px 0 #FECDD3;
+  box-shadow: 0 1px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-monopoly .mono-btn-danger {
-  background: rgba(244, 63, 94, 0.16);
-  color: #FDA4AF;
-  border-color: #FB7185;
-  box-shadow: 0 3px 0 #4C1D2A;
+  background: rgba(239, 68, 59, 0.2);
+  color: #FFC4C0;
+  border-color: #EF443B;
+  box-shadow: 0 3px 0 #09070B;
 }
 
 /* Inline Deed / Build Modal inside courtyard */
@@ -914,12 +986,12 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   position: absolute;
   inset: 0;
   z-index: 12;
-  background: rgba(14, 23, 38, 0.52);
+  background: rgba(30, 21, 16, 0.56);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 6px;
-  border-radius: 10px;
+  border-radius: 9px;
 }
 
 .game-monopoly .mono-deed-card {
@@ -928,9 +1000,9 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   max-height: 100%;
   overflow-y: auto;
   border-radius: 12px;
-  background: #FFFFFF;
-  border: 1.5px solid #93C5FD;
-  box-shadow: 0 10px 24px rgba(14, 23, 38, 0.3);
+  background: #FFF7E6;
+  border: 2.5px solid #1E1510;
+  box-shadow: 0 5px 0 #1E1510;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -939,9 +1011,9 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 }
 
 [data-theme="dark"] .game-monopoly .mono-deed-card {
-  background: #17243B;
-  border-color: #355885;
-  box-shadow: 0 12px 26px rgba(4, 10, 22, 0.6);
+  background: #231D26;
+  border-color: #0B080D;
+  box-shadow: 0 5px 0 #09070B;
 }
 
 .game-monopoly .mono-deed-head {
@@ -951,19 +1023,25 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   gap: 6px;
   padding: 5px 8px;
   border-radius: 8px;
-  color: #FFFFFF;
+  border: 1.5px solid #1E1510;
+  color: #FFF9EC;
+  text-shadow: 0 1px 0 rgba(30, 21, 16, 0.45);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
-    var(--tile-group, #2394F7);
+    var(--tile-group, #1D6FE0);
   font-size: 0.74rem;
   font-weight: 800;
 }
 
+[data-theme="dark"] .game-monopoly .mono-deed-head {
+  border-color: #0B080D;
+}
+
 .game-monopoly .mono-deed-close {
   appearance: none;
-  border: none;
-  background: rgba(255, 255, 255, 0.26);
-  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 247, 230, 0.72);
+  background: rgba(30, 21, 16, 0.28);
+  color: #FFF9EC;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -980,7 +1058,32 @@ body.is-3d-table .game-monopoly .mono-players-strip {
   color: var(--text-secondary);
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 4px;
   font-weight: 700;
+}
+
+.game-monopoly .mono-deed-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-deed-owner {
+  color: #FFF4E2;
+}
+
+.game-monopoly .mono-owner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.25px solid #1E1510;
+}
+
+[data-theme="dark"] .game-monopoly .mono-owner-dot {
+  border-color: #0B080D;
 }
 
 .game-monopoly .mono-deed-rents {
@@ -998,11 +1101,11 @@ body.is-3d-table .game-monopoly .mono-players-strip {
 
 .game-monopoly .mono-deed-rents tr.is-current td {
   font-weight: 800;
-  color: #129B58;
+  color: #178345;
 }
 
 [data-theme="dark"] .game-monopoly .mono-deed-rents tr.is-current td {
-  color: #34D399;
+  color: #28C76F;
 }
 
 .game-monopoly .mono-deed-rents td:last-child {

@@ -1,4 +1,4 @@
-/* Thật Hay Thách — Scoped Bright Cheerful Party Deck, Spinner Wheel & 3D Flip Card Styles */
+/* Thật Hay Thách — Capote Golden-Hour Boteco Comic-Poster & 3D Flip Card Styles */
 
 .game-truthordare {
   width: 100%;
@@ -13,27 +13,39 @@
   -webkit-user-select: none;
   touch-action: manipulation;
 
-  --tod-wood-1: #FFFFFF;
-  --tod-wood-2: #CBE8FF;
-  --tod-rim: #FFFFFF;
-  --tod-wheel-lip: #95C2E8;
-  --tod-truth: #FF6B4A;
-  --tod-truth-ink: #D94826;
-  --tod-dare: #2394F7;
-  --tod-dare-ink: #0F6FC4;
-  --tod-card-cream: #FFFFFF;
+  --tod-ink: #1E1510;
+  --tod-cream: #FFF7E6;
+  --tod-surface: #FFF7E6;
+  --tod-surface-alt: #FBEBD0;
+  --tod-gold: #F4B41A;
+  --tod-gold-bright: #FFD046;
+  --tod-wood-1: #FFFDF5;
+  --tod-wood-2: #FDE5A8;
+  --tod-rim: #1E1510;
+  --tod-truth: #DF2A22;
+  --tod-truth-ink: #A81B15;
+  --tod-dare: #1D6FE0;
+  --tod-dare-ink: #134FA3;
+  --tod-emerald: #1F9D55;
+  --tod-card-cream: #FFF7E6;
 }
 
 [data-theme="dark"] .game-truthordare {
-  --tod-wood-1: #213454;
-  --tod-wood-2: #122038;
-  --tod-rim: #4DA8FF;
-  --tod-wheel-lip: #0A111D;
-  --tod-truth: #FF7A5C;
-  --tod-truth-ink: #D94826;
-  --tod-dare: #38BDF8;
-  --tod-dare-ink: #0B6FA4;
-  --tod-card-cream: #F5F9FF;
+  --tod-ink: #0E0A10;
+  --tod-cream: #FFF4E2;
+  --tod-surface: #231D26;
+  --tod-surface-alt: #2E2533;
+  --tod-gold: #FFC132;
+  --tod-gold-bright: #FFD866;
+  --tod-wood-1: #2E2533;
+  --tod-wood-2: #1A141F;
+  --tod-rim: #FFC132;
+  --tod-truth: #E84038;
+  --tod-truth-ink: #B81E18;
+  --tod-dare: #2F80EC;
+  --tod-dare-ink: #1752A6;
+  --tod-emerald: #22B866;
+  --tod-card-cream: #FFF4E2;
 }
 
 .game-truthordare .tod-root {
@@ -55,14 +67,21 @@
   margin: auto;
   padding: 16px 20px;
   border-radius: var(--radius-md, 14px);
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background: var(--tod-surface);
+  border: 2px solid var(--tod-ink);
+  color: var(--tod-ink);
   font-size: 0.9rem;
-  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--tod-ink);
 }
 
-/* 1. Topbar: Topic Chip Strip + Intensity/Score */
+[data-theme="dark"] .game-truthordare .tod-loading {
+  border-color: #3B4B63;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #0E0A10;
+}
+
+/* 1. Topbar: Golden Active Topic Pills + Intensity/Score */
 .game-truthordare .tod-topbar {
   flex: 0 0 auto;
   display: flex;
@@ -75,7 +94,7 @@
   align-items: center;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 2px 2px;
+  padding: 2px 2px 4px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -90,23 +109,37 @@
   min-height: 44px;
   padding: 6px 13px;
   border-radius: 999px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
+  border: 2px solid #1E1510;
+  background: #FFF7E6;
+  color: #1E1510;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
-  box-shadow: var(--shadow-sm);
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  box-shadow: 0 2px 0 #1E1510;
+  transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+[data-theme="dark"] .game-truthordare .tod-chip {
+  background: var(--tod-surface);
+  border-color: #3B4B63;
+  color: #FFF4E2;
+  box-shadow: 0 2px 0 #0E0A10;
 }
 
 .game-truthordare .tod-chip.is-active {
-  background: #2394F7;
-  border-color: #2394F7;
-  color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(35, 148, 247, 0.28);
+  background: #F4B41A;
+  border-color: #1E1510;
+  color: #1E1510;
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-truthordare .tod-chip.is-active {
+  background: #FFC132;
+  border-color: #0E0A10;
+  color: #1E1510;
+  box-shadow: 0 3px 0 #0E0A10;
 }
 
 .game-truthordare .tod-meta-row {
@@ -121,56 +154,66 @@
   min-height: 44px;
   padding: 4px 10px;
   border-radius: 11px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  border: 2px solid #1E1510;
+  background: #FFF7E6;
+  color: #1E1510;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-truthordare .tod-intensity-btn {
+  background: var(--tod-surface);
+  border-color: #3B4B63;
+  color: #FFF4E2;
+  box-shadow: 0 2px 0 #0E0A10;
 }
 
 .game-truthordare .tod-intensity-btn.is-chill {
-  border-color: #16B368;
-  color: #0F9456;
+  background: #DFF7E8;
+  color: #126937;
 }
 
 [data-theme="dark"] .game-truthordare .tod-intensity-btn.is-chill {
-  border-color: #22C97A;
-  color: #6EE7B7;
+  background: rgba(34, 184, 102, 0.2);
+  border-color: #3AD67F;
+  color: #82EBA9;
 }
 
 .game-truthordare .tod-intensity-btn.is-fun {
-  border-color: #F59E0B;
-  color: #B45309;
+  background: #FFF0BE;
+  color: #8A5400;
 }
 
 [data-theme="dark"] .game-truthordare .tod-intensity-btn.is-fun {
-  border-color: #FBBF24;
-  color: #FDE68A;
+  background: rgba(255, 193, 50, 0.2);
+  border-color: #FFC132;
+  color: #FFE28A;
 }
 
 .game-truthordare .tod-intensity-btn.is-bold {
-  border-color: #FF6B4A;
-  color: #D94826;
+  background: #FFE3DF;
+  color: #A81B15;
 }
 
 [data-theme="dark"] .game-truthordare .tod-intensity-btn.is-bold {
-  border-color: #FF7A5C;
-  color: #FFA590;
+  background: rgba(232, 64, 56, 0.24);
+  border-color: #FF625A;
+  color: #FFA6A0;
 }
 
 .game-truthordare .tod-pool-badge {
   margin-left: auto;
   padding: 4px 9px;
   border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background: #1E1510;
+  border: 1.5px solid #F4B41A;
+  color: #FFF7E6;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -179,14 +222,21 @@
   min-height: 44px;
   padding: 4px 10px;
   border-radius: 11px;
-  border: 1.5px solid #F59E0B;
-  background: var(--accent-brass-soft);
-  color: var(--text-primary);
+  border: 2px solid #1E1510;
+  background: #F4B41A;
+  color: #1E1510;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
+  box-shadow: 0 2px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-truthordare .tod-score-toggle {
+  border-color: #0E0A10;
+  background: #FFC132;
+  box-shadow: 0 2px 0 #0E0A10;
 }
 
 /* 2. Stage (Arena / 3D Card) */
@@ -203,7 +253,7 @@
   box-sizing: border-box;
 }
 
-/* Spinning Bottle Arena — Cheerful Sky-White Party Wheel */
+/* Spinning Bottle Arena — Warm Boteco Golden-Cream Wheel */
 .game-truthordare .tod-arena {
   width: 100%;
   flex: 1 1 auto;
@@ -218,16 +268,24 @@
   width: min(84vw, 45cqh, 304px);
   height: min(84vw, 45cqh, 304px);
   border-radius: 50%;
-  border: 4px solid var(--tod-rim);
+  border: 3px solid var(--tod-rim);
   background:
-    radial-gradient(circle at 50% 40%, var(--tod-wood-1) 0%, var(--tod-wood-2) 86%),
-    var(--tod-wood-2);
+    radial-gradient(circle at 50% 38%, var(--tod-wood-1) 0%, var(--tod-wood-2) 72%, #F4B41A 100%);
   box-shadow:
-    inset 0 0 0 6px rgba(35, 148, 247, 0.14),
-    inset 0 4px 16px rgba(23, 52, 92, 0.12),
-    0 7px 0 var(--tod-wheel-lip),
-    0 14px 28px rgba(23, 52, 92, 0.22);
+    inset 0 0 0 6px #FFF7E6,
+    inset 0 0 0 9px rgba(223, 42, 34, 0.22),
+    0 5px 0 var(--tod-ink),
+    0 12px 24px rgba(30, 21, 16, 0.2);
   flex-shrink: 0;
+}
+
+[data-theme="dark"] .game-truthordare .tod-wheel {
+  background:
+    radial-gradient(circle at 50% 38%, #34293B 0%, #231D26 68%, #16111B 100%);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 193, 50, 0.28),
+    0 5px 0 #0E0A10,
+    0 14px 28px rgba(0, 0, 0, 0.48);
 }
 
 .game-truthordare .tod-wheel::after {
@@ -235,8 +293,12 @@
   position: absolute;
   inset: 22%;
   border-radius: 50%;
-  border: 2px dashed rgba(245, 158, 11, 0.55);
+  border: 2px dashed rgba(30, 21, 16, 0.38);
   pointer-events: none;
+}
+
+[data-theme="dark"] .game-truthordare .tod-wheel::after {
+  border-color: rgba(255, 193, 50, 0.44);
 }
 
 .game-truthordare .tod-seat {
@@ -254,18 +316,19 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #FFFFFF;
-  border: 2.5px solid #A6CBEB;
+  background: #FFF7E6;
+  border: 2.5px solid #1E1510;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
-  box-shadow: 0 3px 8px rgba(23, 52, 92, 0.16);
+  box-shadow: 0 2px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-truthordare .tod-seat-avatar {
-  background: var(--bg-surface);
-  border-color: var(--border-strong);
+  background: var(--tod-surface);
+  border-color: #3B4B63;
+  box-shadow: 0 2px 0 #0E0A10;
 }
 
 .game-truthordare .tod-seat.is-compact .tod-seat-avatar {
@@ -278,14 +341,15 @@
   max-width: 62px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #1B2432;
-  color: #FFFFFF;
+  background: #1E1510;
+  border: 1px solid #F4B41A;
+  color: #FFF7E6;
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 2px 5px rgba(23, 52, 92, 0.2);
+  box-shadow: 0 2px 0 rgba(30, 21, 16, 0.3);
 }
 
 .game-truthordare .tod-seat.is-picked {
@@ -294,13 +358,14 @@
 }
 
 .game-truthordare .tod-seat.is-picked .tod-seat-avatar {
-  border-color: #F59E0B;
-  background: #FFFBEB;
-  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.5), var(--shadow-md);
+  border-color: #1E1510;
+  background: #F4B41A;
+  box-shadow: 0 0 0 3px #2EE63E, 0 0 14px rgba(46, 230, 62, 0.55), 0 3px 0 #1E1510;
 }
 
 .game-truthordare .tod-seat.is-picked .tod-seat-name {
-  background: #FF6B4A;
+  background: #DF2A22;
+  border-color: #1E1510;
 }
 
 .game-truthordare .tod-bottle-wrap {
@@ -313,7 +378,7 @@
   transition: transform 1.45s cubic-bezier(0.16, 1, 0.28, 1);
   z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 6px 10px rgba(23, 52, 92, 0.28));
+  filter: drop-shadow(0 5px 0 rgba(30, 21, 16, 0.32));
 }
 
 .game-truthordare .tod-bottle-wrap svg {
@@ -330,32 +395,45 @@
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background: var(--tod-surface);
+  border: 2px solid var(--tod-ink);
+  color: #4A3528;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   text-align: center;
   box-sizing: border-box;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 3px 0 var(--tod-ink);
+}
+
+[data-theme="dark"] .game-truthordare .tod-spotlight {
+  border-color: #3B4B63;
+  color: #E2D5C0;
+  box-shadow: 0 3px 0 #0E0A10;
 }
 
 .game-truthordare .tod-spotlight.is-highlight {
-  border-color: #FF8A2B;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: 0 0 0 3px rgba(255, 138, 43, 0.16), var(--shadow-sm);
+  background: #FFF0BE;
+  border-color: #1E1510;
+  color: #1E1510;
+  box-shadow: 0 0 0 2px #F4B41A, 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-truthordare .tod-spotlight.is-highlight {
+  background: #33293A;
+  border-color: #FFC132;
+  color: #FFF4E2;
+  box-shadow: 0 0 0 1px #FFC132, 0 3px 0 #0E0A10;
 }
 
 .game-truthordare .tod-spot-avatar {
   font-size: 1rem;
 }
 
-/* 3D Flip Prompt Card — Glossy Snow-White Party Deck */
+/* 3D Flip Prompt Card — Capote Comic-Outlined Deck (preserve-3d preserved!) */
 .game-truthordare .tod-card-scene {
   width: min(92vw, 336px);
   height: min(44cqh, 290px);
@@ -380,10 +458,11 @@
 .game-truthordare .tod-card-face {
   position: absolute;
   inset: 0;
-  border-radius: 24px;
+  border-radius: 22px;
+  border: 2.5px solid #1E1510;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 0 12px 26px rgba(23, 52, 92, 0.16), 0 4px 0 rgba(166, 203, 235, 0.45);
+  box-shadow: 0 4px 0 #1E1510;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -392,39 +471,48 @@
 }
 
 .game-truthordare .tod-card-3d.is-flipped .tod-card-front {
-  box-shadow: 0 16px 32px rgba(23, 52, 92, 0.2), 0 4px 0 rgba(166, 203, 235, 0.45);
+  box-shadow: 0 4px 0 #1E1510, 0 12px 24px rgba(30, 21, 16, 0.24);
 }
 
 .game-truthordare .tod-card-back {
   background:
     repeating-linear-gradient(
       45deg,
-      #2394F7 0px,
-      #2394F7 12px,
-      #16B368 12px,
-      #16B368 24px
+      #1D6FE0 0px,
+      #1D6FE0 12px,
+      #1F9D55 12px,
+      #1F9D55 24px
     );
-  border: 4px solid #FFFFFF;
-  color: #FFFFFF;
+  border: 2.5px solid #1E1510;
+  box-shadow: inset 0 0 0 4px #FFF7E6, 0 4px 0 #1E1510;
+  color: #FFF7E6;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
 .game-truthordare .tod-card-back.is-penalty-back {
-  background: linear-gradient(155deg, #FBBF24, #FF8A2B);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #F4B41A 0px,
+      #F4B41A 12px,
+      #DF2A22 12px,
+      #DF2A22 24px
+    );
 }
 
 .game-truthordare .tod-back-seal {
   font-family: var(--font-display);
   font-size: 1.8rem;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.08em;
   padding: 12px 22px;
   border-radius: 16px;
-  border: 2.5px solid #FFFFFF;
-  background: rgba(23, 36, 54, 0.48);
-  box-shadow: 0 4px 12px rgba(23, 52, 92, 0.2);
+  border: 2.5px solid #F4B41A;
+  background: #1E1510;
+  color: #FFF7E6;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
 }
 
 .game-truthordare .tod-back-sub {
@@ -432,25 +520,29 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  text-shadow: 0 1px 2px rgba(23, 36, 54, 0.35);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(30, 21, 16, 0.74);
+  color: #FFD046;
 }
 
 .game-truthordare .tod-card-front {
   transform: rotateY(180deg);
   background: var(--tod-card-cream);
-  color: #172436;
-  border: 3.5px solid var(--tod-truth);
-  padding: 14px 16px;
+  color: #1E1510;
+  border: 2.5px solid #1E1510;
+  box-shadow: inset 0 0 0 4.5px var(--tod-truth), 0 4px 0 #1E1510;
+  padding: 16px 18px;
   justify-content: space-between;
 }
 
 .game-truthordare .tod-card-front.is-dare {
-  border-color: var(--tod-dare);
+  box-shadow: inset 0 0 0 4.5px var(--tod-dare), 0 4px 0 #1E1510;
 }
 
 .game-truthordare .tod-card-front.is-penalty {
-  border-color: #F59E0B;
-  background: #FFFBEB;
+  background: #FFF0CC;
+  box-shadow: inset 0 0 0 4.5px #F4B41A, 0 4px 0 #1E1510;
 }
 
 .game-truthordare .tod-card-header {
@@ -463,7 +555,7 @@
 
 .game-truthordare .tod-card-kind {
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.04em;
   color: var(--tod-truth-ink);
 }
@@ -473,7 +565,7 @@
 }
 
 .game-truthordare .tod-card-front.is-penalty .tod-card-kind {
-  color: #B45309;
+  color: #8A5400;
 }
 
 .game-truthordare .tod-card-badges {
@@ -485,15 +577,16 @@
 .game-truthordare .tod-mini-badge {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #EDF5FF;
-  color: #36506C;
+  background: #F4E6C8;
+  border: 1.5px solid #1E1510;
+  color: #1E1510;
   font-size: 0.66rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
-.game-truthordare .tod-mini-badge.is-chill { background: #DCFCE7; color: #0F7A48; }
-.game-truthordare .tod-mini-badge.is-fun { background: #FEF3C7; color: #B45309; }
-.game-truthordare .tod-mini-badge.is-bold { background: #FFE8E2; color: #C24124; }
+.game-truthordare .tod-mini-badge.is-chill { background: #CFF5DC; color: #0E6030; }
+.game-truthordare .tod-mini-badge.is-fun { background: #FFE69B; color: #7A4B00; }
+.game-truthordare .tod-mini-badge.is-bold { background: #FFD8D4; color: #961611; }
 
 .game-truthordare .tod-card-body {
   flex: 1 1 auto;
@@ -509,8 +602,8 @@
   font-family: var(--font-display);
   font-size: clamp(1.02rem, 4.4vw, 1.24rem);
   line-height: 1.45;
-  font-weight: 700;
-  color: #172436;
+  font-weight: 800;
+  color: #1E1510;
 }
 
 .game-truthordare .tod-card-footer {
@@ -522,8 +615,8 @@
 
 .game-truthordare .tod-truth-note {
   font-size: 0.72rem;
-  font-weight: 600;
-  color: #4D627A;
+  font-weight: 700;
+  color: #5C4636;
 }
 
 .game-truthordare .tod-timer-row {
@@ -537,27 +630,28 @@
   min-height: 44px;
   padding: 4px 14px;
   border-radius: 999px;
-  border: 1.5px solid var(--tod-dare);
-  background: #EAF5FF;
-  color: var(--tod-dare-ink);
+  border: 2px solid #1E1510;
+  background: #1D6FE0;
+  color: #FFF7E6;
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: 0 2px 0 #1E1510;
 }
 
 .game-truthordare .tod-timer-readout {
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 900;
   color: var(--tod-dare-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .game-truthordare .tod-timer-readout.is-low {
-  color: #DC2626;
+  color: #DF2A22;
 }
 
-/* 3. Bottom Controls */
+/* 3. Bottom Controls — Chunky Comic Buttons */
 .game-truthordare .tod-controls {
   flex: 0 0 auto;
   display: flex;
@@ -578,9 +672,9 @@
   min-height: 48px;
   padding: 8px 14px;
   border-radius: 14px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  border: 2px solid #1E1510;
+  background: #FFF7E6;
+  color: #1E1510;
   font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
@@ -590,17 +684,19 @@
   align-items: center;
   justify-content: center;
   line-height: 1.2;
+  box-shadow: 0 3px 0 #1E1510;
   transition: transform 140ms var(--ease-out), opacity 140ms ease;
 }
 
 .game-truthordare .tod-btn span {
   font-size: 0.68rem;
-  font-weight: 600;
+  font-weight: 700;
   opacity: 0.9;
 }
 
 .game-truthordare .tod-btn:active:not(:disabled) {
-  transform: scale(0.98) translateY(1px);
+  transform: scale(0.98) translateY(2px);
+  box-shadow: 0 1px 0 #1E1510;
 }
 
 .game-truthordare .tod-btn:disabled {
@@ -619,50 +715,62 @@
   font-size: 0.8rem;
 }
 
-.game-truthordare .tod-btn.is-primary {
-  background: linear-gradient(180deg, #FF8A2B, #FF5A45);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 #C93A28, var(--shadow-sm);
-}
-
+.game-truthordare .tod-btn.is-primary,
 .game-truthordare .tod-btn.is-truth {
-  background: linear-gradient(180deg, #FF8A2B, #FF5A45);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 #C93A28, var(--shadow-sm);
+  background: linear-gradient(180deg, #F04B42, #DF2A22);
+  border-color: #1E1510;
+  color: #FFF7E6;
+  box-shadow: 0 3px 0 #1E1510;
 }
 
 .game-truthordare .tod-btn.is-dare {
-  background: linear-gradient(180deg, #2394F7, #16B368);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 #0F7A48, var(--shadow-sm);
+  background: linear-gradient(135deg, #1D6FE0, #1F9D55);
+  border-color: #1E1510;
+  color: #FFF7E6;
+  box-shadow: 0 3px 0 #1E1510;
 }
 
 .game-truthordare .tod-btn.is-secondary {
-  background: var(--bg-surface);
-  border-color: var(--border-strong);
-  color: var(--text-primary);
+  background: #FFF7E6;
+  border-color: #1E1510;
+  color: #1E1510;
   font-size: 0.8rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 3px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-truthordare .tod-btn.is-secondary {
+  background: var(--tod-surface);
+  border-color: #3B4B63;
+  color: #FFF4E2;
+  box-shadow: 0 3px 0 #0E0A10;
 }
 
 .game-truthordare .tod-btn.is-danger-outline {
-  background: rgba(255, 107, 74, 0.12);
-  border-color: #FF6B4A;
-  color: #D94826;
+  background: #FFE3DF;
+  border-color: #1E1510;
+  color: #A81B15;
   font-size: 0.8rem;
+  box-shadow: 0 3px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-truthordare .tod-btn.is-danger-outline {
-  color: #FFA590;
+  background: rgba(232, 64, 56, 0.2);
+  border-color: #FF625A;
+  color: #FFA6A0;
+  box-shadow: 0 3px 0 #0E0A10;
 }
 
 .game-truthordare .tod-btn.is-ghost {
   background: transparent;
   border-style: dashed;
-  color: var(--text-secondary);
+  border-color: #5C4636;
+  color: #5C4636;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .game-truthordare .tod-btn.is-ghost {
+  border-color: #7C6E86;
+  color: #C9BCA8;
 }
 
 /* 4. Scoreboard Modal */
@@ -670,7 +778,7 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(23, 36, 54, 0.66);
+  background: rgba(30, 21, 16, 0.72);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -684,9 +792,9 @@
   max-width: 340px;
   max-height: 82%;
   border-radius: 22px;
-  background: var(--bg-surface);
-  border: 2px solid var(--border-subtle);
-  box-shadow: var(--shadow-lg);
+  background: var(--tod-surface);
+  border: 2.5px solid var(--tod-ink);
+  box-shadow: 0 5px 0 var(--tod-ink);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -694,12 +802,21 @@
   box-sizing: border-box;
 }
 
+[data-theme="dark"] .game-truthordare .tod-modal-card {
+  border-color: var(--tod-gold);
+  box-shadow: 0 5px 0 #0E0A10;
+}
+
 .game-truthordare .tod-modal-title {
   font-family: var(--font-display);
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
-  color: var(--text-primary);
+  color: var(--tod-ink);
+}
+
+[data-theme="dark"] .game-truthordare .tod-modal-title {
+  color: #FFF4E2;
 }
 
 .game-truthordare .tod-score-list {
@@ -715,16 +832,27 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  background: #FFFBF0;
+  border: 2px solid #1E1510;
+  box-shadow: 0 2px 0 #1E1510;
+}
+
+[data-theme="dark"] .game-truthordare .tod-score-row {
+  background: var(--tod-surface-alt);
+  border-color: #3B4B63;
+  box-shadow: 0 2px 0 #0E0A10;
 }
 
 .game-truthordare .tod-score-rank {
   width: 20px;
   text-align: center;
-  font-weight: 800;
+  font-weight: 900;
   font-size: 0.85rem;
-  color: var(--accent-brass);
+  color: #B87500;
+}
+
+[data-theme="dark"] .game-truthordare .tod-score-rank {
+  color: #FFC132;
 }
 
 .game-truthordare .tod-score-av {
@@ -740,19 +868,29 @@
 
 .game-truthordare .tod-score-info strong {
   font-size: 0.86rem;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: #1E1510;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+[data-theme="dark"] .game-truthordare .tod-score-info strong {
+  color: #FFF4E2;
+}
+
 .game-truthordare .tod-score-info small {
   font-size: 0.68rem;
-  color: var(--text-secondary);
+  font-weight: 700;
+  color: #5C4636;
+}
+
+[data-theme="dark"] .game-truthordare .tod-score-info small {
+  color: #C9BCA8;
 }
 
 .game-truthordare .tod-score-pts {
-  font-weight: 800;
+  font-weight: 900;
   font-size: 0.9rem;
-  color: var(--accent-jade);
+  color: var(--tod-emerald);
 }

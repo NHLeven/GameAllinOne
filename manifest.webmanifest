@@ -6,12 +6,12 @@
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#E6F3FF",
-  "theme_color": "#2394F7",
+  "background_color": "#F3DFBE",
+  "theme_color": "#DF2A22",
   "categories": ["games", "board", "entertainment"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='46' fill='%23FF5A5F'/%3E%3Crect x='15' y='15' width='162' height='162' rx='36' fill='none' stroke='%23FFFFFF' stroke-width='6' stroke-opacity='0.88'/%3E%3Ccircle cx='96' cy='93' r='54' fill='none' stroke='%23FFC229' stroke-width='4.5' stroke-opacity='0.6'/%3E%3Cpath d='M96 42c13.5 21 19.5 39 19.5 55.5S106.8 129 96 129s-19.5-15-19.5-31.5S82.5 63 96 42Z' fill='%23FFFFFF'/%3E%3Cpath d='M96 129c-19.5-1.5-39-12.6-46.5-34.5 15.6-1.5 31.8 6 46.5 24Z' fill='%23FFC229'/%3E%3Cpath d='M96 129c19.5-1.5 39-12.6 46.5-34.5-15.6-1.5-31.8 6-46.5 24Z' fill='%23FFC229'/%3E%3Cpath d='M54 139.5c13.5 9.6 27.6 14.4 42 14.4s28.5-4.8 42-14.4c-13.5-4.5-27.6-6.6-42-6.6s-28.5 2.1-42 6.6Z' fill='%2316B368'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect x='14' y='40' width='164' height='140' rx='34' fill='%231E1510'/%3E%3Crect x='14' y='30' width='164' height='140' rx='34' fill='%23DF2A22' stroke='%231E1510' stroke-width='9'/%3E%3Crect x='28' y='44' width='136' height='112' rx='22' fill='none' stroke='%23FFB81C' stroke-width='7'/%3E%3Cpath d='M96 60c11 17 16 31 16 44s-6 23-16 23-16-10-16-23 5-27 16-44Z' fill='%23FFF7E6' stroke='%231E1510' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M96 127c-18-1-34-10-41-28 14-1 28 5 41 20Z' fill='%23FFF7E6' stroke='%231E1510' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M96 127c18-1 34-10 41-28-14-1-28 5-41 20Z' fill='%23FFF7E6' stroke='%231E1510' stroke-width='4.5' stroke-linejoin='round'/%3E%3Crect x='62' y='132' width='68' height='12' rx='6' fill='%23FFB81C' stroke='%231E1510' stroke-width='4.5'/%3E%3Cg transform='rotate(10 132 34)'%3E%3Cpath d='M100 46L106 16l20 14 14-20 10 24 22-8-6 26Z' fill='%23FFB81C' stroke='%231E1510' stroke-width='6' stroke-linejoin='round'/%3E%3Ccircle cx='106' cy='15' r='5' fill='%23FFF7E6' stroke='%231E1510' stroke-width='3.5'/%3E%3Ccircle cx='140' cy='10' r='5.5' fill='%23FFF7E6' stroke='%231E1510' stroke-width='3.5'/%3E%3Ccircle cx='172' cy='26' r='5' fill='%23FFF7E6' stroke='%231E1510' stroke-width='3.5'/%3E%3C/g%3E%3C/svg%3E",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
