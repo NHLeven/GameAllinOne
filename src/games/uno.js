@@ -935,6 +935,12 @@ export const unoGame = (() => {
         }
         state = res.state;
         hintedCardId = null;
+        throwUnoCard(
+          state.lastAction?.card,
+          actorIdx,
+          state.lastAction?.chosenColor || state.activeColor,
+          isLocalActor ? 'me' : actorIdx
+        );
         if (res.effect === 'draw2' || res.effect === 'wild4' || res.effect === 'skip') {
           api?.playSound?.('capture');
           api?.vibrate?.(18);
@@ -954,6 +960,7 @@ export const unoGame = (() => {
         }
         state = res.state;
         hintedCardId = null;
+        throwUnoDraw();
         api?.playSound?.('flip');
         api?.vibrate?.(10);
         if (!fromAi && res.penaltyCount) {
@@ -1088,6 +1095,65 @@ export const unoGame = (() => {
       });
     }
 
+    const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+    const SEAT_COLORS = ['#1E6B58', '#B83B2A', '#245E8A', '#C78A1F'];
+    let lastGuestActionKey = null;
+
+    function unoCardShortLabel(card) {
+      if (!card) return 'Bài';
+      if (card.value === 'skip') return 'Cấm lượt';
+      if (card.value === 'reverse') return 'Đổi chiều';
+      if (card.value === 'draw2') return '+2';
+      if (card.value === 'wild') return 'Đổi màu';
+      if (card.value === 'wild4') return '+4';
+      return String(card.value ?? '');
+    }
+
+    function throwUnoCard(card, actorIdx, chosenColor, fromOverride = null) {
+      if (!card) return;
+      const colorKey = card.color === 'wild' ? (chosenColor || 'wild') : card.color;
+      const info = UnoEngine.COLOR_INFO[colorKey] || UnoEngine.COLOR_INFO.wild;
+      const from = fromOverride !== null ? fromOverride : actorIdx;
+      api?.fx?.throwCard?.(
+        {
+          label: unoCardShortLabel(card),
+          sublabel: info.label,
+          color: info.hex,
+          icon: cardGlyph(card.value)
+        },
+        { from, action: 'play' }
+      );
+    }
+
+    function throwUnoDraw() {
+      api?.fx?.throwCard?.(
+        { label: 'Rút bài', faceDown: true, color: '#2B241F', icon: '🂠' },
+        { from: 'top', action: 'draw' }
+      );
+    }
+
+    function syncTableSeats(v) {
+      if (!v || !Array.isArray(v.players) || v.players.length === 0) return;
+      const seats = v.players.map((p, idx) => ({
+        id: p.id,
+        name: p.name,
+        personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+        color: SEAT_COLORS[idx % SEAT_COLORS.length],
+        active: v.phase === 'playing' && idx === v.turn,
+        alive: true,
+        thinking: v.phase === 'playing' && idx === v.turn && Boolean(p.isAi),
+        stash: `🃏 ${p.handCount} lá`,
+        stashIcon: '🃏',
+        badge: p.unoSafe ? 'UNO!' : '',
+        holdingCards: p.handCount > 0
+      }));
+      api?.fx?.updateTableSeats?.({
+        playerCount: v.players.length,
+        mySeatIndex: v.myIndex >= 0 ? v.myIndex : 0,
+        seats
+      });
+    }
+
     const root = document.createElement('div');
     root.className = 'uno-root';
     container.innerHTML = '';
@@ -1108,6 +1174,7 @@ export const unoGame = (() => {
 
       const v = view;
       updateHudFromView(v);
+      syncTableSeats(v);
 
       const isMyTurn = v.phase === 'playing' && v.turn === v.myIndex;
       const myUnoSafe = Boolean(v.players[v.myIndex]?.unoSafe);
@@ -1250,11 +1317,19 @@ export const unoGame = (() => {
       const handWrap = document.createElement('div');
       handWrap.className = 'uno-hand-dock';
       const handScroll = document.createElement('div');
-      handScroll.className = 'uno-hand-scroll';
+      handScroll.className = 'uno-hand-scroll uno-hand';
       if (v.hand.length > 8) handScroll.classList.add('is-dense');
 
-      for (const card of v.hand) {
+      const cards = v.hand;
+      const mid = (cards.length - 1) / 2;
+      const spreadDeg = Math.min(18, Math.max(6, cards.length * 2.4));
+
+      cards.forEach((card, idx) => {
         const isPlayable = isMyTurn && v.playableIds.includes(card.id);
+        const norm = cards.length > 1 ? (idx - mid) / Math.max(mid, 1) : 0;
+        const fanDeg = (norm * spreadDeg).toFixed(1);
+        const fanY = (norm * norm * (cards.length > 3 ? 14 : 6)).toFixed(1);
+
         const cardEl = buildCardEl(card, {
           interactive: true,
           playable: isPlayable,
@@ -1263,9 +1338,13 @@ export const unoGame = (() => {
           hinted: card.id === hintedCardId,
           drawnHighlight: card.id === v.drawnCardId
         });
+        cardEl.classList.add('uno-hand-card');
+        cardEl.style.setProperty('--fan-deg', `${fanDeg}deg`);
+        cardEl.style.setProperty('--fan-y', `${fanY}px`);
+        cardEl.style.zIndex = String(idx + 1);
         cardEl.addEventListener('click', () => handleCardTap(card));
         handScroll.appendChild(cardEl);
-      }
+      });
 
       handWrap.appendChild(handScroll);
       root.appendChild(handWrap);
@@ -1305,6 +1384,16 @@ export const unoGame = (() => {
           if (destroyed) return;
           const payload = msg && msg.kind === 'uno-view' ? msg.payload : msg;
           if (!payload || !Array.isArray(payload.players)) return;
+          const act = payload.lastAction;
+          const actKey = act ? `${payload.turnNumber}:${act.type}:${act.playerIdx}:${act.card?.id || ''}:${act.count || 0}` : null;
+          if (lastGuestActionKey !== null && actKey && actKey !== lastGuestActionKey) {
+            if ((act.type === 'play' || act.type === 'win') && act.card) {
+              throwUnoCard(act.card, act.playerIdx, act.chosenColor || payload.activeColor, act.playerIdx === payload.myIndex ? 'me' : act.playerIdx);
+            } else if (act.type === 'draw_penalty' || act.type === 'draw_playable' || act.type === 'draw_pass') {
+              throwUnoDraw();
+            }
+          }
+          lastGuestActionKey = actKey || '';
           view = payload;
           hintedCardId = null;
           render();

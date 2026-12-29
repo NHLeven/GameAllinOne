@@ -109,6 +109,8 @@ export const room = (() => {
     const playersListeners = new Set();
     const gameStartListeners = new Set();
     const transportListeners = new Set();
+    const peerCallListeners = new Set();
+    const voiceStateListeners = new Set();
     const seenMsgIds = new Set();
     const seenMsgQueue = [];
 
@@ -302,6 +304,17 @@ export const room = (() => {
           broadcastRoster();
           break;
         }
+        case 'voice_state': {
+          const info = env.payload || {};
+          const payload = {
+            micOn: Boolean(info.micOn),
+            speaking: Boolean(info.speaking)
+          };
+          for (const fn of voiceStateListeners) {
+            try { fn(env.from, payload); } catch { /* ignore */ }
+          }
+          break;
+        }
         default:
           break;
       }
@@ -382,6 +395,13 @@ export const room = (() => {
                 conn.on('error', () => { /* ignore */ });
               });
             }
+
+            peer.on('call', (call) => {
+              if (closed) return;
+              for (const fn of peerCallListeners) {
+                try { fn(call); } catch { /* ignore */ }
+              }
+            });
 
             peer.on('error', () => {
               // Gracefully stay on BroadcastChannel without throwing
@@ -466,6 +486,45 @@ export const room = (() => {
       return () => transportListeners.delete(fn);
     }
 
+    function getRemotePeerIds() {
+      const ids = new Set();
+      if (hostConn && hostConn.peer) ids.add(hostConn.peer);
+      for (const conn of peerConns.values()) {
+        if (conn && conn.peer) ids.add(conn.peer);
+      }
+      if (peer && peer.id) ids.delete(peer.id);
+      return [...ids];
+    }
+
+    function onIncomingCall(fn) {
+      if (typeof fn !== 'function') return () => {};
+      peerCallListeners.add(fn);
+      return () => peerCallListeners.delete(fn);
+    }
+
+    function broadcastVoiceState({ micOn = false, speaking = false } = {}) {
+      if (closed) return;
+      const env = makeEnvelope('voice_state', {
+        micOn: Boolean(micOn),
+        speaking: Boolean(speaking)
+      });
+      sendBc(env);
+      if (hostConn && hostConn.open) {
+        try { hostConn.send(env); } catch { /* ignore */ }
+      }
+      for (const [pid, conn] of peerConns.entries()) {
+        if (pid !== myId && conn && conn.open) {
+          try { conn.send(env); } catch { /* ignore */ }
+        }
+      }
+    }
+
+    function onVoiceState(fn) {
+      if (typeof fn !== 'function') return () => {};
+      voiceStateListeners.add(fn);
+      return () => voiceStateListeners.delete(fn);
+    }
+
     function startGame(targetGameId, config = {}) {
       if (!isHost || closed) return;
       currentGameId = targetGameId || currentGameId;
@@ -516,6 +575,8 @@ export const room = (() => {
       playersListeners.clear();
       gameStartListeners.clear();
       transportListeners.clear();
+      peerCallListeners.clear();
+      voiceStateListeners.clear();
       if (activeSession === session) {
         activeSession = null;
       }
@@ -541,6 +602,11 @@ export const room = (() => {
       startGame,
       onGameStart,
       onTransportChange,
+      getPeer: () => peer,
+      getRemotePeerIds,
+      onIncomingCall,
+      broadcastVoiceState,
+      onVoiceState,
       leave
     };
 

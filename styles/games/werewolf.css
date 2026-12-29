@@ -921,3 +921,177 @@
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* Moonlit Night Atmosphere Enhancements (when api.fx.setAtmosphere('night') is active) */
+body.is-night-atmosphere .game-werewolf {
+  --ww-night-bg: linear-gradient(162deg, #1B2340 0%, #101629 100%);
+  --ww-night-border: rgba(223, 176, 84, 0.34);
+  --ww-night-text: #F6F0E4;
+  --ww-night-muted: #CBD5E9;
+  --ww-amber-bright: #F0C973;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-phase-banner.is-night {
+  background: linear-gradient(145deg, rgba(24, 33, 61, 0.96), rgba(14, 20, 38, 0.96));
+  border-color: rgba(240, 201, 115, 0.42);
+  color: #F6F0E4;
+  box-shadow: 0 8px 22px rgba(4, 7, 20, 0.5), inset 0 1px 0 rgba(255, 226, 158, 0.16);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-phase-sub {
+  color: #CBD5E9;
+  opacity: 1;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-room-pill {
+  background: rgba(240, 201, 115, 0.18);
+  border-color: rgba(240, 201, 115, 0.5);
+  color: #F8E2AF;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-card-night,
+body.is-night-atmosphere .game-werewolf .ww-curtain-card {
+  background: linear-gradient(165deg, rgba(25, 34, 62, 0.95) 0%, rgba(13, 19, 36, 0.96) 100%);
+  border-color: rgba(240, 201, 115, 0.36);
+  color: #F6F0E4;
+  box-shadow:
+    0 14px 36px rgba(3, 6, 18, 0.65),
+    0 0 28px rgba(240, 201, 115, 0.09),
+    inset 0 1px 0 rgba(255, 228, 168, 0.16);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-curtain-eyebrow {
+  color: #F5CF7E;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-curtain-avatar {
+  background: rgba(240, 201, 115, 0.14);
+  border-color: #F0C973;
+  color: #FCE8B8;
+  box-shadow: 0 0 18px rgba(240, 201, 115, 0.22);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-curtain-sub,
+body.is-night-atmosphere .game-werewolf .ww-role-desc,
+body.is-night-atmosphere .game-werewolf .ww-role-owner,
+body.is-night-atmosphere .game-werewolf .ww-role-head-sub,
+body.is-night-atmosphere .game-werewolf .ww-mini-note,
+body.is-night-atmosphere .game-werewolf .ww-prompt {
+  color: #CBD5E9;
+  opacity: 1;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-role-head-mini {
+  border-bottom-color: rgba(203, 213, 233, 0.2);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-callout {
+  background: rgba(15, 22, 42, 0.72);
+  border-color: rgba(203, 213, 233, 0.24);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-callout.is-danger {
+  background: rgba(132, 34, 42, 0.34);
+  border-color: rgba(240, 128, 114, 0.6);
+  color: #FFECE8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-callout.is-jade {
+  background: rgba(28, 98, 82, 0.36);
+  border-color: rgba(108, 214, 182, 0.56);
+  color: #ECFAF5;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-target-btn {
+  background: rgba(246, 240, 228, 0.08);
+  border-color: rgba(203, 213, 233, 0.28);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-target-btn.is-selected {
+  background: rgba(240, 201, 115, 0.24);
+  border-color: #F5CF7E;
+  box-shadow: 0 0 0 1px #F5CF7E, 0 0 14px rgba(240, 201, 115, 0.2);
+  color: #FFFDF8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-target-btn.is-poison.is-selected {
+  background: rgba(168, 42, 46, 0.42);
+  border-color: #F28B7D;
+  box-shadow: 0 0 0 1px #F28B7D;
+  color: #FFFDF8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-mini-avatar {
+  background: rgba(240, 201, 115, 0.22);
+  color: #FCE8B8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-witch-box,
+body.is-night-atmosphere .game-werewolf .ww-history-box {
+  background: rgba(15, 22, 42, 0.65);
+  border-color: rgba(203, 213, 233, 0.22);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-witch-title {
+  color: #F5CF7E;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-toggle-pill {
+  background: rgba(30, 107, 88, 0.26);
+  border-color: rgba(108, 214, 182, 0.62);
+  color: #ECFBF6;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-toggle-pill.is-on {
+  background: #1B6B56;
+  border-color: #96E6CA;
+  color: #FFFFFF;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-card-night .ww-roster-chip {
+  background: rgba(246, 240, 228, 0.08);
+  border-color: rgba(203, 213, 233, 0.2);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn-primary {
+  background: #A9343A;
+  border-color: rgba(255, 226, 170, 0.28);
+  color: #FFFDF8;
+  box-shadow: 0 6px 18px rgba(4, 7, 20, 0.45), 0 0 14px rgba(185, 68, 58, 0.22);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn-amber {
+  background: #F0C973;
+  border-color: #FCE8B8;
+  color: #181A24;
+  box-shadow: 0 6px 18px rgba(4, 7, 20, 0.45), 0 0 16px rgba(240, 201, 115, 0.28);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn-ghost {
+  background: rgba(246, 240, 228, 0.06);
+  border-color: rgba(240, 201, 115, 0.48);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-wait-pill {
+  background: rgba(240, 201, 115, 0.14);
+  border-color: rgba(240, 201, 115, 0.55);
+  color: #F8E2AF;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-dead-tag {
+  background: rgba(204, 72, 62, 0.34);
+  color: #FFE4E0;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn:focus-visible,
+body.is-night-atmosphere .game-werewolf .ww-target-btn:focus-visible,
+body.is-night-atmosphere .game-werewolf .ww-toggle-pill:focus-visible {
+  outline: 2px solid #F5CF7E;
+  outline-offset: 2px;
+}
+

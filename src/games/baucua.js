@@ -313,6 +313,7 @@ export const BauCuaEngine = (() => {
 })();
 
 export const baucuaGame = (() => {
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
   const MASCOT_SVGS = {
     // Nai (Warm spotted deer)
     nai: `
@@ -822,6 +823,51 @@ export const baucuaGame = (() => {
         canHint: false,
         canFlip: false
       });
+
+      if (state.mode === 'solo') {
+        const p = state.players[0];
+        api.fx?.updateTableSeats?.({
+          playerCount: 2,
+          mySeatIndex: 0,
+          seats: [
+            {
+              id: 'p0',
+              name: p.name || 'Bạn',
+              personaId: PERSONA_IDS[0],
+              color: '#B5842E',
+              active: !isRolling && !state.gameOver,
+              alive: true,
+              thinking: false,
+              stash: `💰 ${formatNum(p.balance)}đ`
+            },
+            {
+              id: 'dealer',
+              name: 'Chủ Mâm Bầu Cua',
+              personaId: PERSONA_IDS[1],
+              color: '#B83B2A',
+              active: isRolling,
+              alive: true,
+              thinking: isRolling,
+              stash: '🎲 Mâm 6 linh vật'
+            }
+          ]
+        });
+      } else {
+        api.fx?.updateTableSeats?.({
+          playerCount: state.players.length,
+          mySeatIndex: 0,
+          seats: state.players.map((p, idx) => ({
+            id: `p${p.index}`,
+            name: p.name,
+            personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+            color: p.color,
+            active: p.index === state.activePlayer && !state.gameOver,
+            alive: true,
+            thinking: isRolling,
+            stash: `💰 ${formatNum(p.balance)}đ`
+          }))
+        });
+      }
     }
 
     function render() {
@@ -1050,6 +1096,7 @@ export const baucuaGame = (() => {
 
       // Fun dice shuffle preview while bowl rattles
       const finalDice = BauCuaEngine.rollDice();
+      api.fx?.rollDice?.(finalDice, { theme: 'baucua' });
       rollTimer = setTimeout(() => {
         rollTimer = null;
         if (destroyed) return;

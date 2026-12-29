@@ -916,6 +916,7 @@ export const MonopolyEngine = (() => {
 })();
 
 export const monopolyGame = (() => {
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
   const PIP_MAP = {
     1: [4],
     2: [0, 8],
@@ -1133,6 +1134,25 @@ export const monopolyGame = (() => {
           canUndo: false,
           canHint: isCurrentHuman() && state.phase === 'buy',
           canFlip: false
+        });
+
+        api.fx?.updateTableSeats?.({
+          playerCount: state.players.length,
+          mySeatIndex: 0,
+          seats: state.players.map((p, idx) => {
+            const propCount = state.tiles.filter((t) => t.owner === p.idx).length;
+            return {
+              id: `p${p.idx}`,
+              name: p.name,
+              personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+              color: p.color,
+              active: p.idx === state.turnIdx && state.phase !== 'over',
+              alive: !p.bankrupt,
+              thinking: p.idx === state.turnIdx && !p.isHuman && state.phase !== 'over',
+              stash: `💰 ${p.cash}đ · 🏠 ${propCount}`,
+              badge: p.bankrupt ? 'Phá sản' : (p.inJail ? 'Tù' : '')
+            };
+          })
         });
       }
 
@@ -1408,12 +1428,13 @@ export const monopolyGame = (() => {
       function performRoll(actorIdx) {
         if (isRolling || state.phase !== 'roll' || state.turnIdx !== actorIdx) return;
         isRolling = true;
+        const dice = MonopolyEngine.rollDice();
+        api.fx?.rollDice?.([dice.d1, dice.d2], { theme: 'ivory', fromSeatIndex: actorIdx });
         api.playSound('diceRoll');
         api.vibrate(14);
         renderCourtyard();
 
         schedule(() => {
-          const dice = MonopolyEngine.rollDice();
           const res = MonopolyEngine.moveAndResolve(state, actorIdx, dice);
           state = res.state;
           isRolling = false;
@@ -1421,6 +1442,22 @@ export const monopolyGame = (() => {
           else api.playSound('woodTap');
           persist();
           renderAll();
+
+          const cardEvent = (res.events || []).find((evStr) => evStr.startsWith('Cơ Hội: ') || evStr.startsWith('Khí Vận: '));
+          if (cardEvent) {
+            const isChance = cardEvent.startsWith('Cơ Hội: ');
+            const cardTitle = cardEvent.slice(cardEvent.indexOf(': ') + 2);
+            api.fx?.throwCard?.(
+              {
+                label: isChance ? 'CƠ HỘI' : 'KHÍ VẬN',
+                sublabel: cardTitle,
+                color: isChance ? '#B7832B' : '#1E6B58',
+                icon: isChance ? '❓' : '🎁'
+              },
+              { from: 'top', action: 'flip' }
+            );
+          }
+
           if (state.phase === 'over') {
             maybeFinishGame();
             return;

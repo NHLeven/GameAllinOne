@@ -2,7 +2,9 @@ import { storage } from './core/storage.js';
 import { audio } from './core/audio.js';
 import { account } from './core/account.js';
 import { room } from './core/room.js';
+import { voice } from './core/voice.js';
 import { table3d } from './core/table3d.js';
+import { fx3d } from './core/fx3d.js';
 import { ui } from './core/ui.js';
 import { GAME_LIST, getGameById } from './core/registry.js';
 
@@ -12,6 +14,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
   const ICONS = {
     soundOn: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
+    micOn: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>',
+    micOff: '<svg viewBox="0 0 24 24"><path d="M9 9v2a3 3 0 0 0 5.12 2.12M15 9.34V6a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 11M19 11a7 7 0 0 1-.11 1.23M12 18v3M8 21h8M3 3l18 18"/></svg>',
     sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
     moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -25,6 +29,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     room: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>'
   };
+
+  const PERSONA_CYCLE = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
 
   let activeCategory = 'all';
   let activeGame = null;
@@ -41,8 +47,15 @@ import { GAME_LIST, getGameById } from './core/registry.js';
   let unrecordedPlaySec = 0;
   let matchActivePlaySec = 0;
 
-  // 3D tabletop & character seat state
+  // 3D / POV tabletop, panorama, voice & atmosphere state
   let viewMode = '3d';
+  let povYaw = 0;
+  let povHandTimer = null;
+  let currentAtmosphere = 'normal';
+  let explicitSeatsActive = false;
+  let currentTablePayload = null;
+  let focusedSeatIndex = null;
+  let detachVoiceRoom = null;
   let lastTopPlayer = null;
   let lastBottomPlayer = null;
   let emotePickerOpen = false;
@@ -73,11 +86,21 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     btnSound: document.getElementById('btn-toggle-sound'),
     btnTheme: document.getElementById('btn-toggle-theme'),
     btnBack: document.getElementById('btn-game-back'),
+    btnMic: document.getElementById('btn-game-mic'),
     btn3d: document.getElementById('btn-game-3d'),
     btnRules: document.getElementById('btn-game-rules'),
     btnSettings: document.getElementById('btn-game-settings'),
     topbarTitle: document.getElementById('game-topbar-title'),
     topbarMode: document.getElementById('game-topbar-mode'),
+    povPanorama: document.getElementById('pov-panorama'),
+    povTableBadge: document.getElementById('pov-table-badge'),
+    povLookHint: document.getElementById('pov-look-hint'),
+    btnPovReset: document.getElementById('btn-pov-reset'),
+    povSeatsTrack: document.getElementById('pov-seats-track'),
+    povYawSlider: document.getElementById('pov-yaw-slider'),
+    povPolygonBg: document.getElementById('pov-polygon-bg'),
+    povHands: document.getElementById('pov-hands'),
+    fx3dLayer: document.getElementById('fx3d-layer'),
     hudTop: document.getElementById('hud-top'),
     hudBottom: document.getElementById('hud-bottom'),
     statusBanner: document.getElementById('game-status'),
@@ -124,8 +147,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     document.body.classList.toggle('is-3d-table', is3d);
     if (els.btn3d) {
       els.btn3d.setAttribute('aria-pressed', String(is3d));
-      els.btn3d.textContent = is3d ? '3D' : '2D';
-      els.btn3d.title = is3d ? 'Đang bật bàn 3D (chạm để chuyển 2D)' : 'Đang ở bàn phẳng 2D (chạm để bật 3D)';
+      els.btn3d.textContent = is3d ? 'POV' : '2D';
+      els.btn3d.title = is3d ? 'Đang bật góc nhìn POV (chạm để chuyển 2D)' : 'Đang ở bàn phẳng 2D (chạm để bật POV)';
     }
     if (!is3d) {
       emotePickerOpen = false;
@@ -134,6 +157,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       applyGameTilt(activeGame.id);
       renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
       renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      renderPovPanorama();
+      setPovYaw(is3d ? povYaw : 0);
     }
   }
 
@@ -147,6 +172,244 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     if (els.table3dSlab) {
       els.table3dSlab.classList.toggle('is-dense', tilt.tiltDeg <= 8);
     }
+  }
+
+  function setAtmosphere(mode) {
+    const allowed = ['normal', 'night', 'dawn', 'tense'];
+    const resolved = allowed.includes(mode) ? mode : 'normal';
+    currentAtmosphere = resolved;
+    document.body.classList.toggle('is-night-atmosphere', resolved === 'night');
+    document.body.classList.toggle('is-dawn-atmosphere', resolved === 'dawn');
+    document.body.classList.toggle('is-tense-atmosphere', resolved === 'tense');
+  }
+
+  function triggerHandReach() {
+    if (!els.povHands || !is3dActive()) return;
+    if (povHandTimer) {
+      clearTimeout(povHandTimer);
+      povHandTimer = null;
+    }
+    els.povHands.classList.remove('is-reaching');
+    // Force reflow so rapid consecutive throws replay smoothly
+    void els.povHands.offsetWidth;
+    els.povHands.classList.add('is-reaching');
+    povHandTimer = window.setTimeout(() => {
+      povHandTimer = null;
+      if (els.povHands) els.povHands.classList.remove('is-reaching');
+    }, 460);
+  }
+
+  function setPovYaw(deg) {
+    const cam = table3d.getPovCameraTransform(deg, 0);
+    povYaw = cam.yaw;
+    if (els.gameView) {
+      els.gameView.style.setProperty('--pov-yaw', `${cam.yaw}deg`);
+      els.gameView.style.setProperty('--pov-bg-shift', `${cam.bgShiftPx}px`);
+      els.gameView.style.setProperty('--pov-seats-shift', `${cam.seatsShiftPx}px`);
+      els.gameView.style.setProperty('--pov-table-shift', `${cam.tableShiftPx}px`);
+    }
+    if (els.povYawSlider) {
+      els.povYawSlider.value = String(Math.round(cam.yaw));
+    }
+    if (els.btnPovReset) {
+      els.btnPovReset.hidden = !cam.isTurned;
+    }
+    if (els.povLookHint) {
+      els.povLookHint.hidden = cam.isTurned;
+    }
+    if (!cam.isTurned) {
+      focusedSeatIndex = null;
+    }
+    if (els.povSeatsTrack) {
+      for (const card of els.povSeatsTrack.querySelectorAll('.pov-seat-card')) {
+        const seatIdx = Number(card.getAttribute('data-seat-index'));
+        card.classList.toggle('is-focused', cam.isTurned && focusedSeatIndex === seatIdx);
+      }
+    }
+  }
+
+  function getActiveTablePayload() {
+    if (explicitSeatsActive && currentTablePayload) {
+      return currentTablePayload;
+    }
+    const cfgCount = Number(activeConfig?.playerCount || activeConfig?.players) || 0;
+    if (activeRoom && Array.isArray(activeRoom.players) && activeRoom.players.length >= 2) {
+      const myIdx = Math.max(0, activeRoom.players.findIndex((p) => p.id === activeRoom.myId));
+      return {
+        playerCount: activeRoom.players.length,
+        mySeatIndex: myIdx,
+        seats: activeRoom.players.map((p, idx) => ({
+          id: p.id,
+          name: p.name || `Người ${idx + 1}`,
+          personaId: idx === myIdx ? (account.getActiveUser().characterId || 'scholar') : PERSONA_CYCLE[idx % PERSONA_CYCLE.length],
+          alive: true,
+          badge: p.isHost ? 'Chủ' : '',
+          stash: p.connected === false ? 'Mất kết nối' : ''
+        }))
+      };
+    }
+
+    const total = Math.max(2, Math.min(12, cfgCount || 2));
+    const u = account.getActiveUser();
+    const myPersona = u.characterId || 'scholar';
+    const oppPersona = activeGame ? table3d.getOpponentPersona(activeGame.id) : 'master';
+    const seats = [];
+
+    const topHasScore = lastTopPlayer && lastTopPlayer.score !== undefined && lastTopPlayer.score !== null && lastTopPlayer.score !== '';
+    const botHasScore = lastBottomPlayer && lastBottomPlayer.score !== undefined && lastBottomPlayer.score !== null && lastBottomPlayer.score !== '';
+
+    seats.push({
+      id: u.id || 'me',
+      name: lastBottomPlayer?.name || u.displayName || 'Bạn',
+      personaId: myPersona,
+      color: lastBottomPlayer?.color || '',
+      active: Boolean(lastBottomPlayer?.active),
+      alive: true,
+      stash: botHasScore ? String(lastBottomPlayer.score) : ''
+    });
+
+    for (let i = 1; i < total; i++) {
+      if (i === 1 && lastTopPlayer) {
+        seats.push({
+          id: `opp_${i}`,
+          name: lastTopPlayer.name || 'Đối thủ',
+          personaId: oppPersona,
+          color: lastTopPlayer.color || '',
+          active: Boolean(lastTopPlayer.active),
+          thinking: Boolean(lastTopPlayer.thinking),
+          alive: true,
+          stash: topHasScore ? String(lastTopPlayer.score) : '',
+          stashHtml: lastTopPlayer.capturedHtml || ''
+        });
+      } else {
+        seats.push({
+          id: `opp_${i}`,
+          name: total === 2 ? 'Đối thủ' : `Người ${i + 1}`,
+          personaId: i === 1 ? oppPersona : PERSONA_CYCLE[i % PERSONA_CYCLE.length],
+          alive: true,
+          stash: ''
+        });
+      }
+    }
+
+    return {
+      playerCount: total,
+      mySeatIndex: 0,
+      seats
+    };
+  }
+
+  function renderPovPanorama() {
+    if (!activeGame || !els.povPanorama || !els.povSeatsTrack) return;
+    const payload = getActiveTablePayload();
+    const rawSeats = Array.isArray(payload.seats) ? payload.seats : [];
+    const N = Math.max(2, Math.min(12, Math.floor(Number(payload.playerCount) || rawSeats.length || 2)));
+    const poly = table3d.getTablePolygon(N);
+    const accent = activeGame.accentColor || '#B7832B';
+
+    if (els.povTableBadge) {
+      els.povTableBadge.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="${poly.svgPoints}" fill="color-mix(in srgb, ${ui.escapeHtml(accent)} 26%, transparent)" stroke="${ui.escapeHtml(accent)}" stroke-width="16" stroke-linejoin="round"/></svg><span>${ui.escapeHtml(poly.shapeName)} · ${poly.sides} người</span>`;
+    }
+
+    if (els.povPolygonBg) {
+      els.povPolygonBg.innerHTML = table3d.renderPolygonTableSvg(poly.sides, accent);
+    }
+
+    const mySeatIdx = Math.max(0, Math.min(Math.max(0, rawSeats.length - 1), Number(payload.mySeatIndex) || 0));
+    const orderedOpponents = [];
+    if (rawSeats.length > 0) {
+      for (let offset = 1; offset < rawSeats.length; offset++) {
+        const origIdx = (mySeatIdx + offset) % rawSeats.length;
+        orderedOpponents.push({ seat: rawSeats[origIdx], origIdx, slotIdx: offset });
+      }
+    }
+    const voiceState = voice.getState();
+    const remoteStates = voiceState.remoteStates || {};
+
+    els.povSeatsTrack.classList.toggle('is-crowded', orderedOpponents.length >= 4);
+    els.povSeatsTrack.innerHTML = '';
+
+    for (let k = 0; k < orderedOpponents.length; k++) {
+      const entry = orderedOpponents[k];
+      const s = entry.seat || {};
+      const polySeat = poly.seats[Math.min(poly.seats.length - 1, k + 1)] || { yawToLookDeg: 0 };
+      const alive = s.alive !== false;
+      const isSpeaking = Boolean(s.speaking || (s.id && remoteStates[s.id]?.speaking));
+      const isSleeping = Boolean(s.sleeping) && alive;
+      let mood = 'idle';
+      if (isSleeping) mood = 'sleeping';
+      else if (isSpeaking) mood = 'speaking';
+      else if (k === 0 && seatMoodOverride.top) mood = seatMoodOverride.top;
+      else if (s.thinking) mood = 'thinking';
+      else if (s.active) mood = 'active';
+
+      const personaId = s.personaId || PERSONA_CYCLE[(entry.origIdx + 1) % PERSONA_CYCLE.length];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pov-seat-card';
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('data-seat-index', String(entry.origIdx));
+      btn.setAttribute('data-yaw', String(polySeat.yawToLookDeg));
+      btn.title = `Quay đầu nhìn ${s.name || 'Người chơi'}`;
+      if (s.active && alive) btn.classList.add('is-active');
+      if (s.thinking && alive) btn.classList.add('is-thinking');
+      if (!alive) btn.classList.add('is-dead');
+      if (isSleeping) btn.classList.add('is-sleeping');
+      if (isSpeaking) btn.classList.add('is-speaking');
+      if (Math.abs(povYaw) > 14 && focusedSeatIndex === entry.origIdx) btn.classList.add('is-focused');
+
+      const stashText = s.stash ? `${s.stashIcon ? s.stashIcon + ' ' : ''}${s.stash}` : '';
+      const stashInner = s.stashHtml
+        ? `${stashText ? `<span>${ui.escapeHtml(stashText)}</span>` : ''}${s.stashHtml}`
+        : ui.escapeHtml(stashText);
+      const stashHtml = stashInner
+        ? `<span class="pov-seat-stash">${stashInner}</span>`
+        : '';
+      const badgeHtml = s.badge
+        ? `<span class="pov-seat-badge">${ui.escapeHtml(s.badge)}</span>`
+        : '';
+
+      btn.innerHTML = `
+        <span class="pov-seat-avatar" aria-hidden="true">${table3d.renderStickFigureSvg(personaId, mood, {
+          color: s.color || '',
+          alive,
+          holdingCards: Boolean(s.holdingCards),
+          speaking: isSpeaking
+        })}</span>
+        <span class="pov-seat-info">
+          <span class="pov-seat-name-row">
+            <span class="pov-seat-name">${ui.escapeHtml(s.name || `Người ${entry.origIdx + 1}`)}</span>
+            ${badgeHtml}
+          </span>
+          ${stashHtml}
+        </span>
+      `;
+
+      btn.addEventListener('click', () => {
+        if (els.povSeatsTrack.dataset.justDragged === '1') return;
+        audio.unlock();
+        audio.playSound('woodTap');
+        focusedSeatIndex = entry.origIdx;
+        setPovYaw(polySeat.yawToLookDeg);
+      });
+      btn.addEventListener('dblclick', () => {
+        focusedSeatIndex = null;
+        setPovYaw(0);
+      });
+
+      els.povSeatsTrack.appendChild(btn);
+    }
+  }
+
+  function syncMicButton() {
+    if (!els.btnMic) return;
+    const st = voice.getState();
+    els.btnMic.innerHTML = st.micOn ? ICONS.micOn : ICONS.micOff;
+    els.btnMic.setAttribute('aria-pressed', String(st.micOn));
+    els.btnMic.classList.toggle('is-speaking', Boolean(st.micOn && st.speaking));
+    els.btnMic.title = st.micOn
+      ? (st.speaking ? 'Đang thu giọng nói (chạm để tắt micro)' : 'Micro đang bật (chạm để tắt)')
+      : 'Bật micro đàm thoại trực tiếp';
   }
 
   function clearSeatEffects() {
@@ -165,6 +428,10 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       seatBubbleText[role] = '';
       seatMoodOverride[role] = null;
     }
+    if (els.povLookHint) {
+      els.povLookHint.textContent = 'Kéo để quay đầu nhìn quanh bàn';
+      els.povLookHint.hidden = Math.abs(povYaw) > 14;
+    }
   }
 
   function showSeatBubble(role, text, duration = 2600) {
@@ -174,15 +441,29 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       seatBubbleTimer[role] = null;
     }
     seatBubbleText[role] = text;
-    if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-    else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    if (role === 'top') {
+      renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+      if (els.povLookHint) {
+        els.povLookHint.textContent = text;
+        els.povLookHint.hidden = false;
+      }
+    } else {
+      renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    }
 
     seatBubbleTimer[role] = window.setTimeout(() => {
       seatBubbleTimer[role] = null;
       seatBubbleText[role] = '';
       if (!activeGame) return;
-      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      if (role === 'top') {
+        renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+        if (els.povLookHint) {
+          els.povLookHint.textContent = 'Kéo để quay đầu nhìn quanh bàn';
+          els.povLookHint.hidden = Math.abs(povYaw) > 14;
+        }
+      } else {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      }
     }, duration);
   }
 
@@ -193,15 +474,23 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     }
     seatMoodOverride[role] = mood;
     if (activeGame) {
-      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      if (role === 'top') {
+        renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+        renderPovPanorama();
+      } else {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      }
     }
     seatMoodTimer[role] = window.setTimeout(() => {
       seatMoodTimer[role] = null;
       seatMoodOverride[role] = null;
       if (!activeGame) return;
-      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      if (role === 'top') {
+        renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+        renderPovPanorama();
+      } else {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      }
     }, duration);
   }
 
@@ -466,15 +755,17 @@ import { GAME_LIST, getGameById } from './core/registry.js';
 
     if (!player) {
       el.innerHTML = '';
-      el.classList.remove('is-active', 'is-thinking', 'is-alert');
+      el.classList.remove('is-active', 'is-thinking', 'is-alert', 'is-speaking');
       return;
     }
 
     const use3d = is3dActive() && Boolean(activeGame);
-    const mood = resolveSeatMood(player, seatRole);
+    const localSpeaking = seatRole === 'bottom' && voice.getState().micOn && voice.getState().speaking;
+    const mood = localSpeaking ? 'speaking' : resolveSeatMood(player, seatRole);
     el.classList.toggle('is-active', Boolean(player.active));
     el.classList.toggle('is-thinking', Boolean(player.thinking));
     el.classList.toggle('is-alert', mood === 'alert');
+    el.classList.toggle('is-speaking', localSpeaking);
 
     const colorDot = player.color
       ? `<span class="${use3d ? 'seat-char-dot' : 'hud-avatar-dot'}" style="background:${ui.escapeHtml(player.color)}"></span>`
@@ -500,7 +791,10 @@ import { GAME_LIST, getGameById } from './core/registry.js';
         : (account.getActiveUser().characterId || 'scholar');
       avatarHtml = `
         <div class="seat-char-wrap" aria-hidden="true">
-          ${table3d.renderCharacterSvg(personaId, mood)}
+          ${table3d.renderStickFigureSvg(personaId, mood, {
+            color: player.color || '',
+            speaking: localSpeaking
+          })}
           ${colorDot}
         </div>
       `;
@@ -610,6 +904,17 @@ import { GAME_LIST, getGameById } from './core/registry.js';
   function destroyActiveGame() {
     stopPlaytimeTracker(true);
     clearSeatEffects();
+    setAtmosphere('normal');
+    fx3d.clearFx(els.fx3dLayer);
+    if (povHandTimer) {
+      clearTimeout(povHandTimer);
+      povHandTimer = null;
+    }
+    if (els.povHands) els.povHands.classList.remove('is-reaching');
+    explicitSeatsActive = false;
+    currentTablePayload = null;
+    focusedSeatIndex = null;
+    setPovYaw(0);
     lastTopPlayer = null;
     lastBottomPlayer = null;
     if (gameOverTimer) {
@@ -641,9 +946,46 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       isGuest: u.isGuest
     };
 
+    const resolveSeatMeta = () => {
+      const payload = getActiveTablePayload();
+      const seatCount = Math.max(2, Math.min(12, Number(payload.playerCount) || payload.seats?.length || 2));
+      const mySeatIndex = Number(payload.mySeatIndex) || 0;
+      return { seatCount, mySeatIndex };
+    };
+
+    const fxApi = {
+      rollDice: (values, opts = {}) => {
+        if (!isCurrent()) return;
+        const { seatCount, mySeatIndex } = resolveSeatMeta();
+        fx3d.rollDice3D(els.fx3dLayer, values, { ...opts, seatCount });
+        if (opts.fromSeatIndex === undefined || opts.fromSeatIndex === 0 || opts.fromSeatIndex === mySeatIndex) {
+          triggerHandReach();
+        }
+      },
+      throwCard: (cardSpec, opts = {}) => {
+        if (!isCurrent()) return;
+        const { seatCount, mySeatIndex } = resolveSeatMeta();
+        fx3d.throwCard3D(els.fx3dLayer, cardSpec, { ...opts, seatCount });
+        if (opts.from === undefined || opts.from === 'me' || opts.from === 0 || opts.from === mySeatIndex) {
+          triggerHandReach();
+        }
+      },
+      setAtmosphere: (mode) => {
+        if (!isCurrent()) return;
+        setAtmosphere(mode);
+      },
+      updateTableSeats: (payload) => {
+        if (!isCurrent() || !payload || typeof payload !== 'object') return;
+        explicitSeatsActive = true;
+        currentTablePayload = payload;
+        renderPovPanorama();
+      }
+    };
+
     return {
       currentUser,
       room: roomSession || null,
+      fx: fxApi,
       playSound: (name) => {
         if (isCurrent()) audio.playSound(name);
       },
@@ -654,6 +996,9 @@ import { GAME_LIST, getGameById } from './core/registry.js';
         if (!isCurrent()) return;
         if ('topPlayer' in hud) renderPlayerHud(els.hudTop, hud.topPlayer, 'top');
         if ('bottomPlayer' in hud) renderPlayerHud(els.hudBottom, hud.bottomPlayer, 'bottom');
+        if (('topPlayer' in hud || 'bottomPlayer' in hud) && !explicitSeatsActive) {
+          renderPovPanorama();
+        }
         if ('statusText' in hud) updateStatusBanner(hud.statusText);
         syncActionButtons(hud);
       },
@@ -673,6 +1018,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
             setSeatMoodTemp('top', 'win', 4000);
             setSeatMoodTemp('bottom', 'alert', 4000);
           }
+          renderPovPanorama();
         }
 
         storage.clearMatch(game.id);
@@ -739,6 +1085,15 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     activeRoom = roomSession && roomSession.isRoom ? roomSession : null;
     activeMatchEnded = false;
 
+    if (detachVoiceRoom) {
+      detachVoiceRoom();
+      detachVoiceRoom = null;
+    }
+    if (activeRoom) {
+      detachVoiceRoom = voice.attachRoom(activeRoom);
+    }
+    syncMicButton();
+
     if (!savedState && !activeRoom) {
       storage.clearMatch(game.id);
     }
@@ -746,8 +1101,11 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     if (els.topbarTitle) els.topbarTitle.textContent = game.name;
     if (els.topbarMode) els.topbarMode.textContent = formatModeLabel(game, activeConfig, activeRoom);
     applyGameTilt(game.id);
+    setAtmosphere('normal');
+    setPovYaw(0);
     renderPlayerHud(els.hudTop, null, 'top');
     renderPlayerHud(els.hudBottom, null, 'bottom');
+    renderPovPanorama();
     updateStatusBanner('');
 
     els.lobbyView.hidden = true;
@@ -771,6 +1129,10 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       ui.showToast('Không thể khởi tạo bàn cờ. Vui lòng thử lại.');
       exitToLobby({ forceLeaveRoom: false });
       return;
+    }
+
+    if (!explicitSeatsActive) {
+      renderPovPanorama();
     }
 
     syncActionButtons({
@@ -862,6 +1224,12 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     }
 
     destroyActiveGame();
+    if (detachVoiceRoom) {
+      detachVoiceRoom();
+      detachVoiceRoom = null;
+    }
+    voice.stop();
+    setAtmosphere('normal');
     if (activeRoom) {
       try { activeRoom.leave(); } catch { /* ignore */ }
       activeRoom = null;
@@ -934,6 +1302,21 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       });
     }
 
+    if (els.btnMic) {
+      els.btnMic.addEventListener('click', async () => {
+        audio.unlock();
+        const res = await voice.toggleMic();
+        syncMicButton();
+        if (activeGame) {
+          renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+          renderPovPanorama();
+        }
+        if (res && res.message) {
+          ui.showToast(res.message, 2400);
+        }
+      });
+    }
+
     if (els.btn3d) {
       els.btn3d.addEventListener('click', () => {
         audio.unlock();
@@ -942,7 +1325,73 @@ import { GAME_LIST, getGameById } from './core/registry.js';
         const next = is3dActive() ? '2d' : '3d';
         storage.setViewMode(next);
         applyViewMode(next);
-        ui.showToast(next === '3d' ? 'Đã bật góc nhìn bàn 3D' : 'Đã chuyển sang bàn phẳng 2D', 1500);
+        ui.showToast(next === '3d' ? 'Đã bật góc nhìn bàn POV' : 'Đã chuyển sang bàn phẳng 2D', 1500);
+      });
+    }
+
+    if (els.povYawSlider) {
+      els.povYawSlider.addEventListener('input', () => {
+        focusedSeatIndex = null;
+        setPovYaw(Number(els.povYawSlider.value));
+      });
+    }
+
+    if (els.btnPovReset) {
+      els.btnPovReset.addEventListener('click', () => {
+        audio.unlock();
+        audio.playSound('woodTap');
+        focusedSeatIndex = null;
+        setPovYaw(0);
+      });
+    }
+
+    if (els.povSeatsTrack) {
+      let dragging = false;
+      let startX = 0;
+      let startYaw = 0;
+      let moved = false;
+
+      const onDown = (e) => {
+        if (e.button && e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startYaw = povYaw;
+        els.povSeatsTrack.dataset.justDragged = '0';
+      };
+
+      const onMove = (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 8) {
+          moved = true;
+          els.povSeatsTrack.classList.add('is-dragging');
+        }
+        if (moved) {
+          focusedSeatIndex = null;
+          setPovYaw(startYaw - dx * 0.45);
+        }
+      };
+
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        els.povSeatsTrack.classList.remove('is-dragging');
+        if (moved) {
+          els.povSeatsTrack.dataset.justDragged = '1';
+          window.setTimeout(() => {
+            if (els.povSeatsTrack) els.povSeatsTrack.dataset.justDragged = '0';
+          }, 90);
+        }
+      };
+
+      els.povSeatsTrack.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      els.povSeatsTrack.addEventListener('dblclick', () => {
+        focusedSeatIndex = null;
+        setPovYaw(0);
       });
     }
 
@@ -1056,7 +1505,15 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     applyTheme(storage.getTheme());
     applyViewMode(storage.getViewMode());
     syncAudioButtons();
+    syncMicButton();
     initStaticIcons();
+    voice.onStateChange(() => {
+      syncMicButton();
+      if (activeGame) {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+        renderPovPanorama();
+      }
+    });
     bindEvents();
     renderLobby();
 

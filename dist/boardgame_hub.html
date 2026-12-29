@@ -2599,9 +2599,9 @@ body.is-playing .toast-root {
 
 
 /* === styles/table3d.css === */
-/* Universal 3D Tabletop Character Perspective & Tea-House Stage */
+/* Universal First-Person POV Stick-Figure Tabletop, N-gon Polygon Stage, Atmospheres & Mic */
 
-/* Mode Toggle Pill in Game Topbar */
+/* Mode Toggle Pill & Mic Button in Game Topbar */
 .mode-toggle-3d {
   min-width: 44px;
   min-height: 44px;
@@ -2611,7 +2611,7 @@ body.is-playing .toast-root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
@@ -2640,7 +2640,30 @@ body.is-playing .toast-root {
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 240, 200, 0.3);
 }
 
-/* Flat 2D mode: wrapper divs behave completely transparently */
+.mic-toggle-btn {
+  position: relative;
+}
+
+.mic-toggle-btn[aria-pressed="true"] {
+  background: var(--accent-jade-soft);
+  border-color: var(--accent-jade);
+  color: var(--accent-jade);
+}
+
+.mic-toggle-btn.is-speaking {
+  background: var(--accent-jade);
+  color: var(--text-on-accent);
+  border-color: #6CE0B3;
+  box-shadow: 0 0 0 3px rgba(47, 163, 122, 0.36), var(--shadow-sm);
+  animation: mic-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(47, 163, 122, 0.35), var(--shadow-sm); }
+  50% { box-shadow: 0 0 0 6px rgba(47, 163, 122, 0.14), var(--shadow-sm); }
+}
+
+/* Flat 2D mode: wrapper divs behave completely transparently & POV chrome hides cleanly */
 .table3d-scene,
 .table3d-slab,
 .table3d-surface {
@@ -2651,6 +2674,11 @@ body.is-playing .toast-root {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.table3d-scene {
+  position: relative;
+  z-index: 2;
 }
 
 .table3d-slab {
@@ -2664,56 +2692,573 @@ body.is-playing .toast-root {
   position: relative;
 }
 
+.pov-panorama,
+.pov-polygon-bg,
+.pov-hands,
+.pov-night-sky {
+  display: none;
+}
+
 /* =========================================================
-   3D Tea-House Atmosphere & Tilted Wood Tabletop Slab
+   POV Night Sky, Dawn & Tense Atmosphere Backdrops
    ========================================================= */
 body.is-3d-table .game-view {
+  position: fixed;
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 92% 58% at 50% 48%, rgba(255, 240, 204, 0.62) 0%, rgba(232, 211, 178, 0.32) 56%, rgba(164, 126, 86, 0.24) 100%),
+    radial-gradient(ellipse 92% 58% at calc(50% + var(--pov-bg-shift, 0px)) 48%, rgba(255, 240, 204, 0.62) 0%, rgba(232, 211, 178, 0.32) 56%, rgba(164, 126, 86, 0.24) 100%),
     linear-gradient(180deg, #E8DAC4 0%, #DFCCB0 52%, #C9B08F 100%);
+  transition: background-color 700ms ease, filter 700ms ease;
 }
 
 [data-theme="dark"] body.is-3d-table .game-view,
 [data-theme="dark"] .is-3d-table .game-view {
   background-color: #16110D;
   background-image:
-    radial-gradient(ellipse 88% 55% at 50% 44%, rgba(206, 134, 62, 0.22) 0%, rgba(92, 54, 28, 0.28) 54%, rgba(18, 12, 8, 0.65) 100%),
+    radial-gradient(ellipse 88% 55% at calc(50% + var(--pov-bg-shift, 0px)) 44%, rgba(206, 134, 62, 0.22) 0%, rgba(92, 54, 28, 0.28) 54%, rgba(18, 12, 8, 0.65) 100%),
     linear-gradient(180deg, #211711 0%, #19120D 56%, #120C08 100%);
 }
 
+/* Moonlit Ma Sói Night Atmosphere */
+body.is-3d-table .pov-night-sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 700ms ease;
+}
+
+body.is-night-atmosphere .game-view {
+  background-color: #0B1120 !important;
+  background-image:
+    radial-gradient(ellipse 92% 62% at calc(50% + var(--pov-bg-shift, 0px)) 24%, rgba(76, 110, 178, 0.24) 0%, rgba(21, 31, 56, 0.56) 52%, rgba(7, 11, 20, 0.94) 100%),
+    linear-gradient(180deg, #0D162B 0%, #0B1120 55%, #070B14 100%) !important;
+  color: #EEF2FA;
+}
+
+body.is-night-atmosphere .pov-night-sky {
+  opacity: 1;
+}
+
+.pov-moon {
+  position: absolute;
+  top: 56px;
+  right: 26px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: -8px 4px 0 0 #FDE68A, 0 0 24px rgba(253, 230, 138, 0.36);
+  transform: translateX(calc(var(--pov-bg-shift, 0px) * 0.28)) rotate(-18deg);
+  transition: transform 280ms var(--ease-out);
+}
+
+.pov-star {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #FEF3C7;
+  box-shadow: 0 0 6px rgba(254, 243, 199, 0.75);
+  animation: pov-twinkle 3.2s ease-in-out infinite;
+}
+
+.pov-star.s1 { top: 64px; left: 14%; animation-delay: 0s; }
+.pov-star.s2 { top: 88px; left: 32%; animation-delay: 0.9s; width: 2px; height: 2px; }
+.pov-star.s3 { top: 52px; left: 52%; animation-delay: 1.5s; }
+.pov-star.s4 { top: 108px; left: 72%; animation-delay: 0.4s; width: 2px; height: 2px; }
+.pov-star.s5 { top: 132px; left: 10%; animation-delay: 2.1s; width: 2px; height: 2px; }
+.pov-star.s6 { top: 146px; right: 14%; animation-delay: 1.2s; }
+.pov-star.s7 { top: 76px; left: 78%; animation-delay: 2.4s; width: 1.8px; height: 1.8px; }
+.pov-star.s8 { top: 118px; left: 46%; animation-delay: 0.7s; width: 1.8px; height: 1.8px; }
+
+@keyframes pov-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+body.is-night-atmosphere .game-topbar,
+body.is-night-atmosphere .game-actionbar {
+  background: rgba(11, 17, 32, 0.82);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+body.is-night-atmosphere .game-actionbar {
+  box-shadow: 0 -10px 30px rgba(245, 158, 11, 0.14);
+}
+
+body.is-night-atmosphere .game-topbar-title {
+  color: #F3F6FC;
+}
+
+body.is-night-atmosphere .mode-pill {
+  background: rgba(30, 41, 64, 0.9);
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #CBD5E1;
+}
+
+body.is-night-atmosphere .icon-btn {
+  background: rgba(24, 34, 56, 0.88);
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #EEF2FA;
+}
+
+body.is-night-atmosphere .table3d-slab {
+  background-color: #1A1F2E;
+  background-image:
+    radial-gradient(circle 2.5px at 9px 9px, #C69B4B 0%, #6F5220 65%, transparent 100%),
+    radial-gradient(circle 2.5px at calc(100% - 9px) 9px, #C69B4B 0%, #6F5220 65%, transparent 100%),
+    radial-gradient(circle 2.5px at 9px calc(100% - 9px), #C69B4B 0%, #6F5220 65%, transparent 100%),
+    radial-gradient(circle 2.5px at calc(100% - 9px) calc(100% - 9px), #C69B4B 0%, #6F5220 65%, transparent 100%),
+    linear-gradient(180deg, #272226 0%, #15141C 100%);
+  box-shadow:
+    0 var(--table-depth, 10px) 0 #090C14,
+    0 calc(var(--table-depth, 10px) + 18px) 34px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(245, 158, 11, 0.14);
+}
+
+body.is-night-atmosphere .pov-panorama {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+body.is-night-atmosphere .pov-table-badge,
+body.is-night-atmosphere .pov-look-hint,
+body.is-night-atmosphere .pov-look-arrow {
+  color: #CBD5E1;
+}
+
+body.is-night-atmosphere .pov-seat-card {
+  background: rgba(24, 34, 56, 0.92);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #E2E8F0;
+}
+
+body.is-night-atmosphere .pov-seat-card.is-active {
+  border-color: #F59E0B;
+  background: rgba(66, 46, 22, 0.85);
+}
+
+body.is-night-atmosphere .pov-seat-stash {
+  background: rgba(15, 23, 42, 0.88);
+  color: #CBD5E1;
+}
+
+body.is-night-atmosphere .pov-hands svg {
+  filter: drop-shadow(0 -6px 14px rgba(245, 158, 11, 0.32));
+}
+
+body.is-night-atmosphere .player-hud {
+  background: rgba(20, 29, 48, 0.9);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #EEF2FA;
+}
+
+body.is-night-atmosphere .hud-name,
+body.is-night-atmosphere .hud-score {
+  color: #F8FAFC;
+}
+
+body.is-night-atmosphere .hud-score {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+/* Soft Golden-Rose Dawn Atmosphere */
+body.is-dawn-atmosphere .game-view {
+  background-color: #F1DCD1 !important;
+  background-image:
+    radial-gradient(ellipse 95% 60% at calc(50% + var(--pov-bg-shift, 0px)) 16%, rgba(255, 214, 153, 0.72) 0%, rgba(240, 178, 160, 0.4) 48%, rgba(162, 116, 108, 0.26) 100%),
+    linear-gradient(180deg, #F6D8BE 0%, #ECC9B8 52%, #CFA796 100%) !important;
+}
+
+/* Ember Crimson-Brown Tension Atmosphere (Mèo Nổ high danger / Hunter Shot) */
+body.is-tense-atmosphere .game-view {
+  background-color: #351814 !important;
+  background-image:
+    radial-gradient(ellipse 88% 58% at calc(50% + var(--pov-bg-shift, 0px)) 44%, rgba(186, 62, 38, 0.32) 0%, rgba(92, 28, 22, 0.56) 52%, rgba(24, 10, 9, 0.88) 100%),
+    linear-gradient(180deg, #3D1914 0%, #2B120F 55%, #1D0B09 100%) !important;
+}
+
+body.is-tense-atmosphere .game-topbar,
+body.is-tense-atmosphere .game-actionbar {
+  background: rgba(38, 16, 14, 0.84);
+  border-color: rgba(235, 130, 96, 0.26);
+}
+
+body.is-tense-atmosphere .game-topbar-title {
+  color: #FFF0EB;
+}
+
+body.is-tense-atmosphere .pov-panorama {
+  background: rgba(48, 20, 16, 0.8);
+  border-color: rgba(235, 130, 96, 0.28);
+}
+
+body.is-tense-atmosphere .pov-table-badge,
+body.is-tense-atmosphere .pov-look-hint,
+body.is-tense-atmosphere .pov-look-arrow {
+  color: #FBD5C6;
+}
+
+/* =========================================================
+   POV Panorama Header (Compact N-gon Badge + Stick-Figure Seats + Head-Turn Slider)
+   ========================================================= */
 body.is-3d-table .game-topbar {
   position: relative;
   z-index: 6;
-  min-height: 50px;
+  min-height: 48px;
   padding: 4px 8px;
   background: color-mix(in srgb, var(--bg-canvas) 78%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
+body.is-3d-table .player-hud-top {
+  display: none;
+}
+
+body.is-3d-table .pov-panorama {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  margin: 3px 8px 0;
+  padding: 4px 7px 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 72%, transparent);
+  box-shadow: var(--shadow-sm), var(--inset-highlight);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.pov-panorama-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 18px;
+}
+
+.pov-table-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pov-table-badge svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.pov-look-hint {
+  font-size: 0.61rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pov-reset-btn {
+  min-height: 19px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: var(--accent-jade);
+  color: var(--text-on-accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.pov-reset-btn:active {
+  transform: scale(0.95);
+}
+
+.pov-seats-track {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 1px 2px;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  cursor: grab;
+  transform: translateX(calc(var(--pov-seats-shift, 0px) * 0.22));
+  transition: transform 220ms var(--ease-out);
+}
+
+.pov-seats-track.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.pov-seats-track::-webkit-scrollbar {
+  display: none;
+}
+
+.pov-seats-track.is-crowded {
+  justify-content: flex-start;
+}
+
+.pov-seat-card {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 78px;
+  max-width: 170px;
+  min-height: 40px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+  border: 1.4px solid var(--border-subtle);
+  color: var(--text-primary);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.pov-seat-card:active {
+  transform: scale(0.96);
+}
+
+.pov-seat-card.is-active {
+  border-color: var(--accent-brass);
+  background: color-mix(in srgb, var(--accent-brass) 16%, var(--bg-elevated));
+  box-shadow: 0 0 0 1px var(--accent-brass-soft);
+}
+
+.pov-seat-card.is-focused {
+  border-color: var(--accent-jade);
+  box-shadow: 0 0 0 1.5px rgba(47, 163, 122, 0.45);
+}
+
+.pov-seat-card.is-speaking {
+  border-color: #2FA37A;
+  box-shadow: 0 0 0 2px rgba(47, 163, 122, 0.42);
+}
+
+.pov-seat-card.is-dead {
+  opacity: 0.56;
+  filter: grayscale(0.5);
+}
+
+.pov-seat-card.is-sleeping {
+  border-color: rgba(147, 197, 253, 0.35);
+}
+
+.pov-seat-avatar {
+  position: relative;
+  width: 34px;
+  height: 31px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pov-seat-avatar svg {
+  width: 34px;
+  height: 31px;
+  display: block;
+}
+
+.pov-seat-card.is-active .pov-seat-avatar svg {
+  animation: seat-char-bob 2s ease-in-out infinite;
+}
+
+.pov-seat-card.is-thinking .pov-seat-avatar svg {
+  animation: seat-char-nod 1.4s ease-in-out infinite;
+}
+
+.pov-seat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.pov-seat-name-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pov-seat-name {
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72px;
+}
+
+.pov-seat-badge {
+  font-size: 0.54rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1.5px 4px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: #FFFDF8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pov-seat-stash {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  padding: 1px 4px;
+  border-radius: 6px;
+  max-width: 112px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pov-seat-stash svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.pov-look-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 16px;
+  padding: 0 2px;
+}
+
+.pov-look-arrow {
+  font-size: 0.56rem;
+  color: var(--text-muted);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.pov-yaw-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pov-yaw-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-strong) 78%, transparent);
+}
+
+.pov-yaw-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent-brass);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.pov-yaw-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-strong) 78%, transparent);
+}
+
+.pov-yaw-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-brass);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================================
+   Board Stage, Extruded N-gon Rim & Tilted Wood Slab
+   ========================================================= */
 body.is-3d-table .status-bar-wrap {
   position: relative;
   z-index: 4;
   padding: 2px 10px 0;
-  min-height: 24px;
+  min-height: 22px;
 }
 
 body.is-3d-table .board-stage {
   position: relative;
   z-index: 1;
-  padding: 4px 8px calc(var(--table-depth, 12px) + 8px);
+  padding: 4px 8px calc(var(--table-depth, 12px) + 6px);
   overflow: hidden;
+}
+
+body.is-3d-table .pov-polygon-bg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  transform: translateX(calc(var(--pov-table-shift, 0px) * 0.45)) scale(1.06);
+  transition: transform 240ms var(--ease-out), opacity 500ms ease;
+}
+
+body.is-3d-table .pov-polygon-bg svg {
+  width: min(94cqw, 94cqh, 460px);
+  height: min(94cqw, 94cqh, 460px);
+  display: block;
+}
+
+body.is-night-atmosphere .pov-polygon-bg {
+  opacity: 0.52;
 }
 
 body.is-3d-table .table3d-scene {
   perspective: 1100px;
-  perspective-origin: 50% 48%;
+  perspective-origin: calc(50% + var(--pov-bg-shift, 0px) * 0.35) 48%;
 }
 
+/* CRITICAL HIT-TEST RULE: Keep .table3d-slab transform-style: flat */
 body.is-3d-table .table3d-slab {
   transform-style: flat;
-  transform: rotateX(var(--table-tilt, 11deg)) scale(var(--table-scale, 0.965));
+  transform: translateX(calc(var(--pov-table-shift, 0px) * 0.25)) rotateX(var(--table-tilt, 11deg)) scale(var(--table-scale, 0.965));
   transform-origin: 50% 100%;
   border-radius: 18px;
   padding: 6px;
@@ -2728,12 +3273,12 @@ body.is-3d-table .table3d-slab {
     0 var(--table-depth, 12px) 0 #26180F,
     0 calc(var(--table-depth, 12px) + 14px) 28px rgba(18, 10, 5, 0.42),
     inset 0 1px 0 rgba(255, 232, 195, 0.25);
-  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out), padding 240ms var(--ease-out);
+  transition: transform 280ms var(--ease-out), box-shadow 320ms var(--ease-out), padding 240ms var(--ease-out);
 }
 
 body.is-3d-table .table3d-slab.is-dense {
   transform-style: flat;
-  transform: scale(var(--table-scale, 0.99));
+  transform: translateX(calc(var(--pov-table-shift, 0px) * 0.2)) scale(var(--table-scale, 0.99));
   padding: 4px;
   border-radius: 15px;
   background-image:
@@ -2768,6 +3313,45 @@ body.is-3d-table .board-mount {
   container-type: size;
 }
 
+/* First-Person Foreground Stick-Figure Hands */
+body.is-3d-table .pov-hands {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pov-hand {
+  position: absolute;
+  bottom: -14px;
+  width: 58px;
+  height: 44px;
+  opacity: 0.72;
+  transition: transform 280ms var(--ease-out), opacity 280ms ease;
+}
+
+.pov-hand-left {
+  left: -6px;
+  transform-origin: 0% 100%;
+}
+
+.pov-hand-right {
+  right: -6px;
+  transform-origin: 100% 100%;
+}
+
+.pov-hands.is-reaching .pov-hand-left {
+  transform: translate(12px, -16px) rotate(12deg);
+  opacity: 0.94;
+}
+
+.pov-hands.is-reaching .pov-hand-right {
+  transform: translate(-12px, -16px) rotate(-12deg);
+  opacity: 0.94;
+}
+
 body.is-3d-table .game-actionbar {
   position: relative;
   z-index: 6;
@@ -2783,24 +3367,20 @@ body.is-3d-table .action-btn {
 }
 
 /* =========================================================
-   Seated Character HUD Cards (3D Mode)
+   Seated Character HUD Card (Bottom Foreground / 2D Fallback)
    ========================================================= */
 body.is-3d-table .player-hud {
   position: relative;
   z-index: 5;
   overflow: visible;
-  min-height: 48px;
-  max-height: 58px;
-  padding: 3px 9px 3px 5px;
-  gap: 8px;
-  margin: 4px 10px 0;
+  min-height: 46px;
+  max-height: 54px;
+  padding: 3px 8px 3px 5px;
+  gap: 7px;
+  margin: 0 10px 3px;
   background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
   border: 1px solid color-mix(in srgb, var(--border-strong) 80%, transparent);
   box-shadow: var(--shadow-sm), var(--inset-highlight);
-}
-
-body.is-3d-table .player-hud-bottom {
-  margin: 0 10px 4px;
 }
 
 body.is-3d-table .player-hud.is-active {
@@ -2808,10 +3388,15 @@ body.is-3d-table .player-hud.is-active {
   box-shadow: 0 0 0 1.5px var(--accent-brass-soft), var(--shadow-sm);
 }
 
+body.is-3d-table .player-hud.is-speaking {
+  border-color: #2FA37A;
+  box-shadow: 0 0 0 2px rgba(47, 163, 122, 0.36), var(--shadow-sm);
+}
+
 .seat-char-wrap {
   position: relative;
-  width: 46px;
-  height: 42px;
+  width: 44px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 11px;
   background: var(--bg-elevated);
@@ -2825,8 +3410,8 @@ body.is-3d-table .player-hud.is-active {
 }
 
 .seat-char-wrap svg {
-  width: 44px;
-  height: 40px;
+  width: 42px;
+  height: 38px;
   display: block;
   transform-origin: 50% 95%;
 }
@@ -2878,6 +3463,16 @@ body.is-3d-table .player-hud.is-active {
   0% { transform: scale(1); }
   45% { transform: scale(1.12) translateY(-2px); }
   100% { transform: scale(1); }
+}
+
+/* Voice wave animation inside stick-figure SVGs */
+.stick-voice-waves {
+  animation: voice-wave-blink 650ms ease-in-out infinite;
+}
+
+@keyframes voice-wave-blink {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
 
 /* Speech Bubble above Character Seat */
@@ -2948,16 +3543,16 @@ body.is-3d-table .player-hud.is-active {
 
 /* Emote Trigger & Picker Bar */
 .emote-trigger-btn {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
   border-radius: 11px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
@@ -3023,6 +3618,397 @@ body.is-3d-table .player-hud.is-active {
 
 .emote-chip:active {
   transform: scale(0.94);
+}
+
+@media (max-width: 420px) {
+  .game-topbar .mic-toggle-btn,
+  .game-topbar .mode-toggle-3d {
+    min-width: 40px;
+    padding: 0 5px;
+  }
+
+  .pov-look-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pov-star,
+  .mic-toggle-btn.is-speaking,
+  .stick-voice-waves {
+    animation: none !important;
+  }
+}
+
+
+/* === styles/fx3d.css === */
+/* 3D Dice & Card FX Overlay (Isolated pointer-events: none stage) */
+
+.fx3d-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 920px;
+  perspective-origin: 50% 46%;
+}
+
+/* =========================================================
+   3D Dice Rolling Cubes
+   ========================================================= */
+.fx3d-dice-cluster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.fx3d-dice-cluster.is-fading {
+  opacity: 0;
+}
+
+.fx3d-die-slot {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(var(--fx-dx, 0px), 0px);
+}
+
+.fx3d-die-shadow {
+  position: absolute;
+  bottom: -6px;
+  width: 40px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 10, 5, 0.5) 0%, transparent 72%);
+  transform: scale(0.95);
+  animation: fx3d-die-shadow-bounce 780ms cubic-bezier(0.24, 0.82, 0.34, 1) var(--fx-delay, 0ms) both;
+}
+
+.fx3d-die-mover {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  transform-style: preserve-3d;
+  animation: fx3d-die-arc 780ms cubic-bezier(0.22, 0.84, 0.32, 1) var(--fx-delay, 0ms) both;
+}
+
+.fx3d-die-cube {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  transform-style: preserve-3d;
+  animation: fx3d-die-spin 780ms cubic-bezier(0.2, 0.78, 0.25, 1) var(--fx-delay, 0ms) both;
+}
+
+.fx3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  backface-visibility: hidden;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(74, 50, 34, 0.32);
+  box-shadow: inset 0 1px 4px rgba(255, 250, 238, 0.65), inset 0 -2px 5px rgba(56, 36, 20, 0.2);
+}
+
+.fx3d-face.is-ivory {
+  background: linear-gradient(145deg, #FFFDF7 0%, #EFE4CF 100%);
+}
+
+.fx3d-face.is-brass {
+  background: linear-gradient(145deg, #F0CB78 0%, #B7832B 100%);
+  border-color: rgba(88, 56, 18, 0.55);
+  box-shadow: inset 0 1px 3px rgba(255, 246, 214, 0.75), inset 0 -2px 5px rgba(68, 42, 10, 0.35);
+}
+
+.fx3d-face.is-baucua {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px;
+  border-color: rgba(96, 66, 40, 0.4);
+}
+
+.fx3d-baucua-icon {
+  font-size: 1.38rem;
+  line-height: 1;
+}
+
+.fx3d-baucua-label {
+  font-size: 0.54rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #3A2618;
+  letter-spacing: 0.02em;
+}
+
+.fx3d-face-1 { transform: translateZ(24px); }
+.fx3d-face-2 { transform: rotateY(90deg) translateZ(24px); }
+.fx3d-face-3 { transform: rotateX(90deg) translateZ(24px); }
+.fx3d-face-4 { transform: rotateX(-90deg) translateZ(24px); }
+.fx3d-face-5 { transform: rotateY(-90deg) translateZ(24px); }
+.fx3d-face-6 { transform: rotateY(180deg) translateZ(24px); }
+
+.fx3d-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2C211A;
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.45);
+}
+
+.fx3d-pip.is-red {
+  background: #B53528;
+}
+
+.fx3d-pip.is-ace {
+  width: 11px;
+  height: 11px;
+}
+
+.fx3d-pip-empty {
+  width: 1px;
+  height: 1px;
+}
+
+@keyframes fx3d-die-arc {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--fx-sx, 0px), var(--fx-sy, 80px), -40px) scale(0.76);
+  }
+  18% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(calc(var(--fx-sx, 0px) * 0.25), -56px, 55px) scale(1.12);
+  }
+  70% {
+    transform: translate3d(0px, 6px, 0px) scale(0.98);
+  }
+  84% {
+    transform: translate3d(0px, -12px, 16px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0px) scale(1);
+  }
+}
+
+@keyframes fx3d-die-spin {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  72% {
+    transform: rotateX(var(--fx-spin-x, 720deg)) rotateY(var(--fx-spin-y, 540deg)) rotateZ(var(--fx-tilt-z, 0deg));
+  }
+  100% {
+    transform: rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg)) rotateZ(var(--fx-tilt-z, 0deg));
+  }
+}
+
+@keyframes fx3d-die-shadow-bounce {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fx-sx, 0px), var(--fx-sy, 80px)) scale(0.5);
+  }
+  42% {
+    opacity: 0.35;
+    transform: translate(calc(var(--fx-sx, 0px) * 0.25), 0px) scale(0.58);
+  }
+  70% {
+    opacity: 0.92;
+    transform: translate(0px, 0px) scale(1.08);
+  }
+  84% {
+    opacity: 0.65;
+    transform: translate(0px, 0px) scale(0.84);
+  }
+  100% {
+    opacity: 0.88;
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+/* =========================================================
+   3D Flying Card Arcs
+   ========================================================= */
+.fx3d-card-flight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78px;
+  height: 112px;
+  margin-left: -39px;
+  margin-top: -56px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transition: opacity 240ms ease;
+  animation: fx3d-card-arc 650ms cubic-bezier(0.2, 0.84, 0.3, 1) both;
+}
+
+.fx3d-card-flight.is-action-flip {
+  animation: fx3d-card-flip-pop 650ms cubic-bezier(0.22, 0.82, 0.3, 1) both;
+}
+
+.fx3d-card-flight.is-fading {
+  opacity: 0;
+}
+
+.fx3d-card-shadow {
+  position: absolute;
+  inset: 8px 6px -6px;
+  border-radius: 10px;
+  background: rgba(14, 9, 5, 0.34);
+  filter: blur(8px);
+  transform: translateZ(-20px);
+}
+
+.fx3d-card-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 280ms ease;
+}
+
+.fx3d-card-flight.is-facedown .fx3d-card-body {
+  transform: rotateY(180deg);
+}
+
+.fx3d-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  border: 2px solid #FCF9F3;
+  box-shadow: 0 6px 18px rgba(18, 10, 5, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.fx3d-card-front {
+  background: linear-gradient(155deg, var(--fx-card-color, #B5422E) 0%, color-mix(in srgb, var(--fx-card-color, #B5422E) 76%, #1B120C) 100%);
+  color: #FCF9F3;
+  padding: 6px;
+}
+
+.fx3d-card-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  border: 1.4px solid rgba(255, 248, 232, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  gap: 3px;
+}
+
+.fx3d-card-icon {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.fx3d-card-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #FFFDF8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  word-break: break-word;
+}
+
+.fx3d-card-sublabel {
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: rgba(255, 249, 235, 0.88);
+}
+
+.fx3d-card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(150deg, #2D221B 0%, #1C140F 100%);
+  padding: 6px;
+}
+
+.fx3d-card-back-pattern {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  border: 1.5px solid rgba(223, 176, 84, 0.72);
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(223, 176, 84, 0.08) 0 5px,
+    transparent 5px 10px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fx3d-card-back-seal {
+  font-size: 1.45rem;
+  color: #DFB054;
+}
+
+@keyframes fx3d-card-arc {
+  0% {
+    opacity: 0.15;
+    transform: translate3d(var(--fx-sx, 0px), var(--fx-sy, 150px), 10px) rotateX(22deg) rotateZ(var(--fx-rot, -8deg)) scale(0.74);
+  }
+  20% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(calc((var(--fx-sx, 0px) + var(--fx-ex, 0px)) * 0.38), calc((var(--fx-sy, 150px) + var(--fx-ey, -6px)) * 0.25 - 40px), 78px) rotateX(12deg) rotateZ(calc(var(--fx-rot, -8deg) * 0.35)) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--fx-ex, 0px), var(--fx-ey, -6px), 0px) rotateX(4deg) rotateZ(0deg) scale(1);
+  }
+}
+
+@keyframes fx3d-card-flip-pop {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(0px, 24px, 0px) rotateY(180deg) scale(0.8);
+  }
+  35% {
+    opacity: 1;
+    transform: translate3d(0px, -18px, 60px) rotateY(90deg) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0px, -4px, 0px) rotateY(0deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx3d-die-mover,
+  .fx3d-die-cube,
+  .fx3d-die-shadow,
+  .fx3d-card-flight {
+    animation-duration: 160ms !important;
+  }
 }
 
 
@@ -7539,6 +8525,180 @@ body.is-3d-table .player-hud.is-active {
   font-weight: 600;
 }
 
+/* Moonlit Night Atmosphere Enhancements (when api.fx.setAtmosphere('night') is active) */
+body.is-night-atmosphere .game-werewolf {
+  --ww-night-bg: linear-gradient(162deg, #1B2340 0%, #101629 100%);
+  --ww-night-border: rgba(223, 176, 84, 0.34);
+  --ww-night-text: #F6F0E4;
+  --ww-night-muted: #CBD5E9;
+  --ww-amber-bright: #F0C973;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-phase-banner.is-night {
+  background: linear-gradient(145deg, rgba(24, 33, 61, 0.96), rgba(14, 20, 38, 0.96));
+  border-color: rgba(240, 201, 115, 0.42);
+  color: #F6F0E4;
+  box-shadow: 0 8px 22px rgba(4, 7, 20, 0.5), inset 0 1px 0 rgba(255, 226, 158, 0.16);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-phase-sub {
+  color: #CBD5E9;
+  opacity: 1;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-room-pill {
+  background: rgba(240, 201, 115, 0.18);
+  border-color: rgba(240, 201, 115, 0.5);
+  color: #F8E2AF;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-card-night,
+body.is-night-atmosphere .game-werewolf .ww-curtain-card {
+  background: linear-gradient(165deg, rgba(25, 34, 62, 0.95) 0%, rgba(13, 19, 36, 0.96) 100%);
+  border-color: rgba(240, 201, 115, 0.36);
+  color: #F6F0E4;
+  box-shadow:
+    0 14px 36px rgba(3, 6, 18, 0.65),
+    0 0 28px rgba(240, 201, 115, 0.09),
+    inset 0 1px 0 rgba(255, 228, 168, 0.16);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-curtain-eyebrow {
+  color: #F5CF7E;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-curtain-avatar {
+  background: rgba(240, 201, 115, 0.14);
+  border-color: #F0C973;
+  color: #FCE8B8;
+  box-shadow: 0 0 18px rgba(240, 201, 115, 0.22);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-curtain-sub,
+body.is-night-atmosphere .game-werewolf .ww-role-desc,
+body.is-night-atmosphere .game-werewolf .ww-role-owner,
+body.is-night-atmosphere .game-werewolf .ww-role-head-sub,
+body.is-night-atmosphere .game-werewolf .ww-mini-note,
+body.is-night-atmosphere .game-werewolf .ww-prompt {
+  color: #CBD5E9;
+  opacity: 1;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-role-head-mini {
+  border-bottom-color: rgba(203, 213, 233, 0.2);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-callout {
+  background: rgba(15, 22, 42, 0.72);
+  border-color: rgba(203, 213, 233, 0.24);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-callout.is-danger {
+  background: rgba(132, 34, 42, 0.34);
+  border-color: rgba(240, 128, 114, 0.6);
+  color: #FFECE8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-callout.is-jade {
+  background: rgba(28, 98, 82, 0.36);
+  border-color: rgba(108, 214, 182, 0.56);
+  color: #ECFAF5;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-target-btn {
+  background: rgba(246, 240, 228, 0.08);
+  border-color: rgba(203, 213, 233, 0.28);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-target-btn.is-selected {
+  background: rgba(240, 201, 115, 0.24);
+  border-color: #F5CF7E;
+  box-shadow: 0 0 0 1px #F5CF7E, 0 0 14px rgba(240, 201, 115, 0.2);
+  color: #FFFDF8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-target-btn.is-poison.is-selected {
+  background: rgba(168, 42, 46, 0.42);
+  border-color: #F28B7D;
+  box-shadow: 0 0 0 1px #F28B7D;
+  color: #FFFDF8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-mini-avatar {
+  background: rgba(240, 201, 115, 0.22);
+  color: #FCE8B8;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-witch-box,
+body.is-night-atmosphere .game-werewolf .ww-history-box {
+  background: rgba(15, 22, 42, 0.65);
+  border-color: rgba(203, 213, 233, 0.22);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-witch-title {
+  color: #F5CF7E;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-toggle-pill {
+  background: rgba(30, 107, 88, 0.26);
+  border-color: rgba(108, 214, 182, 0.62);
+  color: #ECFBF6;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-toggle-pill.is-on {
+  background: #1B6B56;
+  border-color: #96E6CA;
+  color: #FFFFFF;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-card-night .ww-roster-chip {
+  background: rgba(246, 240, 228, 0.08);
+  border-color: rgba(203, 213, 233, 0.2);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn-primary {
+  background: #A9343A;
+  border-color: rgba(255, 226, 170, 0.28);
+  color: #FFFDF8;
+  box-shadow: 0 6px 18px rgba(4, 7, 20, 0.45), 0 0 14px rgba(185, 68, 58, 0.22);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn-amber {
+  background: #F0C973;
+  border-color: #FCE8B8;
+  color: #181A24;
+  box-shadow: 0 6px 18px rgba(4, 7, 20, 0.45), 0 0 16px rgba(240, 201, 115, 0.28);
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn-ghost {
+  background: rgba(246, 240, 228, 0.06);
+  border-color: rgba(240, 201, 115, 0.48);
+  color: #F6F0E4;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-wait-pill {
+  background: rgba(240, 201, 115, 0.14);
+  border-color: rgba(240, 201, 115, 0.55);
+  color: #F8E2AF;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-dead-tag {
+  background: rgba(204, 72, 62, 0.34);
+  color: #FFE4E0;
+}
+
+body.is-night-atmosphere .game-werewolf .ww-btn:focus-visible,
+body.is-night-atmosphere .game-werewolf .ww-target-btn:focus-visible,
+body.is-night-atmosphere .game-werewolf .ww-toggle-pill:focus-visible {
+  outline: 2px solid #F5CF7E;
+  outline-offset: 2px;
+}
+
+
 
 /* === styles/games/spyfall.css === */
 /* Ai Là Gián Điệp — Scoped Vintage Parchment Dossier Styles */
@@ -9370,38 +10530,47 @@ body.is-3d-table .player-hud.is-active {
   text-overflow: ellipsis;
 }
 
-/* 4. Player Hand Dock */
+/* 4. Player Hand Dock — True Held-in-Hand Fanned Card Arc */
 .game-uno .uno-hand-dock {
   flex: 0 0 auto;
   width: 100%;
-  min-height: 106px;
-  padding: 0 4px 2px;
+  min-height: 122px;
+  padding: 0 2px 2px;
   box-sizing: border-box;
+  overflow: visible;
 }
 
-.game-uno .uno-hand-scroll {
+.game-uno .uno-hand-scroll,
+.game-uno .uno-hand {
   display: flex;
   align-items: flex-end;
   justify-content: safe center;
-  gap: 5px;
+  gap: 0;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 14px 10px 6px;
+  padding: 20px 16px 20px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
-.game-uno .uno-hand-scroll::-webkit-scrollbar {
+.game-uno .uno-hand-scroll::-webkit-scrollbar,
+.game-uno .uno-hand::-webkit-scrollbar {
   display: none;
 }
 
-.game-uno .uno-hand-scroll.is-dense {
-  gap: 0;
+.game-uno .uno-hand-scroll.is-dense,
+.game-uno .uno-hand.is-dense {
   justify-content: flex-start;
+  padding-inline: 18px;
 }
 
-.game-uno .uno-hand-scroll.is-dense .uno-card + .uno-card {
+.game-uno .uno-hand .uno-hand-card:nth-child(n+2) {
   margin-left: -14px;
+}
+
+.game-uno .uno-hand.is-dense .uno-hand-card:nth-child(n+2) {
+  margin-left: -18px;
 }
 
 /* Playing Card */
@@ -9421,7 +10590,7 @@ body.is-3d-table .player-hud.is-active {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: transform 150ms var(--ease-spring, cubic-bezier(0.34, 1.36, 0.64, 1)), opacity 160ms ease, box-shadow 150ms ease;
+  transition: transform 160ms var(--ease-spring, cubic-bezier(0.34, 1.36, 0.64, 1)), opacity 160ms ease, box-shadow 160ms ease;
   box-sizing: border-box;
 }
 
@@ -9429,6 +10598,12 @@ body.is-3d-table .player-hud.is-active {
   width: clamp(68px, 18.5vw, 84px);
   height: clamp(98px, 26.5vw, 120px);
   border-radius: 12px;
+}
+
+.game-uno .uno-hand-card {
+  transform-origin: 50% 120%;
+  transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-deg, 0deg));
+  will-change: transform;
 }
 
 .game-uno .uno-card.is-color-red { background: var(--uno-red); }
@@ -9501,8 +10676,26 @@ body.is-3d-table .player-hud.is-active {
   z-index: 2;
 }
 
+.game-uno .uno-hand-card.is-playable {
+  transform: translateY(calc(var(--fan-y, 0px) - 7px)) rotate(var(--fan-deg, 0deg));
+  z-index: auto;
+}
+
+.game-uno .uno-hand-card.is-playable:hover,
+.game-uno .uno-hand-card.is-playable:focus-visible {
+  transform: translateY(-16px) rotate(0deg) scale(1.06);
+  box-shadow: 0 12px 22px var(--uno-card-shadow), 0 0 0 2px #FCF9F3;
+  z-index: 30 !important;
+  outline: none;
+}
+
 .game-uno .uno-card.is-playable:active {
   transform: translateY(-3px) scale(0.96);
+}
+
+.game-uno .uno-hand-card.is-playable:active {
+  transform: translateY(-10px) rotate(0deg) scale(0.98);
+  z-index: 30 !important;
 }
 
 .game-uno .uno-card.is-dimmed {
@@ -9510,15 +10703,21 @@ body.is-3d-table .player-hud.is-active {
   transform: translateY(2px);
 }
 
-.game-uno .uno-card.is-hinted {
-  z-index: 5;
-  transform: translateY(-12px);
-  box-shadow: 0 0 0 3px var(--accent-brass), 0 10px 20px rgba(183, 131, 43, 0.45);
+.game-uno .uno-hand-card.is-dimmed {
+  opacity: 0.6;
+  transform: translateY(calc(var(--fan-y, 0px) + 3px)) rotate(var(--fan-deg, 0deg));
+}
+
+.game-uno .uno-card.is-hinted,
+.game-uno .uno-card.is-hint {
+  z-index: 30 !important;
+  transform: translateY(-16px) rotate(0deg) scale(1.06);
+  box-shadow: 0 0 0 3px var(--accent-brass), 0 12px 24px rgba(183, 131, 43, 0.45);
 }
 
 .game-uno .uno-card.is-just-drawn {
-  z-index: 4;
-  transform: translateY(-11px);
+  z-index: 25 !important;
+  transform: translateY(-13px) rotate(0deg) scale(1.04);
   box-shadow: 0 0 0 2.5px #FCF9F3, 0 0 0 5px var(--accent-jade);
 }
 
@@ -10026,27 +11225,44 @@ body.is-3d-table .player-hud.is-active {
   color: var(--accent-jade);
 }
 
-/* 4. Hand Dock & Cards */
+/* 4. Hand Dock & Cards — True Held-in-Hand Fanned Card Arc */
 .game-explodingkittens .ek-hand-dock {
   flex: 0 0 auto;
   padding: 2px 0 2px;
-  min-height: 118px;
+  min-height: 132px;
+  overflow: visible;
 }
 
-.game-explodingkittens .ek-hand-scroll {
+.game-explodingkittens .ek-hand-scroll,
+.game-explodingkittens .ek-hand {
   display: flex;
   align-items: flex-end;
   justify-content: safe center;
-  gap: 7px;
-  padding: 10px 8px 4px;
+  gap: 0;
+  padding: 20px 16px 20px;
   overflow-x: auto;
   overflow-y: visible;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
-.game-explodingkittens .ek-hand-scroll::-webkit-scrollbar {
+.game-explodingkittens .ek-hand-scroll::-webkit-scrollbar,
+.game-explodingkittens .ek-hand::-webkit-scrollbar {
   display: none;
+}
+
+.game-explodingkittens .ek-hand.is-dense {
+  justify-content: flex-start;
+  padding-inline: 18px;
+}
+
+.game-explodingkittens .ek-hand .ek-hand-card:nth-child(n+2) {
+  margin-left: -14px;
+}
+
+.game-explodingkittens .ek-hand.is-dense .ek-hand-card:nth-child(n+2) {
+  margin-left: -20px;
 }
 
 .game-explodingkittens .ek-dead-banner {
@@ -10083,6 +11299,12 @@ body.is-3d-table .player-hud.is-active {
   transition: transform 160ms var(--ease-spring), opacity 160ms ease, box-shadow 160ms ease;
 }
 
+.game-explodingkittens .ek-hand-card {
+  transform-origin: 50% 120%;
+  transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-deg, 0deg));
+  will-change: transform;
+}
+
 .game-explodingkittens .ek-card.is-pile {
   width: 100%;
   height: 100%;
@@ -10113,27 +11335,45 @@ body.is-3d-table .player-hud.is-active {
 .game-explodingkittens .ek-card.is-tone-ink { border-color: #2B241F; background: #ECE6DE; }
 .game-explodingkittens .ek-card.is-tone-cat { border-color: #9C7A4D; background: #FCF9F2; }
 
+.game-explodingkittens .ek-hand-card:not(:disabled):not(.is-dim):hover,
+.game-explodingkittens .ek-hand-card:focus-visible {
+  transform: translateY(-16px) rotate(0deg) scale(1.06);
+  box-shadow: 0 12px 22px var(--ek-shadow), 0 0 0 2px #FCF9F3;
+  z-index: 30 !important;
+  outline: none;
+}
+
+.game-explodingkittens .ek-hand-card:not(:disabled):not(.is-dim):active {
+  transform: translateY(-10px) rotate(0deg) scale(0.99);
+  z-index: 30 !important;
+}
+
 .game-explodingkittens .ek-card.is-selected {
-  transform: translateY(-10px) scale(1.04);
+  transform: translateY(-17px) rotate(0deg) scale(1.07);
   border-color: #B5422E;
-  box-shadow: 0 0 0 3px rgba(181, 66, 46, 0.35), 0 10px 18px var(--ek-shadow);
-  z-index: 3;
+  box-shadow: 0 0 0 3px rgba(181, 66, 46, 0.35), 0 12px 20px var(--ek-shadow);
+  z-index: 32 !important;
 }
 
 .game-explodingkittens .ek-card.is-match {
-  transform: translateY(-8px);
+  transform: translateY(-14px) rotate(0deg) scale(1.04);
   border-color: #DFB054;
-  box-shadow: 0 0 0 3px rgba(223, 176, 84, 0.55), 0 8px 14px var(--ek-shadow);
-  z-index: 2;
+  box-shadow: 0 0 0 3px rgba(223, 176, 84, 0.58), 0 10px 18px var(--ek-shadow);
+  z-index: 28 !important;
 }
 
 .game-explodingkittens .ek-card.is-hint {
-  transform: translateY(-8px);
-  box-shadow: 0 0 0 3px #3AA084, 0 8px 14px var(--ek-shadow);
+  transform: translateY(-16px) rotate(0deg) scale(1.06);
+  box-shadow: 0 0 0 3px #3AA084, 0 12px 20px var(--ek-shadow);
+  z-index: 30 !important;
 }
 
 .game-explodingkittens .ek-card.is-dim {
-  opacity: 0.62;
+  opacity: 0.6;
+}
+
+.game-explodingkittens .ek-hand-card.is-dim {
+  transform: translateY(calc(var(--fan-y, 0px) + 3px)) rotate(var(--fan-deg, 0deg));
 }
 
 .game-explodingkittens .ek-card-top {
@@ -12022,7 +13262,7 @@ body.is-3d-table .player-hud.is-active {
   width: min(92vw, 336px);
   height: min(44cqh, 290px);
   min-height: 210px;
-  perspective: 960px;
+  perspective: 1100px;
   flex-shrink: 0;
 }
 
@@ -12031,7 +13271,8 @@ body.is-3d-table .player-hud.is-active {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 560ms var(--ease-spring);
+  will-change: transform;
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .game-truthordare .tod-card-3d.is-flipped {
@@ -12044,11 +13285,16 @@ body.is-3d-table .player-hud.is-active {
   border-radius: 22px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 12px 26px rgba(24, 14, 10, 0.2), var(--shadow-md);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: box-shadow 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-truthordare .tod-card-3d.is-flipped .tod-card-front {
+  box-shadow: 0 14px 30px rgba(24, 14, 10, 0.24), 0 2px 6px rgba(24, 14, 10, 0.12);
 }
 
 .game-truthordare .tod-card-back {
@@ -13822,13 +15068,25 @@ body.is-3d-table .player-hud.is-active {
         <section id="game-shelf" class="game-shelf" aria-label="Danh sách trò chơi"></section>
 
         <footer class="lobby-footer">
-          <p>Hội Cờ Việt &middot; 19 trò chơi &middot; Góc nhìn bàn 3D &amp; nhân vật ngồi bàn &middot; Hồ Sơ Trinh Thám, Mèo Nổ, Cờ Tỷ Phú, Đảo Catan &amp; Thật Hay Thách</p>
+          <p>Hội Cờ Việt &middot; 19 trò chơi &middot; Bàn đa giác POV người que &middot; Xúc xắc &amp; bài 3D &middot; Đàm thoại micro P2P</p>
         </footer>
       </div>
     </main>
 
     <!-- Active Game View -->
     <section id="game-view" class="game-view" aria-label="Bàn cờ đang chơi" hidden>
+      <div id="pov-night-sky" class="pov-night-sky" aria-hidden="true">
+        <div class="pov-moon"></div>
+        <span class="pov-star s1"></span>
+        <span class="pov-star s2"></span>
+        <span class="pov-star s3"></span>
+        <span class="pov-star s4"></span>
+        <span class="pov-star s5"></span>
+        <span class="pov-star s6"></span>
+        <span class="pov-star s7"></span>
+        <span class="pov-star s8"></span>
+      </div>
+
       <header class="game-topbar">
         <button type="button" id="btn-game-back" class="icon-btn" aria-label="Quay về sảnh" title="Về sảnh"></button>
         <div class="game-topbar-center">
@@ -13836,11 +15094,26 @@ body.is-3d-table .player-hud.is-active {
           <span id="game-topbar-mode" class="mode-pill"></span>
         </div>
         <div class="game-topbar-right">
-          <button type="button" id="btn-game-3d" class="mode-toggle-3d" aria-label="Bật hoặc tắt góc nhìn bàn 3D" aria-pressed="true" title="Đổi góc nhìn 3D / 2D">3D</button>
+          <button type="button" id="btn-game-mic" class="icon-btn mic-toggle-btn" aria-label="Bật hoặc tắt micro đàm thoại" aria-pressed="false" title="Micro thoại"></button>
+          <button type="button" id="btn-game-3d" class="mode-toggle-3d" aria-label="Bật hoặc tắt góc nhìn bàn POV" aria-pressed="true" title="Đổi góc nhìn POV / 2D">POV</button>
           <button type="button" id="btn-game-rules" class="icon-btn" aria-label="Xem luật chơi" title="Luật chơi"></button>
           <button type="button" id="btn-game-settings" class="icon-btn" aria-label="Cài đặt ván chơi" title="Cài đặt"></button>
         </div>
       </header>
+
+      <section id="pov-panorama" class="pov-panorama" aria-label="Góc nhìn quanh bàn đa giác">
+        <div class="pov-panorama-top">
+          <div id="pov-table-badge" class="pov-table-badge"></div>
+          <span id="pov-look-hint" class="pov-look-hint">Kéo để quay đầu nhìn quanh bàn</span>
+          <button type="button" id="btn-pov-reset" class="pov-reset-btn" hidden>Nhìn bàn (0°)</button>
+        </div>
+        <div id="pov-seats-track" class="pov-seats-track" role="list" aria-label="Người chơi quanh bàn"></div>
+        <div class="pov-look-row">
+          <span class="pov-look-arrow" aria-hidden="true">◀</span>
+          <input id="pov-yaw-slider" class="pov-yaw-slider" type="range" min="-75" max="75" step="1" value="0" aria-label="Quay đầu nhìn quanh bàn">
+          <span class="pov-look-arrow" aria-hidden="true">▶</span>
+        </div>
+      </section>
 
       <div id="hud-top" class="player-hud player-hud-top" aria-label="Thông tin đối thủ"></div>
 
@@ -13849,12 +15122,28 @@ body.is-3d-table .player-hud.is-active {
       </div>
 
       <div id="board-stage" class="board-stage">
+        <div id="pov-polygon-bg" class="pov-polygon-bg" aria-hidden="true"></div>
         <div class="table3d-scene">
           <div id="table3d-slab" class="table3d-slab">
             <div class="table3d-surface">
               <div id="board-mount" class="board-mount"></div>
             </div>
           </div>
+          <div id="fx3d-layer" class="fx3d-layer" aria-hidden="true"></div>
+        </div>
+        <div id="pov-hands" class="pov-hands" aria-hidden="true">
+          <svg class="pov-hand pov-hand-left" viewBox="0 0 84 64" fill="none">
+            <path d="M-8 66L28 28" stroke="#2A1F18" stroke-width="11" stroke-linecap="round"/>
+            <path d="M-8 66L28 28" stroke="#5B4636" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="33" cy="24" r="10.5" fill="#F6DCC1" stroke="#2A1F18" stroke-width="2.2"/>
+            <path d="M29 19q4 2 7 0" stroke="#D5A680" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="pov-hand pov-hand-right" viewBox="0 0 84 64" fill="none">
+            <path d="M92 66L56 28" stroke="#2A1F18" stroke-width="11" stroke-linecap="round"/>
+            <path d="M92 66L56 28" stroke="#5B4636" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="51" cy="24" r="10.5" fill="#F6DCC1" stroke="#2A1F18" stroke-width="2.2"/>
+            <path d="M48 19q4 2 7 0" stroke="#D5A680" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
         </div>
       </div>
 
@@ -15270,6 +16559,8 @@ const room = (() => {
     const playersListeners = new Set();
     const gameStartListeners = new Set();
     const transportListeners = new Set();
+    const peerCallListeners = new Set();
+    const voiceStateListeners = new Set();
     const seenMsgIds = new Set();
     const seenMsgQueue = [];
 
@@ -15463,6 +16754,17 @@ const room = (() => {
           broadcastRoster();
           break;
         }
+        case 'voice_state': {
+          const info = env.payload || {};
+          const payload = {
+            micOn: Boolean(info.micOn),
+            speaking: Boolean(info.speaking)
+          };
+          for (const fn of voiceStateListeners) {
+            try { fn(env.from, payload); } catch { /* ignore */ }
+          }
+          break;
+        }
         default:
           break;
       }
@@ -15543,6 +16845,13 @@ const room = (() => {
                 conn.on('error', () => { /* ignore */ });
               });
             }
+
+            peer.on('call', (call) => {
+              if (closed) return;
+              for (const fn of peerCallListeners) {
+                try { fn(call); } catch { /* ignore */ }
+              }
+            });
 
             peer.on('error', () => {
               // Gracefully stay on BroadcastChannel without throwing
@@ -15627,6 +16936,45 @@ const room = (() => {
       return () => transportListeners.delete(fn);
     }
 
+    function getRemotePeerIds() {
+      const ids = new Set();
+      if (hostConn && hostConn.peer) ids.add(hostConn.peer);
+      for (const conn of peerConns.values()) {
+        if (conn && conn.peer) ids.add(conn.peer);
+      }
+      if (peer && peer.id) ids.delete(peer.id);
+      return [...ids];
+    }
+
+    function onIncomingCall(fn) {
+      if (typeof fn !== 'function') return () => {};
+      peerCallListeners.add(fn);
+      return () => peerCallListeners.delete(fn);
+    }
+
+    function broadcastVoiceState({ micOn = false, speaking = false } = {}) {
+      if (closed) return;
+      const env = makeEnvelope('voice_state', {
+        micOn: Boolean(micOn),
+        speaking: Boolean(speaking)
+      });
+      sendBc(env);
+      if (hostConn && hostConn.open) {
+        try { hostConn.send(env); } catch { /* ignore */ }
+      }
+      for (const [pid, conn] of peerConns.entries()) {
+        if (pid !== myId && conn && conn.open) {
+          try { conn.send(env); } catch { /* ignore */ }
+        }
+      }
+    }
+
+    function onVoiceState(fn) {
+      if (typeof fn !== 'function') return () => {};
+      voiceStateListeners.add(fn);
+      return () => voiceStateListeners.delete(fn);
+    }
+
     function startGame(targetGameId, config = {}) {
       if (!isHost || closed) return;
       currentGameId = targetGameId || currentGameId;
@@ -15677,6 +17025,8 @@ const room = (() => {
       playersListeners.clear();
       gameStartListeners.clear();
       transportListeners.clear();
+      peerCallListeners.clear();
+      voiceStateListeners.clear();
       if (activeSession === session) {
         activeSession = null;
       }
@@ -15702,6 +17052,11 @@ const room = (() => {
       startGame,
       onGameStart,
       onTransportChange,
+      getPeer: () => peer,
+      getRemotePeerIds,
+      onIncomingCall,
+      broadcastVoiceState,
+      onVoiceState,
       leave
     };
 
@@ -15757,6 +17112,419 @@ const room = (() => {
     joinRoom,
     getSession,
     leaveRoom
+  };
+})();
+
+
+/* === src/core/voice.js === */
+const voice = (() => {
+  const VAD_INTERVAL_MS = 130;
+  const SPEAK_ON_THRESHOLD = 0.045;
+  const SPEAK_OFF_THRESHOLD = 0.025;
+
+  let micOn = false;
+  let speaking = false;
+  let speakerMuted = false;
+  let roomSession = null;
+  let localStream = null;
+  let audioCtx = null;
+  let analyser = null;
+  let vadTimer = null;
+  let audioHostEl = null;
+
+  const calls = new Map(); // remotePeerId -> MediaConnection
+  const audioEls = new Map(); // remotePeerId -> HTMLAudioElement
+  const remoteStates = new Map(); // playerId -> { micOn, speaking }
+  const stateListeners = new Set();
+  let roomUnsubs = [];
+
+  function isSupported() {
+    return typeof navigator !== 'undefined'
+      && Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+  }
+
+  function snapshotRemoteStates() {
+    const out = {};
+    for (const [id, st] of remoteStates.entries()) {
+      out[id] = { micOn: Boolean(st.micOn), speaking: Boolean(st.speaking) };
+    }
+    return out;
+  }
+
+  function getState() {
+    return {
+      supported: isSupported(),
+      micOn,
+      speaking,
+      speakerMuted,
+      roomConnected: Boolean(roomSession && roomSession.isRoom),
+      activePeers: calls.size,
+      remoteStates: snapshotRemoteStates()
+    };
+  }
+
+  function notify() {
+    const st = getState();
+    for (const fn of stateListeners) {
+      try { fn(st); } catch { /* ignore */ }
+    }
+  }
+
+  function onStateChange(fn) {
+    if (typeof fn !== 'function') return () => {};
+    stateListeners.add(fn);
+    return () => stateListeners.delete(fn);
+  }
+
+  function broadcastCurrent() {
+    if (roomSession && typeof roomSession.broadcastVoiceState === 'function') {
+      try {
+        roomSession.broadcastVoiceState({ micOn, speaking });
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  function ensureAudioHost() {
+    if (typeof document === 'undefined' || !document.body) return null;
+    if (audioHostEl && audioHostEl.parentNode) return audioHostEl;
+    const host = document.createElement('div');
+    host.id = 'voice-audio-host';
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;width:0;height:0;overflow:hidden;pointer-events:none;';
+    document.body.appendChild(host);
+    audioHostEl = host;
+    return host;
+  }
+
+  function attachRemoteStream(remotePeerId, stream) {
+    if (typeof document === 'undefined' || !remotePeerId || !stream) return;
+    const host = ensureAudioHost();
+    if (!host) return;
+    let el = audioEls.get(remotePeerId);
+    if (!el) {
+      el = document.createElement('audio');
+      el.autoplay = true;
+      el.playsInline = true;
+      el.setAttribute('data-peer-id', remotePeerId);
+      audioEls.set(remotePeerId, el);
+      host.appendChild(el);
+    }
+    el.muted = speakerMuted;
+    try {
+      el.srcObject = stream;
+      const playPromise = el.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => { /* autoplay may wait for gesture */ });
+      }
+    } catch {
+      // ignore stream attach error
+    }
+  }
+
+  function cleanupCall(remotePeerId) {
+    const existing = calls.get(remotePeerId);
+    if (existing) {
+      calls.delete(remotePeerId);
+      try { existing.close(); } catch { /* ignore */ }
+    }
+    const el = audioEls.get(remotePeerId);
+    if (el) {
+      audioEls.delete(remotePeerId);
+      try { el.srcObject = null; } catch { /* ignore */ }
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }
+  }
+
+  function bindCall(call) {
+    if (!call || !call.peer) return;
+    const pid = call.peer;
+    if (calls.has(pid) && calls.get(pid) !== call) {
+      cleanupCall(pid);
+    }
+    calls.set(pid, call);
+
+    call.on('stream', (remoteStream) => {
+      attachRemoteStream(pid, remoteStream);
+    });
+    call.on('close', () => {
+      if (calls.get(pid) === call) {
+        cleanupCall(pid);
+        notify();
+      }
+    });
+    call.on('error', () => {
+      if (calls.get(pid) === call) {
+        cleanupCall(pid);
+        notify();
+      }
+    });
+    notify();
+  }
+
+  function handleIncomingCall(call) {
+    if (!call) return;
+    try {
+      if (localStream && micOn) {
+        call.answer(localStream);
+      } else {
+        call.answer();
+      }
+      bindCall(call);
+    } catch {
+      // ignore call answer failure
+    }
+  }
+
+  function handleRemoteVoiceState(playerId, payload) {
+    if (!playerId) return;
+    remoteStates.set(playerId, {
+      micOn: Boolean(payload?.micOn),
+      speaking: Boolean(payload?.speaking)
+    });
+    notify();
+  }
+
+  function dialMissingPeers() {
+    if (!roomSession || !micOn || !localStream) return;
+    const peer = typeof roomSession.getPeer === 'function' ? roomSession.getPeer() : null;
+    if (!peer || typeof peer.call !== 'function') return;
+    const ids = typeof roomSession.getRemotePeerIds === 'function'
+      ? roomSession.getRemotePeerIds()
+      : [];
+    for (const remotePeerId of ids) {
+      if (!remotePeerId || calls.has(remotePeerId)) continue;
+      try {
+        const call = peer.call(remotePeerId, localStream);
+        if (call) bindCall(call);
+      } catch {
+        // ignore dial failure
+      }
+    }
+  }
+
+  function clearAllCalls() {
+    for (const pid of [...calls.keys()]) {
+      cleanupCall(pid);
+    }
+    for (const [pid, el] of audioEls.entries()) {
+      try { el.srcObject = null; } catch { /* ignore */ }
+      if (el.parentNode) el.parentNode.removeChild(el);
+      audioEls.delete(pid);
+    }
+  }
+
+  function detachRoomOnly() {
+    for (const unsub of roomUnsubs) {
+      try { unsub(); } catch { /* ignore */ }
+    }
+    roomUnsubs = [];
+    clearAllCalls();
+    remoteStates.clear();
+    roomSession = null;
+  }
+
+  function attachRoom(nextSession) {
+    detachRoomOnly();
+    if (!nextSession || !nextSession.isRoom) {
+      notify();
+      return () => {};
+    }
+    roomSession = nextSession;
+
+    if (typeof nextSession.onIncomingCall === 'function') {
+      roomUnsubs.push(nextSession.onIncomingCall(handleIncomingCall));
+    }
+    if (typeof nextSession.onVoiceState === 'function') {
+      roomUnsubs.push(nextSession.onVoiceState(handleRemoteVoiceState));
+    }
+    if (typeof nextSession.onPlayersChange === 'function') {
+      roomUnsubs.push(nextSession.onPlayersChange(() => {
+        if (micOn && localStream) dialMissingPeers();
+      }));
+    }
+
+    if (micOn) {
+      broadcastCurrent();
+      dialMissingPeers();
+    }
+    notify();
+
+    return () => {
+      if (roomSession === nextSession) {
+        detachRoomOnly();
+        notify();
+      }
+    };
+  }
+
+  function startVad(stream) {
+    stopVad();
+    if (typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    try {
+      audioCtx = new AudioCtx();
+      const source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.65;
+      source.connect(analyser);
+
+      const bins = new Uint8Array(analyser.fftSize);
+      vadTimer = setInterval(() => {
+        if (!analyser || !micOn) return;
+        analyser.getByteTimeDomainData(bins);
+        let sumSq = 0;
+        for (let i = 0; i < bins.length; i++) {
+          const v = (bins[i] - 128) / 128;
+          sumSq += v * v;
+        }
+        const rms = Math.sqrt(sumSq / bins.length);
+        const nextSpeaking = speaking ? rms > SPEAK_OFF_THRESHOLD : rms > SPEAK_ON_THRESHOLD;
+        if (nextSpeaking !== speaking) {
+          speaking = nextSpeaking;
+          broadcastCurrent();
+          notify();
+        }
+      }, VAD_INTERVAL_MS);
+    } catch {
+      stopVad();
+    }
+  }
+
+  function stopVad() {
+    if (vadTimer) {
+      clearInterval(vadTimer);
+      vadTimer = null;
+    }
+    analyser = null;
+    if (audioCtx) {
+      try {
+        const res = audioCtx.close();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } catch {
+        // ignore
+      }
+      audioCtx = null;
+    }
+  }
+
+  function stopLocalTracks() {
+    stopVad();
+    if (localStream) {
+      try {
+        for (const track of localStream.getTracks()) {
+          track.stop();
+        }
+      } catch {
+        // ignore
+      }
+      localStream = null;
+    }
+  }
+
+  function formatMicError(err) {
+    const name = err?.name || '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      return 'Chưa cấp quyền micro. Vui lòng cho phép micro trong cài đặt trình duyệt.';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return 'Không tìm thấy micro trên thiết bị này.';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      return 'Micro đang được ứng dụng khác sử dụng.';
+    }
+    return 'Không thể bật micro lúc này.';
+  }
+
+  async function toggleMic() {
+    if (micOn) {
+      micOn = false;
+      speaking = false;
+      stopLocalTracks();
+      clearAllCalls();
+      broadcastCurrent();
+      notify();
+      return { ok: true, micOn: false, message: 'Đã tắt micro.' };
+    }
+
+    if (!isSupported()) {
+      return {
+        ok: false,
+        micOn: false,
+        message: 'Trình duyệt này chưa hỗ trợ micro (cần HTTPS hoặc Chrome/Safari mới).'
+      };
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
+      localStream = stream;
+      micOn = true;
+      speaking = false;
+      startVad(stream);
+      broadcastCurrent();
+      dialMissingPeers();
+      notify();
+      return {
+        ok: true,
+        micOn: true,
+        message: roomSession
+          ? 'Đã bật micro trò chuyện trực tiếp!'
+          : 'Đã bật micro (tự kết nối khi vào phòng nhiều máy).'
+      };
+    } catch (err) {
+      micOn = false;
+      speaking = false;
+      stopLocalTracks();
+      notify();
+      return {
+        ok: false,
+        micOn: false,
+        message: formatMicError(err)
+      };
+    }
+  }
+
+  function toggleSpeakerMute() {
+    speakerMuted = !speakerMuted;
+    for (const el of audioEls.values()) {
+      el.muted = speakerMuted;
+    }
+    notify();
+    return { speakerMuted };
+  }
+
+  function stop() {
+    const wasActive = micOn || speaking;
+    micOn = false;
+    speaking = false;
+    stopLocalTracks();
+    clearAllCalls();
+    if (wasActive) broadcastCurrent();
+    if (audioHostEl && audioHostEl.parentNode) {
+      audioHostEl.parentNode.removeChild(audioHostEl);
+      audioHostEl = null;
+    }
+    notify();
+  }
+
+  return {
+    isSupported,
+    getState,
+    onStateChange,
+    attachRoom,
+    toggleMic,
+    toggleSpeakerMute,
+    stop
   };
 })();
 
@@ -15874,6 +17642,28 @@ const table3d = (() => {
     detective: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(109, 68, 43, 0.10)' }
   };
 
+  const POLYGON_NAMES = {
+    2: 'Bàn 2 cạnh · Đối diện',
+    3: 'Tam giác đều',
+    4: 'Tứ giác đều',
+    5: 'Ngũ giác đều',
+    6: 'Lục giác đều',
+    7: 'Thất giác đều',
+    8: 'Bát giác đều',
+    9: 'Cửu giác đều',
+    10: 'Thập giác đều',
+    11: 'Thập nhất giác',
+    12: 'Thập nhị giác'
+  };
+
+  function round1(val) {
+    return Math.round(val * 10) / 10;
+  }
+
+  function round2(val) {
+    return Math.round(val * 100) / 100;
+  }
+
   function getCharacterById(id) {
     return CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
   }
@@ -15888,208 +17678,397 @@ const table3d = (() => {
     return { tiltDeg: 14, scale: 0.96, depthPx: 12, feltTint: 'rgba(138, 92, 50, 0.10)' };
   }
 
-  function renderFaceFeatures(mood, isElder) {
-    const browColor = isElder ? '#E6DED0' : '#2C211A';
-    const eyeY = 35;
+  function getTablePolygon(playerCount) {
+    const N = Math.max(2, Math.min(12, Math.floor(Number(playerCount) || 2)));
+    const shapeName = POLYGON_NAMES[N] || `Đa giác ${N} cạnh`;
+
+    if (N === 2) {
+      const vertices = [
+        { x: 18, y: 38 },
+        { x: 182, y: 38 },
+        { x: 182, y: 162 },
+        { x: 18, y: 162 }
+      ];
+      const innerVertices = [
+        { x: 28, y: 48 },
+        { x: 172, y: 48 },
+        { x: 172, y: 152 },
+        { x: 28, y: 152 }
+      ];
+      const svgPoints = vertices.map((v) => `${round1(v.x)},${round1(v.y)}`).join(' ');
+      const innerPoints = innerVertices.map((v) => `${round1(v.x)},${round1(v.y)}`).join(' ');
+      const clipPath = `polygon(${vertices.map((v) => `${round1(v.x / 2)}% ${round1(v.y / 2)}%`).join(', ')})`;
+      const seats = [
+        { index: 0, edgeMidX: 100, edgeMidY: 162, angleDeg: 90, yawToLookDeg: 0, isMe: true },
+        { index: 1, edgeMidX: 100, edgeMidY: 38, angleDeg: -90, yawToLookDeg: 0, isMe: false }
+      ];
+      return { sides: 2, shapeName, svgPoints, innerPoints, clipPath, vertices, seats };
+    }
+
+    const cx = 100;
+    const cy = 100;
+    const outerR = 90;
+    const innerR = 79;
+    const vertices = [];
+    const innerVertices = [];
+
+    // Rotate polygon so vertices N-1 (bottom-right) and 0 (bottom-left) share the exact bottom horizontal edge
+    for (let k = 0; k < N; k++) {
+      const angle = Math.PI / 2 + ((2 * Math.PI) / N) * (k + 0.5);
+      vertices.push({
+        x: round1(cx + outerR * Math.cos(angle)),
+        y: round1(cy + outerR * Math.sin(angle))
+      });
+      innerVertices.push({
+        x: round1(cx + innerR * Math.cos(angle)),
+        y: round1(cy + innerR * Math.sin(angle))
+      });
+    }
+
+    const svgPoints = vertices.map((v) => `${v.x},${v.y}`).join(' ');
+    const innerPoints = innerVertices.map((v) => `${v.x},${v.y}`).join(' ');
+    const clipPath = `polygon(${vertices.map((v) => `${round1(v.x / 2)}% ${round1(v.y / 2)}%`).join(', ')})`;
+
+    const seats = [];
+    const maxYaw = N === 3 ? 46 : 70;
+    for (let i = 0; i < N; i++) {
+      // Edge i joins vertex (i + N - 1) % N and vertex i -> Edge 0 is bottom horizontal!
+      const vA = vertices[(i + N - 1) % N];
+      const vB = vertices[i];
+      const edgeMidX = round1((vA.x + vB.x) / 2);
+      const edgeMidY = round1((vA.y + vB.y) / 2);
+      const angleDeg = Math.round((Math.atan2(edgeMidY - cy, edgeMidX - cx) * 180) / Math.PI);
+      let yawToLookDeg = 0;
+      if (i > 0) {
+        const oppCount = N - 1;
+        if (oppCount === 1) {
+          yawToLookDeg = 0;
+        } else {
+          const norm = ((i - 1) / (oppCount - 1)) * 2 - 1;
+          const rawYaw = norm * maxYaw;
+          yawToLookDeg = rawYaw === 0 ? 0 : Math.sign(rawYaw) * Math.round(Math.abs(rawYaw));
+        }
+      }
+      seats.push({
+        index: i,
+        edgeMidX,
+        edgeMidY,
+        angleDeg,
+        yawToLookDeg,
+        isMe: i === 0
+      });
+    }
+
+    return { sides: N, shapeName, svgPoints, innerPoints, clipPath, vertices, seats };
+  }
+
+  function getPovCameraTransform(yawDeg, pitchDeg = 0) {
+    const rawYaw = Number(yawDeg);
+    const rawPitch = Number(pitchDeg);
+    const yaw = Math.max(-75, Math.min(75, Number.isFinite(rawYaw) ? rawYaw : 0));
+    const pitch = Math.max(-12, Math.min(24, Number.isFinite(rawPitch) ? rawPitch : 0));
+    return {
+      yaw,
+      pitch,
+      bgShiftPx: round2(-yaw * 1.4),
+      seatsShiftPx: round2(-yaw * 1.65),
+      tableShiftPx: round2(-yaw * 0.45),
+      isTurned: Math.abs(yaw) > 14
+    };
+  }
+
+  function renderPolygonTableSvg(playerCount, accentColor = '#B7832B') {
+    const poly = getTablePolygon(playerCount);
+    const accent = typeof accentColor === 'string' && accentColor.trim() ? accentColor.trim() : '#B7832B';
+    const studs = poly.vertices.map(
+      (v) => `<circle cx="${v.x}" cy="${v.y}" r="2.6" fill="#DFB054" stroke="#5A3918" stroke-width="0.9"/>`
+    ).join('');
+    const notches = poly.seats.map((seat) => {
+      const dx = 100 - seat.edgeMidX;
+      const dy = 100 - seat.edgeMidY;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = dx / len;
+      const ny = dy / len;
+      const x1 = round1(seat.edgeMidX + nx * 1.5);
+      const y1 = round1(seat.edgeMidY + ny * 1.5);
+      const x2 = round1(seat.edgeMidX + nx * 8.5);
+      const y2 = round1(seat.edgeMidY + ny * 8.5);
+      const stroke = seat.isMe ? '#DFB054' : accent;
+      const width = seat.isMe ? '2.4' : '1.6';
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" opacity="${seat.isMe ? '0.95' : '0.68'}"/>`;
+    }).join('');
+
+    return `<svg viewBox="0 0 200 200" aria-hidden="true" data-sides="${poly.sides}">
+      <polygon points="${poly.svgPoints}" transform="translate(0, 7)" fill="#24150C" opacity="0.58"/>
+      <polygon points="${poly.svgPoints}" transform="translate(0, 3.5)" fill="#3B2517"/>
+      <polygon points="${poly.svgPoints}" fill="#593B27" stroke="#2D1B10" stroke-width="1.6"/>
+      <polygon points="${poly.innerPoints}" fill="#462D1E" stroke="${accent}" stroke-width="1.5" stroke-linejoin="round" opacity="0.92"/>
+      <polygon points="${poly.innerPoints}" fill="none" stroke="#F0D088" stroke-width="0.55" stroke-dasharray="3 4" opacity="0.45"/>
+      ${notches}
+      ${studs}
+    </svg>`;
+  }
+
+  function renderStickFace(mood, isElder, alive) {
+    const stroke = alive ? (isElder ? '#E6DED0' : '#2A1F18') : '#5B6778';
+    const eyeY = 29;
+
+    if (!alive) {
+      return `
+        <path d="M33.2 ${eyeY - 2}l3.4 3.4M36.6 ${eyeY - 2}l-3.4 3.4" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M43.4 ${eyeY - 2}l3.4 3.4M46.8 ${eyeY - 2}l-3.4 3.4" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M36 35.4q2-1.4 4 0t4 0" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      `;
+    }
+
+    if (mood === 'sleeping') {
+      return `
+        <path d="M32.8 ${eyeY + 0.4}q2.1 1.8 4.2 0" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+        <path d="M43 ${eyeY + 0.4}q2.1 1.8 4.2 0" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+        <path d="M38 35.1h4" stroke="#8C5343" stroke-width="1.5" stroke-linecap="round"/>
+      `;
+    }
+
+    if (mood === 'speaking') {
+      return `
+        <circle cx="35.1" cy="${eyeY - 0.2}" r="1.9" fill="#2A1F18"/>
+        <circle cx="44.9" cy="${eyeY - 0.2}" r="1.9" fill="#2A1F18"/>
+        <circle cx="35.7" cy="${eyeY - 0.9}" r="0.65" fill="#FFFDF8"/>
+        <circle cx="45.5" cy="${eyeY - 0.9}" r="0.65" fill="#FFFDF8"/>
+        <ellipse cx="40" cy="35.2" rx="3.1" ry="2.6" fill="#9A3626" stroke="#2A1F18" stroke-width="1.1"/>
+        <path d="M38.2 34.4h3.6" stroke="#FDF4E7" stroke-width="0.9" stroke-linecap="round"/>
+      `;
+    }
 
     if (mood === 'win') {
       return `
-        <path d="M31.5 ${eyeY + 0.5}c1.4-2.4 4.2-2.4 5.6 0" stroke="#2C211A" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-        <path d="M42.9 ${eyeY + 0.5}c1.4-2.4 4.2-2.4 5.6 0" stroke="#2C211A" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-        <path d="M35.5 41.2c2.5 3.1 6.5 3.1 9 0" stroke="#9B3A2A" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <path d="M30 31.2c2-1.4 4.5-1.5 6.4-.5" stroke="${browColor}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <path d="M43.6 30.7c1.9-1 4.4-.9 6.4.5" stroke="${browColor}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M32.6 ${eyeY + 0.7}c1.4-2.6 3.9-2.6 5.2 0" stroke="#2A1F18" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M42.2 ${eyeY + 0.7}c1.4-2.6 3.9-2.6 5.2 0" stroke="#2A1F18" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M35.5 34.2c2.2 3 6.8 3 9 0" stroke="#A63626" stroke-width="1.9" stroke-linecap="round" fill="none"/>
       `;
     }
 
     if (mood === 'thinking') {
       return `
-        <path d="M30.5 31.5c2-1 4.5-.8 6 .2" stroke="${browColor}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-        <path d="M43.5 30.2c2-1.6 4.5-1.4 6.2-.2" stroke="${browColor}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-        <circle cx="34.5" cy="${eyeY - 0.6}" r="1.9" fill="#2C211A"/>
-        <circle cx="46" cy="${eyeY - 0.6}" r="1.9" fill="#2C211A"/>
-        <circle cx="35.1" cy="${eyeY - 1.3}" r="0.65" fill="#FFFDF8"/>
-        <circle cx="46.6" cy="${eyeY - 1.3}" r="0.65" fill="#FFFDF8"/>
-        <path d="M37 42.4c2.1-.6 4.3-.4 6 .3" stroke="#8C4A3A" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+        <path d="M32.4 25.6c1.6-.8 3.6-.7 5 .1" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+        <path d="M42.8 24.5c1.6-1.2 3.6-1.1 5-.1" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+        <circle cx="35.6" cy="${eyeY - 0.7}" r="1.75" fill="#2A1F18"/>
+        <circle cx="45.6" cy="${eyeY - 0.7}" r="1.75" fill="#2A1F18"/>
+        <path d="M37.4 35.6c1.9-.6 3.8-.4 5.4.3" stroke="#8C4A3A" stroke-width="1.5" stroke-linecap="round" fill="none"/>
       `;
     }
 
     if (mood === 'alert') {
       return `
-        <path d="M30.5 29.8c2-.9 4.5-.4 6 1" stroke="${browColor}" stroke-width="1.65" stroke-linecap="round" fill="none"/>
-        <path d="M43.5 30.8c1.5-1.4 4-1.9 6-1" stroke="${browColor}" stroke-width="1.65" stroke-linecap="round" fill="none"/>
-        <circle cx="34.2" cy="${eyeY}" r="2.35" fill="#2C211A"/>
-        <circle cx="45.8" cy="${eyeY}" r="2.35" fill="#2C211A"/>
-        <circle cx="34.9" cy="${eyeY - 0.8}" r="0.8" fill="#FFFDF8"/>
-        <circle cx="46.5" cy="${eyeY - 0.8}" r="0.8" fill="#FFFDF8"/>
-        <ellipse cx="40" cy="42.6" rx="2.7" ry="2.2" fill="#8E3829"/>
+        <path d="M32.4 24.6c1.6-.9 3.6-.4 4.8.8" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M42.8 25.4c1.2-1.2 3.2-1.7 4.8-.8" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <circle cx="35" cy="${eyeY}" r="2.15" fill="#2A1F18"/>
+        <circle cx="45" cy="${eyeY}" r="2.15" fill="#2A1F18"/>
+        <circle cx="35.6" cy="${eyeY - 0.7}" r="0.7" fill="#FFFDF8"/>
+        <circle cx="45.6" cy="${eyeY - 0.7}" r="0.7" fill="#FFFDF8"/>
+        <ellipse cx="40" cy="35.5" rx="2.4" ry="2.2" fill="#9A3626"/>
       `;
     }
 
     if (mood === 'active') {
       return `
-        <path d="M30.8 31.2c1.8-1 4-.9 5.7.1" stroke="${browColor}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <path d="M43.5 31.3c1.7-1 3.9-1.1 5.7-.1" stroke="${browColor}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <circle cx="34.2" cy="${eyeY}" r="2.1" fill="#2C211A"/>
-        <circle cx="45.8" cy="${eyeY}" r="2.1" fill="#2C211A"/>
-        <circle cx="34.9" cy="${eyeY - 0.8}" r="0.75" fill="#FFFDF8"/>
-        <circle cx="46.5" cy="${eyeY - 0.8}" r="0.75" fill="#FFFDF8"/>
-        <path d="M36.3 41.5c1.8 1.9 5.6 1.9 7.4 0" stroke="#9B4030" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <circle cx="35" cy="${eyeY}" r="2" fill="#2A1F18"/>
+        <circle cx="45" cy="${eyeY}" r="2" fill="#2A1F18"/>
+        <circle cx="35.6" cy="${eyeY - 0.7}" r="0.7" fill="#FFFDF8"/>
+        <circle cx="45.6" cy="${eyeY - 0.7}" r="0.7" fill="#FFFDF8"/>
+        <path d="M36.2 34.4c1.8 2.1 5.8 2.1 7.6 0" stroke="#9B4030" stroke-width="1.8" stroke-linecap="round" fill="none"/>
       `;
     }
 
     // idle
     return `
-      <path d="M31 31.6c1.8-.8 3.8-.7 5.2.1" stroke="${browColor}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-      <path d="M43.8 31.7c1.4-.8 3.4-.9 5.2-.1" stroke="${browColor}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-      <circle cx="34.2" cy="${eyeY}" r="1.85" fill="#2C211A"/>
-      <circle cx="45.8" cy="${eyeY}" r="1.85" fill="#2C211A"/>
-      <circle cx="34.8" cy="${eyeY - 0.7}" r="0.6" fill="#FFFDF8"/>
-      <circle cx="46.4" cy="${eyeY - 0.7}" r="0.6" fill="#FFFDF8"/>
-      <path d="M36.8 41.8c1.7 1.3 4.7 1.3 6.4 0" stroke="#98503F" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <circle cx="35" cy="${eyeY}" r="1.75" fill="#2A1F18"/>
+      <circle cx="45" cy="${eyeY}" r="1.75" fill="#2A1F18"/>
+      <circle cx="35.5" cy="${eyeY - 0.65}" r="0.58" fill="#FFFDF8"/>
+      <circle cx="45.5" cy="${eyeY - 0.65}" r="0.58" fill="#FFFDF8"/>
+      <path d="M36.8 34.8c1.6 1.3 4.8 1.3 6.4 0" stroke="#98503F" stroke-width="1.5" stroke-linecap="round" fill="none"/>
     `;
   }
 
-  function renderBackHair(char) {
-    if (char.hairStyle === 'bun') {
-      return `
-        <circle cx="40" cy="14.5" r="7.2" fill="#2A1F1B"/>
-        <path d="M25.5 34c-.5-11 5.5-18.5 14.5-18.5S55 23 54.5 34c-1.5-2-3.2-3.5-4.8-4.5H30.3c-1.6 1-3.3 2.5-4.8 4.5Z" fill="#2A1F1B"/>
-      `;
-    }
-    if (char.hairStyle === 'topknot') {
-      return `
-        <circle cx="40" cy="15.5" r="5.5" fill="#3B312B"/>
-        <rect x="35.5" y="18.2" width="9" height="2.6" rx="1.3" fill="${char.accentColor}"/>
-      `;
-    }
-    if (char.hairStyle === 'nonla') {
-      return `<path d="M12 27.5Q40 1.5 68 27.5Z" fill="#EAD7AE" stroke="#B79253" stroke-width="1.6"/>`;
-    }
-    if (char.hairStyle === 'elder') {
-      return `<path d="M26.5 31.5c0-10 6-16 13.5-16s13.5 6 13.5 16c-1.8-2.5-4.2-4-7-4.5H33.5c-2.8.5-5.2 2-7 4.5Z" fill="#E6DED0"/>`;
-    }
-    return '';
-  }
-
-  function renderHeadgear(char) {
+  function renderStickHeadgear(char) {
     if (char.hairStyle === 'khannong') {
       return `
-        <path d="M26.5 30c0-10.5 5.5-16.5 13.5-16.5S53.5 19.5 53.5 30c-3.5-3.2-8.2-4.6-13.5-4.6S30 26.8 26.5 30Z" fill="#24201E"/>
-        <path d="M25.2 28.2c4.5-3.6 9.8-5.1 14.8-5.1s10.3 1.5 14.8 5.1c-1.2 1.8-2.2 2.4-3.8 2-3.5-1.1-7.2-1.8-11-1.8s-7.5.7-11 1.8c-1.6.4-2.6-.2-3.8-2Z" fill="${char.cloakColor}" stroke="${char.accentColor}" stroke-width="1.2"/>
-        <path d="M27.6 25.5c4-2.2 8.2-3.2 12.4-3.2s8.4 1 12.4 3.2" stroke="${char.accentColor}" stroke-width="1.1" fill="none" opacity="0.85"/>
+        <path d="M27.6 25c0-8.6 5.2-13.2 12.4-13.2S52.4 16.4 52.4 25c-3.4-2.6-7.6-3.7-12.4-3.7S31 22.4 27.6 25Z" fill="${char.cloakColor}" stroke="${char.accentColor}" stroke-width="1.2"/>
+        <path d="M28.8 21.8c3.6-1.9 7.3-2.6 11.2-2.6s7.6.7 11.2 2.6" stroke="${char.accentColor}" stroke-width="1" fill="none" opacity="0.9"/>
       `;
     }
     if (char.hairStyle === 'bun') {
       return `
-        <path d="M26.5 31c1.2-6.2 6.8-9.2 13.5-9.2S52.3 24.8 53.5 31c-2.8-2.5-6.5-3.5-11.2-3.2-5 .3-9.2 1.6-15.8 3.2Z" fill="#2A1F1B"/>
-        <line x1="29" y1="15.5" x2="53" y2="11.5" stroke="${char.accentColor}" stroke-width="2.1" stroke-linecap="round"/>
-        <circle cx="53.6" cy="11.3" r="2.6" fill="#C94B38" stroke="${char.accentColor}" stroke-width="1.2"/>
+        <circle cx="40" cy="12.2" r="5.6" fill="#2A1F1B"/>
+        <path d="M27.8 25.5c1.5-5.6 6.2-8.2 12.2-8.2s10.7 2.6 12.2 8.2c-3-2-6.8-3-12.2-3s-9.2 1-12.2 3Z" fill="#2A1F1B"/>
+        <line x1="30.5" y1="13.2" x2="52" y2="9.8" stroke="${char.accentColor}" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="52.4" cy="9.6" r="2.2" fill="#C94B38" stroke="${char.accentColor}" stroke-width="1"/>
       `;
     }
     if (char.hairStyle === 'fedora') {
       return `
-        <path d="M26 27c1-9 5.5-13.5 14-13.5S53 18 54 27Z" fill="#4A2E1D" stroke="#2D1A0F" stroke-width="1.1"/>
-        <rect x="26.5" y="21.5" width="27" height="4.2" rx="1.6" fill="${char.accentColor}"/>
-        <ellipse cx="40" cy="26.8" rx="19.5" ry="4.1" fill="#3D2516" stroke="#26160C" stroke-width="1.1"/>
+        <path d="M28.5 21.8c1-7 5-10.6 11.5-10.6s10.5 3.6 11.5 10.6Z" fill="#4A2E1D" stroke="#26160C" stroke-width="1.1"/>
+        <rect x="28.8" y="17.8" width="22.4" height="3.2" rx="1.2" fill="${char.accentColor}"/>
+        <ellipse cx="40" cy="21.9" rx="16.8" ry="3.4" fill="#3D2516" stroke="#26160C" stroke-width="1"/>
       `;
     }
     if (char.hairStyle === 'elder') {
       return `
-        <path d="M26.5 28.5c1-9.2 6-14 13.5-14s12.5 4.8 13.5 14c-3.2-3-7.8-4.4-13.5-4.4s-10.3 1.4-13.5 4.4Z" fill="#E6DED0" stroke="#C5B9A6" stroke-width="0.8"/>
-        <rect x="28" y="20.2" width="24" height="4" rx="2" fill="${char.accentColor}" opacity="0.9"/>
-        <circle cx="40" cy="22.2" r="2.2" fill="#DFB054"/>
+        <path d="M27.8 24c1-7.8 5.2-11.5 12.2-11.5s11.2 3.7 12.2 11.5c-3.1-2.5-7.2-3.6-12.2-3.6s-9.1 1.1-12.2 3.6Z" fill="#EAE3D7" stroke="#C5B9A6" stroke-width="0.9"/>
+        <rect x="29.4" y="16.4" width="21.2" height="3.2" rx="1.5" fill="${char.accentColor}" opacity="0.9"/>
+        <circle cx="40" cy="18" r="1.9" fill="#DFB054"/>
       `;
     }
     if (char.hairStyle === 'nonla') {
       return `
-        <path d="M12 27.5Q40 1.5 68 27.5Q40 31.8 12 27.5Z" fill="#ECD9B2" stroke="#B79253" stroke-width="1.5"/>
-        <path d="M18.5 24.4Q40 9.5 61.5 24.4" stroke="#C7A467" stroke-width="0.9" fill="none" opacity="0.75"/>
-        <path d="M24 20.5Q40 13.5 56 20.5" stroke="#C7A467" stroke-width="0.9" fill="none" opacity="0.7"/>
-        <path d="M28.5 28.5c1.5 5 5.5 11 11.5 15.5" stroke="#B5422E" stroke-width="1.1" fill="none" opacity="0.45"/>
-        <path d="M51.5 28.5c-1.5 5-5.5 11-11.5 15.5" stroke="#B5422E" stroke-width="1.1" fill="none" opacity="0.45"/>
+        <path d="M15 23.2Q40 1.2 65 23.2Q40 27.1 15 23.2Z" fill="#ECD9B2" stroke="#B79253" stroke-width="1.4"/>
+        <path d="M21 20.5Q40 8 59 20.5" stroke="#C7A467" stroke-width="0.85" fill="none" opacity="0.75"/>
+        <path d="M26.5 17.5Q40 11.5 53.5 17.5" stroke="#C7A467" stroke-width="0.8" fill="none" opacity="0.7"/>
       `;
     }
     // topknot (tea_master)
     return `
-      <path d="M26.8 30.2c1-7 6-11.5 13.2-11.5s12.2 4.5 13.2 11.5c-3.5-2.8-8-4-13.2-4s-9.7 1.2-13.2 4Z" fill="#3B312B"/>
+      <circle cx="40" cy="13.8" r="4.6" fill="#3B312B"/>
+      <rect x="36" y="15.8" width="8" height="2.2" rx="1.1" fill="${char.accentColor}"/>
+      <path d="M28.2 25.4c1.2-5.6 5.4-8.8 11.8-8.8s10.6 3.2 11.8 8.8c-3.3-2.3-7.1-3.3-11.8-3.3s-8.5 1-11.8 3.3Z" fill="#3B312B"/>
     `;
   }
 
-  function renderAccessory(char) {
+  function renderStickAccessory(char) {
     if (char.accessory === 'fan') {
       return `
-        <g transform="translate(50 47) rotate(-14)">
-          <path d="M0 14L-11 0A14.5 14.5 0 0 1 11 0Z" fill="#F8F1E1" stroke="${char.accentColor}" stroke-width="1.5"/>
-          <line x1="0" y1="14" x2="-5" y2="-1.5" stroke="${char.accentColor}" stroke-width="0.9" opacity="0.7"/>
-          <line x1="0" y1="14" x2="0" y2="-3" stroke="${char.accentColor}" stroke-width="0.9" opacity="0.7"/>
-          <line x1="0" y1="14" x2="5" y2="-1.5" stroke="${char.accentColor}" stroke-width="0.9" opacity="0.7"/>
-          <circle cx="0" cy="14" r="1.8" fill="#6D442B"/>
+        <g transform="translate(61 52) rotate(12)">
+          <path d="M0 9L-8.5 -2A11 11 0 0 1 8.5 -2Z" fill="#F8F1E1" stroke="${char.accentColor}" stroke-width="1.3"/>
+          <line x1="0" y1="9" x2="0" y2="-3.5" stroke="${char.accentColor}" stroke-width="0.8" opacity="0.75"/>
+          <circle cx="0" cy="9" r="1.4" fill="#6D442B"/>
         </g>
       `;
     }
     if (char.accessory === 'hairpin') {
       return `
-        <path d="M56 49c3.2 1.2 4.8 4 4.2 7.8" stroke="${char.accentColor}" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-        <circle cx="56" cy="49" r="2.2" fill="${char.accentColor}"/>
+        <path d="M56 46c2.6 1 3.8 3 3.4 6.2" stroke="${char.accentColor}" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+        <circle cx="56" cy="46" r="1.8" fill="${char.accentColor}"/>
       `;
     }
     if (char.accessory === 'magnifier') {
       return `
-        <g transform="translate(56 50)">
-          <line x1="4" y1="4" x2="9.5" y2="11" stroke="#3D2516" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="0" cy="0" r="6.4" fill="rgba(218, 238, 245, 0.72)" stroke="${char.accentColor}" stroke-width="2.1"/>
-          <path d="M-3 -2a3.2 3.2 0 0 1 3-2" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.9"/>
+        <g transform="translate(62 50)">
+          <line x1="3" y1="3" x2="7.5" y2="9" stroke="#3D2516" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="5" fill="rgba(218, 238, 245, 0.8)" stroke="${char.accentColor}" stroke-width="1.8"/>
+          <path d="M-2.2 -1.6a2.5 2.5 0 0 1 2.2 -1.5" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" fill="none"/>
         </g>
       `;
     }
     if (char.accessory === 'beard') {
       return `
-        <path d="M33.5 41.2c1.8 1.4 3.8 1.8 6.5 1.8s4.7-.4 6.5-1.8c-1.8-.4-4.2-.1-6.5.3-2.3-.4-4.7-.7-6.5-.3Z" fill="#ECE5D8"/>
-        <path d="M33 44.5c2 6.8 4.4 13.5 7 15.8 2.6-2.3 5-9 7-15.8-2.4 1.2-4.7 1.8-7 1.8s-4.6-.6-7-1.8Z" fill="#F2ECE0" stroke="#D1C6B3" stroke-width="0.9"/>
+        <path d="M34.5 36.8c2 5.4 3.8 9.2 5.5 11.2 1.7-2 3.5-5.8 5.5-11.2-2 .9-3.7 1.3-5.5 1.3s-3.5-.4-5.5-1.3Z" fill="#F2ECE0" stroke="#CFC3B0" stroke-width="0.8"/>
       `;
     }
     if (char.accessory === 'scarf') {
       return `
-        <path d="M24.5 49.5c4.5 3.6 9.8 5.2 15.5 5.2s11-1.6 15.5-5.2l-2.5 5.8c-4 2.4-8.4 3.5-13 3.5s-9-1.1-13-3.5Z" fill="#2A2624"/>
-        <path d="M28 51.8l2 4.2M34 53.5l1.5 4.4M40 54.1v4.4M46 53.5l-1.5 4.4M52 51.8l-2 4.2" stroke="#EAE2D2" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
+        <path d="M31.5 41.8c3 2.4 5.8 3.2 8.5 3.2s5.5-.8 8.5-3.2l-1.5 4.2c-2.3 1.4-4.7 2-7 2s-4.7-.6-7-2Z" fill="#2A2624"/>
+        <path d="M34 43.2l1.2 3M38 44.3l.6 3.2M42 44.3l-.6 3.2M46 43.2l-1.2 3" stroke="#EAE2D2" stroke-width="1.2" stroke-linecap="round"/>
       `;
     }
-    // teacup (tea_master)
+    // teacup
     return `
-      <g transform="translate(56 54)">
-        <path d="M-7 0h14l-1.8 6.8a3.2 3.2 0 0 1-3.1 2.4H-2.1a3.2 3.2 0 0 1-3.1-2.4Z" fill="#D9EAE0" stroke="#4D7E69" stroke-width="1.5"/>
-        <ellipse cx="0" cy="0" rx="7" ry="1.9" fill="#9AC2AD" stroke="#4D7E69" stroke-width="1.1"/>
-        <path d="M-2.2 -4.2c-1.2-2.1 1-3.4.2-5.4" stroke="#F4EFE6" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.85"/>
-        <path d="M2.2 -3.8c1-1.9-1-3.1-.1-4.9" stroke="#F4EFE6" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <g transform="translate(62 55)">
+        <path d="M-5.5 0h11l-1.4 5.4a2.4 2.4 0 0 1-2.3 1.8H-1.8a2.4 2.4 0 0 1-2.3-1.8Z" fill="#D9EAE0" stroke="#4D7E69" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="5.5" ry="1.5" fill="#9AC2AD" stroke="#4D7E69" stroke-width="0.9"/>
+        <path d="M-1.5 -3c-.8-1.5.8-2.4.1-3.8" stroke="#F4EFE6" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.85"/>
       </g>
     `;
   }
 
-  function renderCharacterSvg(personaId, mood = 'idle') {
+  function renderStickFigureSvg(personaId, mood = 'idle', opts = {}) {
     const char = getCharacterById(personaId);
+    const alive = opts.alive !== false;
+    const isSpeaking = mood === 'speaking' || Boolean(opts.speaking);
+    const isSleeping = mood === 'sleeping' && alive;
+    const holdingCards = Boolean(opts.holdingCards) && alive;
     const isElder = char.id === 'master';
-    const backHair = renderBackHair(char);
-    const headgear = renderHeadgear(char);
-    const face = renderFaceFeatures(mood, isElder);
-    const accessory = renderAccessory(char);
+    const cloak = alive ? char.cloakColor : '#6B7280';
+    const accent = alive ? (opts.color || char.accentColor) : '#94A3B8';
+    const skin = alive ? '#F6DCC1' : '#DCE2EC';
+    const limbStroke = alive ? '#2A1F18' : '#64748B';
+    const opacityAttr = alive ? '' : ' opacity="0.52"';
+    const headRing = opts.color && alive
+      ? `<circle cx="40" cy="29.5" r="14.2" fill="none" stroke="${opts.color}" stroke-width="1.4" opacity="0.6"/>`
+      : '';
 
-    return `<svg viewBox="0 0 80 72" aria-hidden="true">
-      <ellipse cx="40" cy="67.5" rx="28" ry="3.8" fill="rgba(28, 18, 10, 0.22)"/>
-      <path d="M13 69c1.2-12.5 8.5-20.5 21.5-22.2h11c13 1.7 20.3 9.7 21.5 22.2Z" fill="${char.cloakColor}" stroke="rgba(26,18,12,0.28)" stroke-width="1.4"/>
-      <path d="M31.5 47.4L40 59.5l8.5-12.1" fill="none" stroke="${char.accentColor}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M34 46.8h12l-6 9Z" fill="#F5EDE0"/>
-      <rect x="35.6" y="42.5" width="8.8" height="6.8" rx="3.4" fill="#E6BC94"/>
-      ${backHair}
-      <circle cx="26.2" cy="35.2" r="3" fill="#E8BE96"/>
-      <circle cx="53.8" cy="35.2" r="3" fill="#E8BE96"/>
-      <ellipse cx="40" cy="34.2" rx="13.8" ry="13.2" fill="#F1CAA4" stroke="rgba(90, 56, 34, 0.22)" stroke-width="1"/>
-      <ellipse cx="30.6" cy="39.2" rx="2.7" ry="1.4" fill="rgba(206, 98, 82, 0.34)"/>
-      <ellipse cx="49.4" cy="39.2" rx="2.7" ry="1.4" fill="rgba(206, 98, 82, 0.34)"/>
-      ${headgear}
-      ${face}
-      ${accessory}
+    const soundWaves = isSpeaking && alive ? `
+      <g class="stick-voice-waves" fill="none" stroke="#2FA37A" stroke-width="1.8" stroke-linecap="round">
+        <path d="M22.5 23.5c-2.6 3.5-2.6 8.5 0 12" opacity="0.92"/>
+        <path d="M18.2 20c-4.2 5.4-4.2 13.6 0 19" opacity="0.58"/>
+        <path d="M57.5 23.5c2.6 3.5 2.6 8.5 0 12" opacity="0.92"/>
+        <path d="M61.8 20c4.2 5.4 4.2 13.6 0 19" opacity="0.58"/>
+      </g>
+    ` : '';
+
+    const sleepGlyphs = isSleeping ? `
+      <g class="stick-sleep-zzz" fill="#93C5FD" font-family="sans-serif" font-weight="800">
+        <text x="53" y="21" font-size="8.5" opacity="0.95">z</text>
+        <text x="58" y="15.5" font-size="10.5" opacity="0.82">Z</text>
+        <text x="64.5" y="10.5" font-size="8" opacity="0.62">z</text>
+      </g>
+    ` : '';
+
+    const thinkDots = mood === 'thinking' && alive ? `
+      <g fill="#DFB054">
+        <circle cx="57" cy="18" r="1.6"/>
+        <circle cx="62" cy="14" r="2.2"/>
+        <circle cx="67.5" cy="10" r="1.6"/>
+      </g>
+    ` : '';
+
+    const alertTick = mood === 'alert' && alive ? `
+      <g stroke="#B5422E" stroke-width="2" stroke-linecap="round">
+        <line x1="60" y1="10" x2="60" y2="17"/>
+        <circle cx="60" cy="21" r="1.1" fill="#B5422E" stroke="none"/>
+      </g>
+    ` : '';
+
+    const heldCardsSvg = holdingCards ? `
+      <g transform="translate(21 57)">
+        <rect x="-6.5" y="-8.5" width="9" height="12.5" rx="1.6" fill="#B5422E" stroke="#FCF9F3" stroke-width="1" transform="rotate(-18)"/>
+        <rect x="-3.2" y="-9.5" width="9" height="12.5" rx="1.6" fill="#1E6B58" stroke="#FCF9F3" stroke-width="1" transform="rotate(-2)"/>
+        <rect x="0.4" y="-8.2" width="9" height="12.5" rx="1.6" fill="#DFB054" stroke="#FCF9F3" stroke-width="1" transform="rotate(14)"/>
+      </g>
+    ` : '';
+
+    return `<svg viewBox="0 0 80 72" aria-hidden="true"${opacityAttr}>
+      <ellipse cx="40" cy="67.2" rx="26" ry="3.4" fill="rgba(24, 15, 9, 0.2)"/>
+      <g class="stick-body">
+        <!-- Crisp stick torso & cloak accent -->
+        <line x1="40" y1="41" x2="40" y2="63.5" stroke="${limbStroke}" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M31.5 46.5Q40 43.2 48.5 46.5L51.5 64.5H28.5Z" fill="${cloak}" stroke="${limbStroke}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M34 45.2L40 53.5l6-8.3" fill="none" stroke="${accent}" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Angled stick arms resting on table edge -->
+        <path d="M33 48L20 55.5L22 63.2" fill="none" stroke="${limbStroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M47 48L60 55.5L58 63.2" fill="none" stroke="${limbStroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Rounded stick hands on foreground rim -->
+        <circle cx="22.4" cy="63.5" r="3.4" fill="${skin}" stroke="${limbStroke}" stroke-width="1.4"/>
+        <circle cx="57.6" cy="63.5" r="3.4" fill="${skin}" stroke="${limbStroke}" stroke-width="1.4"/>
+        <!-- Neck line -->
+        <line x1="40" y1="40" x2="40" y2="45.2" stroke="${limbStroke}" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      ${headRing}
+      <!-- Expressive round stick-figure head -->
+      <circle cx="40" cy="29.5" r="12.2" fill="${skin}" stroke="${limbStroke}" stroke-width="1.9"/>
+      ${alive && !isSleeping ? '<ellipse cx="31.8" cy="32.8" rx="2.1" ry="1.1" fill="rgba(210, 96, 78, 0.32)"/><ellipse cx="48.2" cy="32.8" rx="2.1" ry="1.1" fill="rgba(210, 96, 78, 0.32)"/>' : ''}
+      ${renderStickHeadgear(char)}
+      ${renderStickFace(mood, isElder, alive)}
+      ${alive ? renderStickAccessory(char) : ''}
+      ${heldCardsSvg}
+      ${soundWaves}
+      ${sleepGlyphs}
+      ${thinkDots}
+      ${alertTick}
     </svg>`;
+  }
+
+  function renderCharacterSvg(personaId, mood = 'idle') {
+    return renderStickFigureSvg(personaId, mood);
   }
 
   return {
@@ -16098,7 +18077,349 @@ const table3d = (() => {
     getCharacterById,
     getOpponentPersona,
     getGameTilt,
+    getTablePolygon,
+    getPovCameraTransform,
+    renderPolygonTableSvg,
+    renderStickFigureSvg,
     renderCharacterSvg
+  };
+})();
+
+
+/* === src/core/fx3d.js === */
+const fx3d = (() => {
+  const FACE_ROTATIONS = {
+    1: { x: 0, y: 0 },
+    2: { x: 0, y: -90 },
+    3: { x: -90, y: 0 },
+    4: { x: 90, y: 0 },
+    5: { x: 0, y: 90 },
+    6: { x: 0, y: 180 }
+  };
+
+  const BAUCUA_FACES = {
+    nai: { icon: '🦌', label: 'Nai', bg: '#F3E3CF' },
+    bau: { icon: '🍐', label: 'Bầu', bg: '#DCEFE3' },
+    ga: { icon: '🐓', label: 'Gà', bg: '#F9E8C2' },
+    ca: { icon: '🐟', label: 'Cá', bg: '#D8EAF5' },
+    cua: { icon: '🦀', label: 'Cua', bg: '#F7D7D2' },
+    tom: { icon: '🦐', label: 'Tôm', bg: '#FADFCF' }
+  };
+
+  const BAUCUA_KEYS = Object.keys(BAUCUA_FACES);
+  const PIP_LAYOUTS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  const layerTimers = new WeakMap();
+
+  function trackTimer(layerEl, id) {
+    if (!layerEl) return;
+    let set = layerTimers.get(layerEl);
+    if (!set) {
+      set = new Set();
+      layerTimers.set(layerEl, set);
+    }
+    set.add(id);
+  }
+
+  function removeTimer(layerEl, id) {
+    const set = layerTimers.get(layerEl);
+    if (set) set.delete(id);
+  }
+
+  function stripDiacritics(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .trim();
+  }
+
+  function normalizeDiceSpec(values, opts = {}) {
+    const rawList = Array.isArray(values) ? values : [values];
+    const sliced = rawList.filter((v) => v !== undefined && v !== null).slice(0, 3);
+    if (sliced.length === 0) sliced.push(1);
+
+    let hasBauCua = opts.theme === 'baucua';
+    const dice = sliced.map((val) => {
+      if (typeof val === 'string') {
+        const key = stripDiacritics(val);
+        if (BAUCUA_FACES[key]) {
+          hasBauCua = true;
+          return { kind: 'baucua', key, ...BAUCUA_FACES[key] };
+        }
+        const parsed = parseInt(val, 10);
+        if (Number.isFinite(parsed)) {
+          const clamped = Math.max(1, Math.min(6, Math.round(parsed)));
+          return { kind: 'pip', value: clamped };
+        }
+        if (hasBauCua) {
+          return { kind: 'baucua', key: 'nai', ...BAUCUA_FACES.nai };
+        }
+        return { kind: 'pip', value: 1 };
+      }
+      const num = Math.max(1, Math.min(6, Math.round(Number(val) || 1)));
+      if (opts.theme === 'baucua') {
+        const bKey = BAUCUA_KEYS[(num - 1) % BAUCUA_KEYS.length];
+        return { kind: 'baucua', key: bKey, ...BAUCUA_FACES[bKey] };
+      }
+      return { kind: 'pip', value: num };
+    });
+
+    let theme = 'ivory';
+    if (hasBauCua || opts.theme === 'baucua') theme = 'baucua';
+    else if (opts.theme === 'brass') theme = 'brass';
+
+    const fromSeatIndex = Number.isFinite(Number(opts.fromSeatIndex))
+      ? Number(opts.fromSeatIndex)
+      : 0;
+
+    return { dice, theme, fromSeatIndex };
+  }
+
+  function normalizeCardSpec(cardSpec, opts = {}) {
+    const spec = typeof cardSpec === 'string'
+      ? { label: cardSpec }
+      : (cardSpec && typeof cardSpec === 'object' ? cardSpec : {});
+
+    const allowedActions = ['play', 'draw', 'flip'];
+    const rawAction = String(opts.action || 'play').toLowerCase();
+    const action = allowedActions.includes(rawAction) ? rawAction : 'play';
+
+    let from = 'me';
+    if (typeof opts.from === 'number' && Number.isFinite(opts.from)) {
+      from = opts.from;
+    } else if (['me', 'top', 'left', 'right'].includes(opts.from)) {
+      from = opts.from;
+    }
+
+    return {
+      label: String(spec.label ?? '').slice(0, 28) || 'Bài',
+      sublabel: String(spec.sublabel ?? '').slice(0, 28),
+      color: typeof spec.color === 'string' && spec.color.trim() ? spec.color.trim() : '#B5422E',
+      icon: String(spec.icon ?? '').slice(0, 8),
+      faceDown: Boolean(spec.faceDown),
+      from,
+      action
+    };
+  }
+
+  function escapeText(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderPipGrid(faceVal) {
+    const active = PIP_LAYOUTS[faceVal] || PIP_LAYOUTS[1];
+    const isRed = faceVal === 1 || faceVal === 4;
+    let html = '';
+    for (let i = 0; i < 9; i++) {
+      if (active.includes(i)) {
+        html += `<span class="fx3d-pip${isRed ? ' is-red' : ''}${faceVal === 1 ? ' is-ace' : ''}"></span>`;
+      } else {
+        html += '<span class="fx3d-pip-empty"></span>';
+      }
+    }
+    return html;
+  }
+
+  function renderDiceCubeHtml(dieSpec, theme) {
+    if (dieSpec.kind === 'baucua') {
+      const targetKey = dieSpec.key || 'nai';
+      const ordered = [targetKey, ...BAUCUA_KEYS.filter((k) => k !== targetKey)];
+      const facesHtml = ordered.slice(0, 6).map((key, idx) => {
+        const f = BAUCUA_FACES[key];
+        return `<div class="fx3d-face fx3d-face-${idx + 1} is-baucua" style="background:${f.bg}">
+          <span class="fx3d-baucua-icon">${f.icon}</span>
+          <span class="fx3d-baucua-label">${escapeText(f.label)}</span>
+        </div>`;
+      }).join('');
+      return { html: facesHtml, targetRot: FACE_ROTATIONS[1] };
+    }
+
+    const facesHtml = [1, 2, 3, 4, 5, 6].map((n) => (
+      `<div class="fx3d-face fx3d-face-${n} is-${theme}">${renderPipGrid(n)}</div>`
+    )).join('');
+    return {
+      html: facesHtml,
+      targetRot: FACE_ROTATIONS[dieSpec.value] || FACE_ROTATIONS[1]
+    };
+  }
+
+  function resolveOriginVector(from, seatCount = 4) {
+    if (from === 'me' || from === 0) return { sx: 0, sy: 165, sz: -10, rot: -6 };
+    if (from === 'top') return { sx: 0, sy: -145, sz: -8, rot: 8 };
+    if (from === 'left') return { sx: -148, sy: -30, sz: -12, rot: -22 };
+    if (from === 'right') return { sx: 148, sy: -30, sz: -12, rot: 22 };
+    if (typeof from === 'number' && Number.isFinite(from) && from > 0) {
+      const count = Math.max(2, Number(seatCount) || 4);
+      const frac = from / count;
+      const angle = Math.PI / 2 + frac * Math.PI * 2;
+      return {
+        sx: Math.round(Math.cos(angle) * 145),
+        sy: Math.round(Math.sin(angle) * 125),
+        sz: -10,
+        rot: Math.round(Math.cos(angle) * 24)
+      };
+    }
+    return { sx: 0, sy: 165, sz: -10, rot: -6 };
+  }
+
+  function clearFx(layerEl) {
+    if (!layerEl) return;
+    const set = layerTimers.get(layerEl);
+    if (set) {
+      for (const id of set) {
+        clearTimeout(id);
+      }
+      set.clear();
+    }
+    if ('innerHTML' in layerEl) {
+      layerEl.innerHTML = '';
+    }
+  }
+
+  function rollDice3D(layerEl, values, opts = {}) {
+    if (typeof document === 'undefined' || !layerEl) return;
+    const spec = normalizeDiceSpec(values, opts);
+    const origin = resolveOriginVector(spec.fromSeatIndex, opts.seatCount || 4);
+
+    // Replace previous dice cluster cleanly if still showing
+    const prev = layerEl.querySelectorAll('.fx3d-dice-cluster');
+    for (const node of prev) node.remove();
+
+    const cluster = document.createElement('div');
+    cluster.className = `fx3d-dice-cluster count-${spec.dice.length}`;
+
+    spec.dice.forEach((die, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'fx3d-die-slot';
+      const stagger = idx * 55;
+      const lateralOffset = spec.dice.length === 1 ? 0 : (idx - (spec.dice.length - 1) / 2) * 58;
+      const spinX = 720 + (idx % 2 === 0 ? 0 : 360);
+      const spinY = 540 + (idx === 1 ? 360 : 0);
+      const built = renderDiceCubeHtml(die, spec.theme);
+
+      slot.style.setProperty('--fx-delay', `${stagger}ms`);
+      slot.style.setProperty('--fx-dx', `${lateralOffset}px`);
+      slot.style.setProperty('--fx-sx', `${Math.round(origin.sx * 0.45)}px`);
+      slot.style.setProperty('--fx-sy', `${Math.round(origin.sy * 0.55)}px`);
+      slot.style.setProperty('--fx-rx', `${built.targetRot.x}deg`);
+      slot.style.setProperty('--fx-ry', `${built.targetRot.y}deg`);
+      slot.style.setProperty('--fx-spin-x', `${spinX + built.targetRot.x}deg`);
+      slot.style.setProperty('--fx-spin-y', `${spinY + built.targetRot.y}deg`);
+      slot.style.setProperty('--fx-tilt-z', `${(idx - 1) * 7}deg`);
+
+      slot.innerHTML = `
+        <div class="fx3d-die-shadow"></div>
+        <div class="fx3d-die-mover">
+          <div class="fx3d-die-cube is-${spec.theme}">
+            ${built.html}
+          </div>
+        </div>
+      `;
+      cluster.appendChild(slot);
+    });
+
+    layerEl.appendChild(cluster);
+
+    // 780ms tumble + 560ms rest + 260ms fade (+ max stagger)
+    const maxStagger = (spec.dice.length - 1) * 55;
+    const fadeTimer = setTimeout(() => {
+      removeTimer(layerEl, fadeTimer);
+      cluster.classList.add('is-fading');
+    }, 780 + 560 + maxStagger);
+    trackTimer(layerEl, fadeTimer);
+
+    const removeTimerId = setTimeout(() => {
+      removeTimer(layerEl, removeTimerId);
+      if (cluster.parentNode) cluster.parentNode.removeChild(cluster);
+    }, 780 + 560 + 260 + maxStagger + 30);
+    trackTimer(layerEl, removeTimerId);
+  }
+
+  function throwCard3D(layerEl, cardSpec, opts = {}) {
+    if (typeof document === 'undefined' || !layerEl) return;
+    const spec = normalizeCardSpec(cardSpec, opts);
+    const origin = resolveOriginVector(spec.from, opts.seatCount || 4);
+
+    const card = document.createElement('div');
+    card.className = `fx3d-card-flight is-action-${spec.action}${spec.faceDown ? ' is-facedown' : ''}`;
+    card.style.setProperty('--fx-sx', `${origin.sx}px`);
+    card.style.setProperty('--fx-sy', `${origin.sy}px`);
+    card.style.setProperty('--fx-ex', spec.action === 'draw' ? '0px' : '0px');
+    card.style.setProperty('--fx-ey', spec.action === 'draw' ? '110px' : '-6px');
+    card.style.setProperty('--fx-rot', `${origin.rot}deg`);
+    card.style.setProperty('--fx-card-color', spec.color);
+
+    const iconHtml = spec.icon
+      ? `<span class="fx3d-card-icon">${escapeText(spec.icon)}</span>`
+      : '';
+    const subHtml = spec.sublabel
+      ? `<span class="fx3d-card-sublabel">${escapeText(spec.sublabel)}</span>`
+      : '';
+
+    const frontFace = `
+      <div class="fx3d-card-face fx3d-card-front">
+        <div class="fx3d-card-inner">
+          ${iconHtml}
+          <span class="fx3d-card-label">${escapeText(spec.label)}</span>
+          ${subHtml}
+        </div>
+      </div>
+    `;
+    const backFace = `
+      <div class="fx3d-card-face fx3d-card-back">
+        <div class="fx3d-card-back-pattern">
+          <span class="fx3d-card-back-seal">${spec.icon ? escapeText(spec.icon) : '❖'}</span>
+        </div>
+      </div>
+    `;
+
+    card.innerHTML = `
+      <div class="fx3d-card-shadow"></div>
+      <div class="fx3d-card-body">
+        ${frontFace}
+        ${backFace}
+      </div>
+    `;
+
+    layerEl.appendChild(card);
+
+    // 650ms arc + 300ms pause + 240ms fade
+    const fadeTimer = setTimeout(() => {
+      removeTimer(layerEl, fadeTimer);
+      card.classList.add('is-fading');
+    }, 650 + 300);
+    trackTimer(layerEl, fadeTimer);
+
+    const removeTimerId = setTimeout(() => {
+      removeTimer(layerEl, removeTimerId);
+      if (card.parentNode) card.parentNode.removeChild(card);
+    }, 650 + 300 + 240 + 30);
+    trackTimer(layerEl, removeTimerId);
+  }
+
+  return {
+    FACE_ROTATIONS,
+    BAUCUA_FACES,
+    normalizeDiceSpec,
+    normalizeCardSpec,
+    rollDice3D,
+    throwCard3D,
+    clearFx
   };
 })();
 
@@ -17029,7 +19350,7 @@ const ui = (() => {
         charBox.className = 'account-section';
         const charLabel = document.createElement('div');
         charLabel.className = 'option-label';
-        charLabel.textContent = 'Nhân vật ngồi bàn 3D';
+        charLabel.textContent = 'Nhân vật người que ngồi bàn POV';
         charBox.appendChild(charLabel);
 
         const charGrid = document.createElement('div');
@@ -21529,6 +23850,7 @@ const explodingkittensGame = (() => {
 
       if (action.type === 'play') {
         if (!fromAi) pushUndoSnapshot();
+        const playedCard = state.hands[actorIdx]?.find((c) => c.id === action.cardId) || null;
         const res = ExplodingKittensEngine.playCard(state, actorIdx, action.cardId, action.targetIdx ?? null, {
           preferSafeGive: true
         });
@@ -21544,6 +23866,19 @@ const explodingkittensGame = (() => {
         selectedCatCardId = null;
         hintedCardId = null;
         pendingTargetAction = null;
+
+        if (playedCard) {
+          const info = ExplodingKittensEngine.CARD_INFO[playedCard.type];
+          api?.fx?.throwCard?.(
+            {
+              label: info?.shortName || info?.name || 'Hành động',
+              sublabel: res.effect === 'nope' ? 'Chặn đứng!' : info?.name,
+              color: CARD_HEX[info?.colorKey] || '#B7832B',
+              icon: info?.emoji || '🃏'
+            },
+            { from: isLocalActor ? 'me' : actorIdx, action: 'play' }
+          );
+        }
 
         if (res.effect === 'attack' || res.effect === 'nope') {
           api?.playSound?.('capture');
@@ -21564,6 +23899,7 @@ const explodingkittensGame = (() => {
         }
       } else if (action.type === 'cat_pair') {
         if (!fromAi) pushUndoSnapshot();
+        const pairCard = state.hands[actorIdx]?.find((c) => c.id === action.cardId1) || null;
         const res = ExplodingKittensEngine.playCatPair(state, actorIdx, action.cardId1, action.cardId2, action.targetIdx ?? null);
         if (!res.ok) {
           if (!fromAi && mode === 'ai' && !isRoom) undoStack.pop();
@@ -21577,6 +23913,19 @@ const explodingkittensGame = (() => {
         selectedCatCardId = null;
         hintedCardId = null;
         pendingTargetAction = null;
+        if (pairCard) {
+          const info = ExplodingKittensEngine.CARD_INFO[pairCard.type];
+          const targetName = state.players[res.targetIdx]?.name || '';
+          api?.fx?.throwCard?.(
+            {
+              label: `Cặp ${info?.shortName || 'Mèo'}`,
+              sublabel: targetName ? `Cướp ${targetName}` : 'Cướp bài!',
+              color: CARD_HEX.cat,
+              icon: info?.emoji || '🐾'
+            },
+            { from: isLocalActor ? 'me' : actorIdx, action: 'play' }
+          );
+        }
         api?.playSound?.('capture');
         api?.vibrate?.(16);
         if (isLocalActor && res.stolenCard) {
@@ -21601,19 +23950,47 @@ const explodingkittensGame = (() => {
         showPeekModal = false;
 
         if (res.eliminated) {
+          api?.fx?.throwCard?.(
+            {
+              label: 'MÈO NỔ!',
+              sublabel: `${state.players[actorIdx].name} bị loại!`,
+              color: '#9B2226',
+              icon: '💥'
+            },
+            { from: 'top', action: 'flip' }
+          );
           api?.playSound?.('check');
           api?.vibrate?.([40, 30, 60]);
           api?.showToast?.(`💥 ${state.players[actorIdx].name} nổ tung và bị loại!`);
         } else if (res.defused) {
+          api?.fx?.throwCard?.(
+            {
+              label: 'Gỡ Bom!',
+              sublabel: 'Thoát nạn Mèo Nổ',
+              color: CARD_HEX.jade,
+              icon: '🛠️'
+            },
+            { from: isLocalActor ? 'me' : actorIdx, action: 'flip' }
+          );
           api?.playSound?.('check');
           api?.vibrate?.([25, 25, 25]);
           if (isLocalActor) api?.showToast?.('🛠️ Hú vía! Đã Gỡ Bom — chọn chỗ nhét lại Mèo Nổ!');
         } else {
+          const drawnInfo = res.drawnCard ? ExplodingKittensEngine.CARD_INFO[res.drawnCard.type] : null;
+          api?.fx?.throwCard?.(
+            {
+              label: 'Rút an toàn',
+              sublabel: isLocalActor && drawnInfo ? drawnInfo.shortName : '',
+              faceDown: !isLocalActor,
+              color: CARD_HEX.jade,
+              icon: isLocalActor && drawnInfo ? drawnInfo.emoji : '🂠'
+            },
+            { from: 'top', action: 'draw' }
+          );
           api?.playSound?.('flip');
           api?.vibrate?.(10);
           if (isLocalActor && res.drawnCard) {
-            const info = ExplodingKittensEngine.CARD_INFO[res.drawnCard.type];
-            api?.showToast?.(`Rút được: ${info?.name || 'lá an toàn'}`);
+            api?.showToast?.(`Rút được: ${drawnInfo?.name || 'lá an toàn'}`);
           }
         }
       } else if (action.type === 'insert') {
@@ -21623,6 +24000,10 @@ const explodingkittensGame = (() => {
           return;
         }
         state = res.state;
+        api?.fx?.throwCard?.(
+          { label: 'Giấu Bom', faceDown: true, color: CARD_HEX.bomb, icon: '💣' },
+          { from: isLocalActor ? 'me' : actorIdx, action: 'play' }
+        );
         api?.playSound?.('woodTap');
         api?.vibrate?.(14);
         if (isLocalActor) {
@@ -21815,6 +24196,47 @@ const explodingkittensGame = (() => {
       });
     }
 
+    const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+    const SEAT_COLORS = ['#C84B28', '#1E6B58', '#3F5C7A', '#B7832B'];
+    const CARD_HEX = {
+      bomb: '#2C211C',
+      jade: '#1E6B58',
+      vermilion: '#C84B28',
+      slate: '#3F5C7A',
+      teal: '#217A70',
+      brass: '#B7832B',
+      terracotta: '#A9463A',
+      ink: '#2B241F',
+      cat: '#9C7A4D'
+    };
+    let lastGuestSeq = null;
+
+    function syncAtmosphereAndSeats(v) {
+      if (!v) return;
+      const isTense = v.dangerPercent >= 50 || v.phase === 'defuse_place';
+      api?.fx?.setAtmosphere?.(isTense ? 'tense' : 'normal');
+
+      if (!Array.isArray(v.players) || v.players.length === 0) return;
+      const seats = v.players.map((p, idx) => ({
+        id: p.id,
+        name: p.name,
+        personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+        color: p.alive ? SEAT_COLORS[idx % SEAT_COLORS.length] : '#6B5E50',
+        active: v.phase !== 'ended' && Boolean(p.alive) && idx === v.turn,
+        alive: Boolean(p.alive),
+        thinking: v.phase !== 'ended' && Boolean(p.alive) && idx === v.turn && Boolean(p.isAi),
+        stash: p.alive ? `🃏 ${p.handCount} lá` : '💥 Đã nổ',
+        stashIcon: p.alive ? '🃏' : '💥',
+        badge: !p.alive ? 'Đã nổ' : (v.phase === 'defuse_place' && v.pendingDefuse?.playerIdx === idx ? 'Gỡ bom!' : ''),
+        holdingCards: Boolean(p.alive && p.handCount > 0)
+      }));
+      api?.fx?.updateTableSeats?.({
+        playerCount: v.players.length,
+        mySeatIndex: v.myIndex >= 0 ? v.myIndex : 0,
+        seats
+      });
+    }
+
     const root = document.createElement('div');
     root.className = 'ek-root';
     container.innerHTML = '';
@@ -21835,6 +24257,7 @@ const explodingkittensGame = (() => {
 
       const v = view;
       updateHudFromView(v);
+      syncAtmosphereAndSeats(v);
 
       const isMyTurn = v.phase === 'playing' && v.turn === v.myIndex;
       const dangerLevel = v.dangerPercent >= 45 ? 'high' : v.dangerPercent >= 20 ? 'med' : 'low';
@@ -21980,7 +24403,8 @@ const explodingkittensGame = (() => {
       const handDock = document.createElement('div');
       handDock.className = 'ek-hand-dock';
       const handScroll = document.createElement('div');
-      handScroll.className = 'ek-hand-scroll';
+      handScroll.className = 'ek-hand-scroll ek-hand';
+      if (v.hand.length > 7) handScroll.classList.add('is-dense');
 
       if (!v.players[v.myIndex]?.alive && v.myIndex >= 0) {
         const deadNote = document.createElement('div');
@@ -21988,8 +24412,11 @@ const explodingkittensGame = (() => {
         deadNote.textContent = '💥 Bạn đã trúng Mèo Nổ. Chờ người cuối cùng sống sót!';
         handScroll.appendChild(deadNote);
       } else {
-        // Group same-type counts to show helpful pairing
-        for (const card of v.hand) {
+        // Curved held-in-hand fanned card arc
+        const cards = v.hand;
+        const mid = (cards.length - 1) / 2;
+        const spreadDeg = Math.min(18, Math.max(6, cards.length * 2.4));
+        cards.forEach((card, idx) => {
           const info = ExplodingKittensEngine.CARD_INFO[card.type];
           const isMatch = Boolean(
             selectedCatCard &&
@@ -22002,6 +24429,10 @@ const explodingkittensGame = (() => {
               ? card.id !== selectedCatCard.id && !isMatch
               : (!isMyTurn && !canPlayNope) || (info.type === 'nope' && !v.canNope);
 
+          const norm = cards.length > 1 ? (idx - mid) / Math.max(mid, 1) : 0;
+          const fanDeg = (norm * spreadDeg).toFixed(1);
+          const fanY = (norm * norm * (cards.length > 3 ? 14 : 6)).toFixed(1);
+
           const cardEl = buildCardElement(card, {
             interactive: true,
             selected: card.id === selectedCatCardId,
@@ -22010,9 +24441,13 @@ const explodingkittensGame = (() => {
             dimmed: dimmed && !canPlayNope,
             disabled: false
           });
+          cardEl.classList.add('ek-hand-card');
+          cardEl.style.setProperty('--fan-deg', `${fanDeg}deg`);
+          cardEl.style.setProperty('--fan-y', `${fanY}px`);
+          cardEl.style.zIndex = String(idx + 1);
           cardEl.addEventListener('click', () => handleCardClick(card));
           handScroll.appendChild(cardEl);
-        }
+        });
       }
       handDock.appendChild(handScroll);
       root.appendChild(handDock);
@@ -22172,6 +24607,39 @@ const explodingkittensGame = (() => {
           if (destroyed) return;
           const payload = msg && msg.kind === 'ek-view' ? msg.payload : msg;
           if (!payload || !Array.isArray(payload.players)) return;
+          const prevView = view;
+          if (lastGuestSeq !== null && typeof payload.seq === 'number' && payload.seq > lastGuestSeq) {
+            const topCard = payload.topDiscard;
+            const summary = payload.lastActionSummary;
+            if (payload.phase === 'defuse_place' && payload.pendingDefuse) {
+              api?.fx?.throwCard?.(
+                { label: 'Gỡ Bom!', sublabel: 'Thoát nạn Mèo Nổ', color: CARD_HEX.jade, icon: '🛠️' },
+                { from: payload.pendingDefuse.isMe ? 'me' : payload.pendingDefuse.playerIdx, action: 'flip' }
+              );
+            } else if (summary && topCard) {
+              const info = ExplodingKittensEngine.CARD_INFO[topCard.type];
+              api?.fx?.throwCard?.(
+                {
+                  label: summary.type === 'cat_pair' ? `Cặp ${info?.shortName || 'Mèo'}` : (info?.shortName || info?.name || 'Hành động'),
+                  sublabel: summary.desc || '',
+                  color: CARD_HEX[info?.colorKey] || '#B7832B',
+                  icon: info?.emoji || '🃏'
+                },
+                { from: summary.playerIdx === payload.myIndex ? 'me' : summary.playerIdx, action: 'play' }
+              );
+            } else if (prevView && payload.discardCount > prevView.discardCount && topCard?.type === 'explode') {
+              api?.fx?.throwCard?.(
+                { label: 'MÈO NỔ!', sublabel: 'Có người bị loại!', color: '#9B2226', icon: '💥' },
+                { from: 'top', action: 'flip' }
+              );
+            } else if (prevView && payload.drawCount < prevView.drawCount && payload.phase === 'playing') {
+              api?.fx?.throwCard?.(
+                { label: 'Rút an toàn', faceDown: true, color: CARD_HEX.jade, icon: '🂠' },
+                { from: 'top', action: 'draw' }
+              );
+            }
+          }
+          if (typeof payload.seq === 'number') lastGuestSeq = payload.seq;
           view = payload;
           selectedCatCardId = null;
           hintedCardId = null;
@@ -22260,6 +24728,7 @@ const explodingkittensGame = (() => {
       },
       destroy() {
         destroyed = true;
+        api?.fx?.setAtmosphere?.('normal');
         clearAiTimer();
         while (unsubs.length > 0) {
           const fn = unsubs.pop();
@@ -23246,6 +25715,7 @@ const MonopolyEngine = (() => {
 })();
 
 const monopolyGame = (() => {
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
   const PIP_MAP = {
     1: [4],
     2: [0, 8],
@@ -23463,6 +25933,25 @@ const monopolyGame = (() => {
           canUndo: false,
           canHint: isCurrentHuman() && state.phase === 'buy',
           canFlip: false
+        });
+
+        api.fx?.updateTableSeats?.({
+          playerCount: state.players.length,
+          mySeatIndex: 0,
+          seats: state.players.map((p, idx) => {
+            const propCount = state.tiles.filter((t) => t.owner === p.idx).length;
+            return {
+              id: `p${p.idx}`,
+              name: p.name,
+              personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+              color: p.color,
+              active: p.idx === state.turnIdx && state.phase !== 'over',
+              alive: !p.bankrupt,
+              thinking: p.idx === state.turnIdx && !p.isHuman && state.phase !== 'over',
+              stash: `💰 ${p.cash}đ · 🏠 ${propCount}`,
+              badge: p.bankrupt ? 'Phá sản' : (p.inJail ? 'Tù' : '')
+            };
+          })
         });
       }
 
@@ -23738,12 +26227,13 @@ const monopolyGame = (() => {
       function performRoll(actorIdx) {
         if (isRolling || state.phase !== 'roll' || state.turnIdx !== actorIdx) return;
         isRolling = true;
+        const dice = MonopolyEngine.rollDice();
+        api.fx?.rollDice?.([dice.d1, dice.d2], { theme: 'ivory', fromSeatIndex: actorIdx });
         api.playSound('diceRoll');
         api.vibrate(14);
         renderCourtyard();
 
         schedule(() => {
-          const dice = MonopolyEngine.rollDice();
           const res = MonopolyEngine.moveAndResolve(state, actorIdx, dice);
           state = res.state;
           isRolling = false;
@@ -23751,6 +26241,22 @@ const monopolyGame = (() => {
           else api.playSound('woodTap');
           persist();
           renderAll();
+
+          const cardEvent = (res.events || []).find((evStr) => evStr.startsWith('Cơ Hội: ') || evStr.startsWith('Khí Vận: '));
+          if (cardEvent) {
+            const isChance = cardEvent.startsWith('Cơ Hội: ');
+            const cardTitle = cardEvent.slice(cardEvent.indexOf(': ') + 2);
+            api.fx?.throwCard?.(
+              {
+                label: isChance ? 'CƠ HỘI' : 'KHÍ VẬN',
+                sublabel: cardTitle,
+                color: isChance ? '#B7832B' : '#1E6B58',
+                icon: isChance ? '❓' : '🎁'
+              },
+              { from: 'top', action: 'flip' }
+            );
+          }
+
           if (state.phase === 'over') {
             maybeFinishGame();
             return;
@@ -25067,6 +27573,7 @@ const CatanEngine = (() => {
 
 const catanGame = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
   const HEX_R = 37; // Slight seam padding so wooden rims look sharp
 
   function esc(str) {
@@ -25361,6 +27868,30 @@ const catanGame = (() => {
           canUndo: false,
           canHint: getActingHumanIdx() >= 0,
           canFlip: false
+        });
+
+        api.fx?.updateTableSeats?.({
+          playerCount: state.players.length,
+          mySeatIndex: 0,
+          seats: state.players.map((p, idx) => {
+            const vp = CatanEngine.computeVP(state, p.idx);
+            const resTotal = CatanEngine.totalRes(p.res);
+            const badges = [];
+            if (state.longestRoadOwner === p.idx) badges.push('🛤️');
+            if (state.largestArmyOwner === p.idx) badges.push('⚔️');
+            return {
+              id: `p${p.idx}`,
+              name: p.name,
+              personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+              color: p.color,
+              active: p.idx === state.turnPlayer && state.phase !== 'over',
+              alive: true,
+              thinking: p.idx === state.turnPlayer && !p.isHuman && state.phase !== 'over',
+              stash: `⭐ ${vp}Đ · 🪵${resTotal} TN`,
+              badge: badges.join(' '),
+              holdingCards: p.devCards.length > 0
+            };
+          })
         });
       }
 
@@ -25870,16 +28401,30 @@ const catanGame = (() => {
         }
       }
 
+      function emitDevCardFx(pIdx, cardType) {
+        const info = CatanEngine.DEV_CARDS[cardType];
+        if (!info) return;
+        api.fx?.throwCard?.(
+          { label: info.label, icon: '📜', color: '#B7832B' },
+          { from: pIdx === 0 ? 'me' : pIdx, action: 'play' }
+        );
+      }
+
       function performRoll() {
         if (isRolling || state.phase !== 'roll') return;
         isRolling = true;
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const rolls = [(d1 - 1 + 0.5) / 6, (d2 - 1 + 0.5) / 6];
+        let rIdx = 0;
+        api.fx?.rollDice?.([d1, d2], { theme: 'brass', fromSeatIndex: state.turnPlayer });
         api.playSound('diceRoll');
         api.vibrate(14);
         renderMap();
         renderActions();
 
         schedule(() => {
-          state = CatanEngine.rollDice(state);
+          state = CatanEngine.rollDice(state, () => rolls[rIdx++] ?? Math.random());
           isRolling = false;
           if (state.lastDice.sum === 7) api.playSound('check');
           else api.playSound('woodTap');
@@ -25929,7 +28474,11 @@ const catanGame = (() => {
           state = CatanEngine.buyDevCard(state, actorIdx);
           api.playSound('flip');
         } else if (act.type === 'playDev') {
+          const playedCard = state.players[actorIdx]?.devCards.find((c) => c.id === act.cardId);
           state = CatanEngine.playDevCard(state, actorIdx, act.cardId, act.params);
+          if (playedCard && !state.players[actorIdx]?.devCards.some((c) => c.id === act.cardId)) {
+            emitDevCardFx(actorIdx, playedCard.type);
+          }
           api.playSound('check');
         } else if (act.type === 'end') {
           state = CatanEngine.endTurn(state);
@@ -26096,6 +28645,9 @@ const catanGame = (() => {
             return;
           }
           state = CatanEngine.playDevCard(state, humanIdx, cid);
+          if (!state.players[humanIdx]?.devCards.some((c) => c.id === cid)) {
+            emitDevCardFx(humanIdx, card.type);
+          }
           modal = null;
           api.playSound('check');
           persist();
@@ -26108,7 +28660,11 @@ const catanGame = (() => {
           yopRes2 = btn.dataset.res;
           renderOverlay();
         } else if (act === 'confirm-yop') {
-          state = CatanEngine.playDevCard(state, humanIdx, pendingCardId, { res1: yopRes1, res2: yopRes2 });
+          const cid = pendingCardId;
+          state = CatanEngine.playDevCard(state, humanIdx, cid, { res1: yopRes1, res2: yopRes2 });
+          if (cid && !state.players[humanIdx]?.devCards.some((c) => c.id === cid)) {
+            emitDevCardFx(humanIdx, 'year_of_plenty');
+          }
           pendingCardId = null;
           modal = null;
           api.playSound('capture');
@@ -26118,7 +28674,11 @@ const catanGame = (() => {
           monoRes = btn.dataset.res;
           renderOverlay();
         } else if (act === 'confirm-mono') {
-          state = CatanEngine.playDevCard(state, humanIdx, pendingCardId, { res: monoRes });
+          const cid = pendingCardId;
+          state = CatanEngine.playDevCard(state, humanIdx, cid, { res: monoRes });
+          if (cid && !state.players[humanIdx]?.devCards.some((c) => c.id === cid)) {
+            emitDevCardFx(humanIdx, 'monopoly');
+          }
           pendingCardId = null;
           modal = null;
           api.playSound('capture');
@@ -26850,6 +29410,8 @@ const TruthOrDareEngine = (() => {
 })();
 
 const truthordareGame = (() => {
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+  const SEAT_COLORS = ['#1E6B58', '#B5422E', '#B7832B', '#2F6494', '#6E7A38', '#8C4E32', '#3F5C7A', '#9A5B25', '#4E6E5D', '#A9463A'];
   const EMBLEM_SVG = `
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="6" y="6" width="52" height="52" rx="16" fill="#A9463A"/>
@@ -27101,6 +29663,19 @@ const truthordareGame = (() => {
       }
       if (v.cardSeq !== lastCardSeq) {
         lastCardSeq = v.cardSeq;
+        if (v.phase === 'prompt' && v.currentCard) {
+          const type = v.currentCard.type;
+          const tObj = getTopicObj(v.currentCard.topic);
+          api?.fx?.throwCard?.(
+            {
+              label: type === 'truth' ? 'NÓI THẬT' : 'NHẬN THÁCH',
+              sublabel: tObj.shortName,
+              color: type === 'truth' ? '#1E6B58' : '#B5422E',
+              icon: type === 'truth' ? '💬' : '🔥'
+            },
+            { from: 'top', action: 'flip' }
+          );
+        }
         if (v.phase === 'prompt' || v.phase === 'penalty') {
           triggerCardFlip();
         }
@@ -27268,6 +29843,24 @@ const truthordareGame = (() => {
         statusText,
         canUndo: false,
         canHint: false
+      });
+
+      api?.fx?.updateTableSeats?.({
+        playerCount: v.players.length,
+        mySeatIndex: isRoom && v.myIndex >= 0 ? v.myIndex : 0,
+        seats: v.players.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+          color: SEAT_COLORS[idx % SEAT_COLORS.length],
+          active: v.currentPlayerIdx === idx && v.phase !== 'idle',
+          alive: true,
+          thinking: isSpinning && v.currentPlayerIdx === idx,
+          stash: `⭐ ${p.score} đ`,
+          badge: v.currentPlayerIdx === idx && v.phase !== 'idle'
+            ? (v.phase === 'prompt' ? (v.currentCard?.type === 'truth' ? 'Thật' : 'Thách') : (v.phase === 'penalty' ? 'Phạt' : 'Lượt'))
+            : ''
+        }))
       });
     }
 
@@ -28287,6 +30880,7 @@ const ludoGame = (() => {
   const CELL = 40;
   const BOARD_SIZE = 600; // 15 * 40
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
 
   const PIP_MAP = {
     1: [[22, 22, true]],
@@ -28920,6 +31514,27 @@ const ludoGame = (() => {
           canHint,
           canFlip: false
         });
+
+        api.fx?.updateTableSeats?.({
+          playerCount: state.activeSeats.length,
+          mySeatIndex: 0,
+          seats: state.activeSeats.map((s, idx) => {
+            const info = LudoEngine.SEAT_INFO[s];
+            const finished = LudoEngine.getSeatFinishedCount(state, s);
+            const onTrack = state.horses.filter((h) => h.seat === s && h.progress >= 0 && h.progress < LudoEngine.TRACK_LEN).length;
+            return {
+              id: info.key,
+              name: getSeatDisplayName(s),
+              personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+              color: info.color,
+              active: state.turnSeat === s && state.phase !== 'over',
+              alive: true,
+              thinking: state.turnSeat === s && !LudoEngine.isHumanSeat(state, s) && state.phase !== 'over',
+              stash: `🐴 ${finished}/4 đích · ${onTrack} ra quân`,
+              badge: state.phase === 'over' && state.winner === s ? '👑 Thắng' : (state.turnSeat === s && state.consecutiveBonus > 0 ? 'Thưởng lượt' : '')
+            };
+          })
+        });
       }
 
       function renderDock() {
@@ -29104,6 +31719,8 @@ const ludoGame = (() => {
         updateHud();
 
         const finalDie = Math.floor(Math.random() * 6) + 1;
+        const activeSeatPos = Math.max(0, state.activeSeats.indexOf(state.turnSeat));
+        api.fx?.rollDice?.([finalDie], { theme: 'ivory', fromSeatIndex: activeSeatPos });
         let ticks = 0;
         const maxTicks = 6;
 
@@ -30375,6 +32992,123 @@ const werewolfGame = (() => {
       });
     }
 
+    const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+    const SEAT_COLORS = ['#7A4E3B', '#2B5B6C', '#5C4A72', '#1F6B56', '#8C6239', '#6B5E50'];
+
+    function resolveAtmosphereMode(phase) {
+      if (phase === 'night') return 'night';
+      if (phase === 'dawn') return 'dawn';
+      if (phase === 'hunter_shot') return 'tense';
+      return 'normal';
+    }
+
+    function syncAtmosphereAndSeats() {
+      const view = getActiveView();
+      const phase = view ? view.phase : 'setup_names';
+      api?.fx?.setAtmosphere?.(resolveAtmosphereMode(phase));
+
+      const rawPlayers =
+        view && Array.isArray(view.players) && view.players.length > 0
+          ? view.players
+          : (isRoom && Array.isArray(room?.players) ? room.players.map((p, idx) => ({ id: p.id, name: p.name || `Người ${idx + 1}`, alive: true, role: null })) : []);
+      if (rawPlayers.length === 0) return;
+
+      const isNight = phase === 'night';
+      let activeActorId = null;
+      let mySeatIndex = 0;
+
+      if (isRoom) {
+        const selfIdx = rawPlayers.findIndex((p) => p.id === myId);
+        mySeatIndex = selfIdx >= 0 ? selfIdx : 0;
+        if (phase === 'hunter_shot') {
+          activeActorId = view?.pendingHunterId || null;
+        } else if (phase === 'night') {
+          activeActorId = view?.myAlive && !view?.myNightAction ? myId : null;
+        } else if (phase === 'day_vote') {
+          activeActorId = view?.myAlive && !view?.myVote ? myId : null;
+        }
+      } else if (state) {
+        const alive = alivePlayersList(state);
+        if (phase === 'role_reveal') {
+          activeActorId = state.players[state.roleRevealIndex]?.id || null;
+        } else if (phase === 'night') {
+          activeActorId = alive[state.nightTurnIndex]?.id || null;
+        } else if (phase === 'day_vote' && !quickVoteMode) {
+          activeActorId = alive[state.dayVoteIndex]?.id || null;
+        } else if (phase === 'hunter_shot') {
+          activeActorId = state.pendingHunterId || null;
+        }
+        const actIdx = activeActorId ? rawPlayers.findIndex((p) => p.id === activeActorId) : -1;
+        mySeatIndex = actIdx >= 0 ? actIdx : 0;
+      }
+
+      const seats = rawPlayers.map((p, idx) => {
+        const alive = p.alive !== false;
+        const isSelfRevealed = isRoom
+          ? p.id === myId && Boolean(view?.myRole)
+          : curtainOpen && p.id === activeActorId && (phase === 'role_reveal' || phase === 'night');
+        const selfRole = isSelfRevealed ? (isRoom ? view?.myRole : p.role) : null;
+
+        let stash = !alive ? '💀 Bị loại' : isNight ? '🌙 Đang ngủ' : '🏮 Còn sống';
+        let badge = '';
+
+        if (selfRole === 'witch') {
+          const healUsed = Boolean(isRoom ? view?.witchHealUsed : state?.witchHealUsed);
+          const poisonUsed = Boolean(isRoom ? view?.witchPoisonUsed : state?.witchPoisonUsed);
+          const potions = [];
+          if (!healUsed) potions.push('💚');
+          if (!poisonUsed) potions.push('☠️');
+          stash += potions.length ? ` · ${potions.join('')}` : ' · Hết thuốc';
+          badge = 'Phù Thủy';
+        } else if (selfRole === 'hunter') {
+          stash += ' · 🎯';
+          badge = '🎯 Thợ Săn';
+        }
+
+        const isActive = Boolean(alive && p.id === activeActorId);
+        const roleDef = phase === 'ended' && p.role ? WerewolfEngine.ROLES[p.role] : null;
+
+        return {
+          id: p.id,
+          name: p.name,
+          personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+          color: !alive ? '#6B5E50' : (roleDef ? roleDef.color : SEAT_COLORS[idx % SEAT_COLORS.length]),
+          active: isActive,
+          alive,
+          sleeping: Boolean(isNight && alive && p.id !== activeActorId),
+          thinking: Boolean(isActive && (phase === 'night' || phase === 'day_vote')),
+          stash,
+          stashIcon: !alive ? '💀' : isNight ? '🌙' : '🏮',
+          badge,
+          holdingCards: Boolean(alive && (phase === 'role_reveal' || phase === 'night' || phase === 'day_vote'))
+        };
+      });
+
+      api?.fx?.updateTableSeats?.({
+        playerCount: rawPlayers.length,
+        mySeatIndex,
+        seats
+      });
+    }
+
+    function throwVoteFx(playersList, targetId) {
+      const targetName =
+        targetId === 'skip'
+          ? 'Bỏ phiếu trắng'
+          : (playersList.find((p) => p.id === targetId)?.name || 'Nghi phạm');
+      api?.fx?.throwCard?.(
+        { label: 'Bỏ phiếu', sublabel: targetName, icon: '🗳️', color: '#7A2E3A' },
+        { from: 'me', action: 'play' }
+      );
+    }
+
+    function throwNightFx() {
+      api?.fx?.throwCard?.(
+        { label: 'Hành động đêm', icon: '🌙', faceDown: true, color: '#1E2940' },
+        { from: 'me', action: 'play' }
+      );
+    }
+
     function getLocalActiveName() {
       if (isRoom || !state) return '';
       if (state.phase === 'role_reveal') {
@@ -31372,6 +34106,7 @@ const werewolfGame = (() => {
         }
       }
       syncHud();
+      syncAtmosphereAndSeats();
     }
 
     function onRootInput(e) {
@@ -31474,6 +34209,7 @@ const werewolfGame = (() => {
         }
         state = next;
         seerRevealed = true;
+        throwNightFx();
         api.playSound('check');
         api.vibrate(14);
         persist();
@@ -31515,6 +34251,7 @@ const werewolfGame = (() => {
         state = next;
         curtainOpen = false;
         resetDraft();
+        throwNightFx();
         api.playSound('woodTap');
         if (state.nightTurnIndex >= alive.length - 1) {
           applyHostMutation(WerewolfEngine.resolveNight(state));
@@ -31592,7 +34329,9 @@ const werewolfGame = (() => {
         }
         state = next;
         curtainOpen = false;
+        const votedTargetId = selectedTarget;
         resetDraft();
+        throwVoteFx(alive, votedTargetId);
         api.playSound('woodTap');
         if (state.dayVoteIndex >= alive.length - 1) {
           applyHostMutation(WerewolfEngine.resolveDayVote(state));
@@ -31606,6 +34345,7 @@ const werewolfGame = (() => {
 
       if (act === 'submit-quick-vote') {
         if (!selectedTarget) return;
+        const votedTargetId = selectedTarget;
         const alive = alivePlayersList(state);
         const next = WerewolfEngine.cloneState(state);
         next.votes = {};
@@ -31617,6 +34357,7 @@ const werewolfGame = (() => {
         }
         quickVoteMode = false;
         resetDraft();
+        throwVoteFx(alive, votedTargetId);
         api.playSound('check');
         applyHostMutation(WerewolfEngine.resolveDayVote(next));
         return;
@@ -31648,6 +34389,7 @@ const werewolfGame = (() => {
           payload = { heal: draftWitchHeal, poisonTargetId: draftWitchPoison };
         }
         resetDraft();
+        throwNightFx();
         api.playSound('woodTap');
         sendRoomOrHostAction({ type: 'night', payload });
         return;
@@ -31657,6 +34399,7 @@ const werewolfGame = (() => {
         if (!selectedTarget) return;
         const targetId = selectedTarget;
         resetDraft();
+        throwVoteFx(roomView?.players || [], targetId);
         api.playSound('woodTap');
         sendRoomOrHostAction({ type: 'vote', targetId });
         return;
@@ -31777,6 +34520,7 @@ const werewolfGame = (() => {
 
     function destroy() {
       destroyed = true;
+      api?.fx?.setAtmosphere?.('normal');
       stopTimer();
       if (gameOverTimer) {
         clearTimeout(gameOverTimer);
@@ -35693,6 +38437,12 @@ const unoGame = (() => {
         }
         state = res.state;
         hintedCardId = null;
+        throwUnoCard(
+          state.lastAction?.card,
+          actorIdx,
+          state.lastAction?.chosenColor || state.activeColor,
+          isLocalActor ? 'me' : actorIdx
+        );
         if (res.effect === 'draw2' || res.effect === 'wild4' || res.effect === 'skip') {
           api?.playSound?.('capture');
           api?.vibrate?.(18);
@@ -35712,6 +38462,7 @@ const unoGame = (() => {
         }
         state = res.state;
         hintedCardId = null;
+        throwUnoDraw();
         api?.playSound?.('flip');
         api?.vibrate?.(10);
         if (!fromAi && res.penaltyCount) {
@@ -35846,6 +38597,65 @@ const unoGame = (() => {
       });
     }
 
+    const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+    const SEAT_COLORS = ['#1E6B58', '#B83B2A', '#245E8A', '#C78A1F'];
+    let lastGuestActionKey = null;
+
+    function unoCardShortLabel(card) {
+      if (!card) return 'Bài';
+      if (card.value === 'skip') return 'Cấm lượt';
+      if (card.value === 'reverse') return 'Đổi chiều';
+      if (card.value === 'draw2') return '+2';
+      if (card.value === 'wild') return 'Đổi màu';
+      if (card.value === 'wild4') return '+4';
+      return String(card.value ?? '');
+    }
+
+    function throwUnoCard(card, actorIdx, chosenColor, fromOverride = null) {
+      if (!card) return;
+      const colorKey = card.color === 'wild' ? (chosenColor || 'wild') : card.color;
+      const info = UnoEngine.COLOR_INFO[colorKey] || UnoEngine.COLOR_INFO.wild;
+      const from = fromOverride !== null ? fromOverride : actorIdx;
+      api?.fx?.throwCard?.(
+        {
+          label: unoCardShortLabel(card),
+          sublabel: info.label,
+          color: info.hex,
+          icon: cardGlyph(card.value)
+        },
+        { from, action: 'play' }
+      );
+    }
+
+    function throwUnoDraw() {
+      api?.fx?.throwCard?.(
+        { label: 'Rút bài', faceDown: true, color: '#2B241F', icon: '🂠' },
+        { from: 'top', action: 'draw' }
+      );
+    }
+
+    function syncTableSeats(v) {
+      if (!v || !Array.isArray(v.players) || v.players.length === 0) return;
+      const seats = v.players.map((p, idx) => ({
+        id: p.id,
+        name: p.name,
+        personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+        color: SEAT_COLORS[idx % SEAT_COLORS.length],
+        active: v.phase === 'playing' && idx === v.turn,
+        alive: true,
+        thinking: v.phase === 'playing' && idx === v.turn && Boolean(p.isAi),
+        stash: `🃏 ${p.handCount} lá`,
+        stashIcon: '🃏',
+        badge: p.unoSafe ? 'UNO!' : '',
+        holdingCards: p.handCount > 0
+      }));
+      api?.fx?.updateTableSeats?.({
+        playerCount: v.players.length,
+        mySeatIndex: v.myIndex >= 0 ? v.myIndex : 0,
+        seats
+      });
+    }
+
     const root = document.createElement('div');
     root.className = 'uno-root';
     container.innerHTML = '';
@@ -35866,6 +38676,7 @@ const unoGame = (() => {
 
       const v = view;
       updateHudFromView(v);
+      syncTableSeats(v);
 
       const isMyTurn = v.phase === 'playing' && v.turn === v.myIndex;
       const myUnoSafe = Boolean(v.players[v.myIndex]?.unoSafe);
@@ -36008,11 +38819,19 @@ const unoGame = (() => {
       const handWrap = document.createElement('div');
       handWrap.className = 'uno-hand-dock';
       const handScroll = document.createElement('div');
-      handScroll.className = 'uno-hand-scroll';
+      handScroll.className = 'uno-hand-scroll uno-hand';
       if (v.hand.length > 8) handScroll.classList.add('is-dense');
 
-      for (const card of v.hand) {
+      const cards = v.hand;
+      const mid = (cards.length - 1) / 2;
+      const spreadDeg = Math.min(18, Math.max(6, cards.length * 2.4));
+
+      cards.forEach((card, idx) => {
         const isPlayable = isMyTurn && v.playableIds.includes(card.id);
+        const norm = cards.length > 1 ? (idx - mid) / Math.max(mid, 1) : 0;
+        const fanDeg = (norm * spreadDeg).toFixed(1);
+        const fanY = (norm * norm * (cards.length > 3 ? 14 : 6)).toFixed(1);
+
         const cardEl = buildCardEl(card, {
           interactive: true,
           playable: isPlayable,
@@ -36021,9 +38840,13 @@ const unoGame = (() => {
           hinted: card.id === hintedCardId,
           drawnHighlight: card.id === v.drawnCardId
         });
+        cardEl.classList.add('uno-hand-card');
+        cardEl.style.setProperty('--fan-deg', `${fanDeg}deg`);
+        cardEl.style.setProperty('--fan-y', `${fanY}px`);
+        cardEl.style.zIndex = String(idx + 1);
         cardEl.addEventListener('click', () => handleCardTap(card));
         handScroll.appendChild(cardEl);
-      }
+      });
 
       handWrap.appendChild(handScroll);
       root.appendChild(handWrap);
@@ -36063,6 +38886,16 @@ const unoGame = (() => {
           if (destroyed) return;
           const payload = msg && msg.kind === 'uno-view' ? msg.payload : msg;
           if (!payload || !Array.isArray(payload.players)) return;
+          const act = payload.lastAction;
+          const actKey = act ? `${payload.turnNumber}:${act.type}:${act.playerIdx}:${act.card?.id || ''}:${act.count || 0}` : null;
+          if (lastGuestActionKey !== null && actKey && actKey !== lastGuestActionKey) {
+            if ((act.type === 'play' || act.type === 'win') && act.card) {
+              throwUnoCard(act.card, act.playerIdx, act.chosenColor || payload.activeColor, act.playerIdx === payload.myIndex ? 'me' : act.playerIdx);
+            } else if (act.type === 'draw_penalty' || act.type === 'draw_playable' || act.type === 'draw_pass') {
+              throwUnoDraw();
+            }
+          }
+          lastGuestActionKey = actKey || '';
           view = payload;
           hintedCardId = null;
           render();
@@ -41129,6 +43962,7 @@ const BauCuaEngine = (() => {
 })();
 
 const baucuaGame = (() => {
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
   const MASCOT_SVGS = {
     // Nai (Warm spotted deer)
     nai: `
@@ -41638,6 +44472,51 @@ const baucuaGame = (() => {
         canHint: false,
         canFlip: false
       });
+
+      if (state.mode === 'solo') {
+        const p = state.players[0];
+        api.fx?.updateTableSeats?.({
+          playerCount: 2,
+          mySeatIndex: 0,
+          seats: [
+            {
+              id: 'p0',
+              name: p.name || 'Bạn',
+              personaId: PERSONA_IDS[0],
+              color: '#B5842E',
+              active: !isRolling && !state.gameOver,
+              alive: true,
+              thinking: false,
+              stash: `💰 ${formatNum(p.balance)}đ`
+            },
+            {
+              id: 'dealer',
+              name: 'Chủ Mâm Bầu Cua',
+              personaId: PERSONA_IDS[1],
+              color: '#B83B2A',
+              active: isRolling,
+              alive: true,
+              thinking: isRolling,
+              stash: '🎲 Mâm 6 linh vật'
+            }
+          ]
+        });
+      } else {
+        api.fx?.updateTableSeats?.({
+          playerCount: state.players.length,
+          mySeatIndex: 0,
+          seats: state.players.map((p, idx) => ({
+            id: `p${p.index}`,
+            name: p.name,
+            personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+            color: p.color,
+            active: p.index === state.activePlayer && !state.gameOver,
+            alive: true,
+            thinking: isRolling,
+            stash: `💰 ${formatNum(p.balance)}đ`
+          }))
+        });
+      }
     }
 
     function render() {
@@ -41866,6 +44745,7 @@ const baucuaGame = (() => {
 
       // Fun dice shuffle preview while bowl rattles
       const finalDice = BauCuaEngine.rollDice();
+      api.fx?.rollDice?.(finalDice, { theme: 'baucua' });
       rollTimer = setTimeout(() => {
         rollTimer = null;
         if (destroyed) return;
@@ -48629,6 +51509,8 @@ function getGameById(id) {
 /* stripped import from src/main.js */
 /* stripped import from src/main.js */
 /* stripped import from src/main.js */
+/* stripped import from src/main.js */
+/* stripped import from src/main.js */
 
 (() => {
   'use strict';
@@ -48636,6 +51518,8 @@ function getGameById(id) {
   const ICONS = {
     soundOn: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
+    micOn: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>',
+    micOff: '<svg viewBox="0 0 24 24"><path d="M9 9v2a3 3 0 0 0 5.12 2.12M15 9.34V6a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 11M19 11a7 7 0 0 1-.11 1.23M12 18v3M8 21h8M3 3l18 18"/></svg>',
     sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
     moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -48649,6 +51533,8 @@ function getGameById(id) {
     clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     room: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>'
   };
+
+  const PERSONA_CYCLE = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
 
   let activeCategory = 'all';
   let activeGame = null;
@@ -48665,8 +51551,15 @@ function getGameById(id) {
   let unrecordedPlaySec = 0;
   let matchActivePlaySec = 0;
 
-  // 3D tabletop & character seat state
+  // 3D / POV tabletop, panorama, voice & atmosphere state
   let viewMode = '3d';
+  let povYaw = 0;
+  let povHandTimer = null;
+  let currentAtmosphere = 'normal';
+  let explicitSeatsActive = false;
+  let currentTablePayload = null;
+  let focusedSeatIndex = null;
+  let detachVoiceRoom = null;
   let lastTopPlayer = null;
   let lastBottomPlayer = null;
   let emotePickerOpen = false;
@@ -48697,11 +51590,21 @@ function getGameById(id) {
     btnSound: document.getElementById('btn-toggle-sound'),
     btnTheme: document.getElementById('btn-toggle-theme'),
     btnBack: document.getElementById('btn-game-back'),
+    btnMic: document.getElementById('btn-game-mic'),
     btn3d: document.getElementById('btn-game-3d'),
     btnRules: document.getElementById('btn-game-rules'),
     btnSettings: document.getElementById('btn-game-settings'),
     topbarTitle: document.getElementById('game-topbar-title'),
     topbarMode: document.getElementById('game-topbar-mode'),
+    povPanorama: document.getElementById('pov-panorama'),
+    povTableBadge: document.getElementById('pov-table-badge'),
+    povLookHint: document.getElementById('pov-look-hint'),
+    btnPovReset: document.getElementById('btn-pov-reset'),
+    povSeatsTrack: document.getElementById('pov-seats-track'),
+    povYawSlider: document.getElementById('pov-yaw-slider'),
+    povPolygonBg: document.getElementById('pov-polygon-bg'),
+    povHands: document.getElementById('pov-hands'),
+    fx3dLayer: document.getElementById('fx3d-layer'),
     hudTop: document.getElementById('hud-top'),
     hudBottom: document.getElementById('hud-bottom'),
     statusBanner: document.getElementById('game-status'),
@@ -48748,8 +51651,8 @@ function getGameById(id) {
     document.body.classList.toggle('is-3d-table', is3d);
     if (els.btn3d) {
       els.btn3d.setAttribute('aria-pressed', String(is3d));
-      els.btn3d.textContent = is3d ? '3D' : '2D';
-      els.btn3d.title = is3d ? 'Đang bật bàn 3D (chạm để chuyển 2D)' : 'Đang ở bàn phẳng 2D (chạm để bật 3D)';
+      els.btn3d.textContent = is3d ? 'POV' : '2D';
+      els.btn3d.title = is3d ? 'Đang bật góc nhìn POV (chạm để chuyển 2D)' : 'Đang ở bàn phẳng 2D (chạm để bật POV)';
     }
     if (!is3d) {
       emotePickerOpen = false;
@@ -48758,6 +51661,8 @@ function getGameById(id) {
       applyGameTilt(activeGame.id);
       renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
       renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      renderPovPanorama();
+      setPovYaw(is3d ? povYaw : 0);
     }
   }
 
@@ -48771,6 +51676,244 @@ function getGameById(id) {
     if (els.table3dSlab) {
       els.table3dSlab.classList.toggle('is-dense', tilt.tiltDeg <= 8);
     }
+  }
+
+  function setAtmosphere(mode) {
+    const allowed = ['normal', 'night', 'dawn', 'tense'];
+    const resolved = allowed.includes(mode) ? mode : 'normal';
+    currentAtmosphere = resolved;
+    document.body.classList.toggle('is-night-atmosphere', resolved === 'night');
+    document.body.classList.toggle('is-dawn-atmosphere', resolved === 'dawn');
+    document.body.classList.toggle('is-tense-atmosphere', resolved === 'tense');
+  }
+
+  function triggerHandReach() {
+    if (!els.povHands || !is3dActive()) return;
+    if (povHandTimer) {
+      clearTimeout(povHandTimer);
+      povHandTimer = null;
+    }
+    els.povHands.classList.remove('is-reaching');
+    // Force reflow so rapid consecutive throws replay smoothly
+    void els.povHands.offsetWidth;
+    els.povHands.classList.add('is-reaching');
+    povHandTimer = window.setTimeout(() => {
+      povHandTimer = null;
+      if (els.povHands) els.povHands.classList.remove('is-reaching');
+    }, 460);
+  }
+
+  function setPovYaw(deg) {
+    const cam = table3d.getPovCameraTransform(deg, 0);
+    povYaw = cam.yaw;
+    if (els.gameView) {
+      els.gameView.style.setProperty('--pov-yaw', `${cam.yaw}deg`);
+      els.gameView.style.setProperty('--pov-bg-shift', `${cam.bgShiftPx}px`);
+      els.gameView.style.setProperty('--pov-seats-shift', `${cam.seatsShiftPx}px`);
+      els.gameView.style.setProperty('--pov-table-shift', `${cam.tableShiftPx}px`);
+    }
+    if (els.povYawSlider) {
+      els.povYawSlider.value = String(Math.round(cam.yaw));
+    }
+    if (els.btnPovReset) {
+      els.btnPovReset.hidden = !cam.isTurned;
+    }
+    if (els.povLookHint) {
+      els.povLookHint.hidden = cam.isTurned;
+    }
+    if (!cam.isTurned) {
+      focusedSeatIndex = null;
+    }
+    if (els.povSeatsTrack) {
+      for (const card of els.povSeatsTrack.querySelectorAll('.pov-seat-card')) {
+        const seatIdx = Number(card.getAttribute('data-seat-index'));
+        card.classList.toggle('is-focused', cam.isTurned && focusedSeatIndex === seatIdx);
+      }
+    }
+  }
+
+  function getActiveTablePayload() {
+    if (explicitSeatsActive && currentTablePayload) {
+      return currentTablePayload;
+    }
+    const cfgCount = Number(activeConfig?.playerCount || activeConfig?.players) || 0;
+    if (activeRoom && Array.isArray(activeRoom.players) && activeRoom.players.length >= 2) {
+      const myIdx = Math.max(0, activeRoom.players.findIndex((p) => p.id === activeRoom.myId));
+      return {
+        playerCount: activeRoom.players.length,
+        mySeatIndex: myIdx,
+        seats: activeRoom.players.map((p, idx) => ({
+          id: p.id,
+          name: p.name || `Người ${idx + 1}`,
+          personaId: idx === myIdx ? (account.getActiveUser().characterId || 'scholar') : PERSONA_CYCLE[idx % PERSONA_CYCLE.length],
+          alive: true,
+          badge: p.isHost ? 'Chủ' : '',
+          stash: p.connected === false ? 'Mất kết nối' : ''
+        }))
+      };
+    }
+
+    const total = Math.max(2, Math.min(12, cfgCount || 2));
+    const u = account.getActiveUser();
+    const myPersona = u.characterId || 'scholar';
+    const oppPersona = activeGame ? table3d.getOpponentPersona(activeGame.id) : 'master';
+    const seats = [];
+
+    const topHasScore = lastTopPlayer && lastTopPlayer.score !== undefined && lastTopPlayer.score !== null && lastTopPlayer.score !== '';
+    const botHasScore = lastBottomPlayer && lastBottomPlayer.score !== undefined && lastBottomPlayer.score !== null && lastBottomPlayer.score !== '';
+
+    seats.push({
+      id: u.id || 'me',
+      name: lastBottomPlayer?.name || u.displayName || 'Bạn',
+      personaId: myPersona,
+      color: lastBottomPlayer?.color || '',
+      active: Boolean(lastBottomPlayer?.active),
+      alive: true,
+      stash: botHasScore ? String(lastBottomPlayer.score) : ''
+    });
+
+    for (let i = 1; i < total; i++) {
+      if (i === 1 && lastTopPlayer) {
+        seats.push({
+          id: `opp_${i}`,
+          name: lastTopPlayer.name || 'Đối thủ',
+          personaId: oppPersona,
+          color: lastTopPlayer.color || '',
+          active: Boolean(lastTopPlayer.active),
+          thinking: Boolean(lastTopPlayer.thinking),
+          alive: true,
+          stash: topHasScore ? String(lastTopPlayer.score) : '',
+          stashHtml: lastTopPlayer.capturedHtml || ''
+        });
+      } else {
+        seats.push({
+          id: `opp_${i}`,
+          name: total === 2 ? 'Đối thủ' : `Người ${i + 1}`,
+          personaId: i === 1 ? oppPersona : PERSONA_CYCLE[i % PERSONA_CYCLE.length],
+          alive: true,
+          stash: ''
+        });
+      }
+    }
+
+    return {
+      playerCount: total,
+      mySeatIndex: 0,
+      seats
+    };
+  }
+
+  function renderPovPanorama() {
+    if (!activeGame || !els.povPanorama || !els.povSeatsTrack) return;
+    const payload = getActiveTablePayload();
+    const rawSeats = Array.isArray(payload.seats) ? payload.seats : [];
+    const N = Math.max(2, Math.min(12, Math.floor(Number(payload.playerCount) || rawSeats.length || 2)));
+    const poly = table3d.getTablePolygon(N);
+    const accent = activeGame.accentColor || '#B7832B';
+
+    if (els.povTableBadge) {
+      els.povTableBadge.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="${poly.svgPoints}" fill="color-mix(in srgb, ${ui.escapeHtml(accent)} 26%, transparent)" stroke="${ui.escapeHtml(accent)}" stroke-width="16" stroke-linejoin="round"/></svg><span>${ui.escapeHtml(poly.shapeName)} · ${poly.sides} người</span>`;
+    }
+
+    if (els.povPolygonBg) {
+      els.povPolygonBg.innerHTML = table3d.renderPolygonTableSvg(poly.sides, accent);
+    }
+
+    const mySeatIdx = Math.max(0, Math.min(Math.max(0, rawSeats.length - 1), Number(payload.mySeatIndex) || 0));
+    const orderedOpponents = [];
+    if (rawSeats.length > 0) {
+      for (let offset = 1; offset < rawSeats.length; offset++) {
+        const origIdx = (mySeatIdx + offset) % rawSeats.length;
+        orderedOpponents.push({ seat: rawSeats[origIdx], origIdx, slotIdx: offset });
+      }
+    }
+    const voiceState = voice.getState();
+    const remoteStates = voiceState.remoteStates || {};
+
+    els.povSeatsTrack.classList.toggle('is-crowded', orderedOpponents.length >= 4);
+    els.povSeatsTrack.innerHTML = '';
+
+    for (let k = 0; k < orderedOpponents.length; k++) {
+      const entry = orderedOpponents[k];
+      const s = entry.seat || {};
+      const polySeat = poly.seats[Math.min(poly.seats.length - 1, k + 1)] || { yawToLookDeg: 0 };
+      const alive = s.alive !== false;
+      const isSpeaking = Boolean(s.speaking || (s.id && remoteStates[s.id]?.speaking));
+      const isSleeping = Boolean(s.sleeping) && alive;
+      let mood = 'idle';
+      if (isSleeping) mood = 'sleeping';
+      else if (isSpeaking) mood = 'speaking';
+      else if (k === 0 && seatMoodOverride.top) mood = seatMoodOverride.top;
+      else if (s.thinking) mood = 'thinking';
+      else if (s.active) mood = 'active';
+
+      const personaId = s.personaId || PERSONA_CYCLE[(entry.origIdx + 1) % PERSONA_CYCLE.length];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pov-seat-card';
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('data-seat-index', String(entry.origIdx));
+      btn.setAttribute('data-yaw', String(polySeat.yawToLookDeg));
+      btn.title = `Quay đầu nhìn ${s.name || 'Người chơi'}`;
+      if (s.active && alive) btn.classList.add('is-active');
+      if (s.thinking && alive) btn.classList.add('is-thinking');
+      if (!alive) btn.classList.add('is-dead');
+      if (isSleeping) btn.classList.add('is-sleeping');
+      if (isSpeaking) btn.classList.add('is-speaking');
+      if (Math.abs(povYaw) > 14 && focusedSeatIndex === entry.origIdx) btn.classList.add('is-focused');
+
+      const stashText = s.stash ? `${s.stashIcon ? s.stashIcon + ' ' : ''}${s.stash}` : '';
+      const stashInner = s.stashHtml
+        ? `${stashText ? `<span>${ui.escapeHtml(stashText)}</span>` : ''}${s.stashHtml}`
+        : ui.escapeHtml(stashText);
+      const stashHtml = stashInner
+        ? `<span class="pov-seat-stash">${stashInner}</span>`
+        : '';
+      const badgeHtml = s.badge
+        ? `<span class="pov-seat-badge">${ui.escapeHtml(s.badge)}</span>`
+        : '';
+
+      btn.innerHTML = `
+        <span class="pov-seat-avatar" aria-hidden="true">${table3d.renderStickFigureSvg(personaId, mood, {
+          color: s.color || '',
+          alive,
+          holdingCards: Boolean(s.holdingCards),
+          speaking: isSpeaking
+        })}</span>
+        <span class="pov-seat-info">
+          <span class="pov-seat-name-row">
+            <span class="pov-seat-name">${ui.escapeHtml(s.name || `Người ${entry.origIdx + 1}`)}</span>
+            ${badgeHtml}
+          </span>
+          ${stashHtml}
+        </span>
+      `;
+
+      btn.addEventListener('click', () => {
+        if (els.povSeatsTrack.dataset.justDragged === '1') return;
+        audio.unlock();
+        audio.playSound('woodTap');
+        focusedSeatIndex = entry.origIdx;
+        setPovYaw(polySeat.yawToLookDeg);
+      });
+      btn.addEventListener('dblclick', () => {
+        focusedSeatIndex = null;
+        setPovYaw(0);
+      });
+
+      els.povSeatsTrack.appendChild(btn);
+    }
+  }
+
+  function syncMicButton() {
+    if (!els.btnMic) return;
+    const st = voice.getState();
+    els.btnMic.innerHTML = st.micOn ? ICONS.micOn : ICONS.micOff;
+    els.btnMic.setAttribute('aria-pressed', String(st.micOn));
+    els.btnMic.classList.toggle('is-speaking', Boolean(st.micOn && st.speaking));
+    els.btnMic.title = st.micOn
+      ? (st.speaking ? 'Đang thu giọng nói (chạm để tắt micro)' : 'Micro đang bật (chạm để tắt)')
+      : 'Bật micro đàm thoại trực tiếp';
   }
 
   function clearSeatEffects() {
@@ -48789,6 +51932,10 @@ function getGameById(id) {
       seatBubbleText[role] = '';
       seatMoodOverride[role] = null;
     }
+    if (els.povLookHint) {
+      els.povLookHint.textContent = 'Kéo để quay đầu nhìn quanh bàn';
+      els.povLookHint.hidden = Math.abs(povYaw) > 14;
+    }
   }
 
   function showSeatBubble(role, text, duration = 2600) {
@@ -48798,15 +51945,29 @@ function getGameById(id) {
       seatBubbleTimer[role] = null;
     }
     seatBubbleText[role] = text;
-    if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-    else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    if (role === 'top') {
+      renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+      if (els.povLookHint) {
+        els.povLookHint.textContent = text;
+        els.povLookHint.hidden = false;
+      }
+    } else {
+      renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    }
 
     seatBubbleTimer[role] = window.setTimeout(() => {
       seatBubbleTimer[role] = null;
       seatBubbleText[role] = '';
       if (!activeGame) return;
-      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      if (role === 'top') {
+        renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+        if (els.povLookHint) {
+          els.povLookHint.textContent = 'Kéo để quay đầu nhìn quanh bàn';
+          els.povLookHint.hidden = Math.abs(povYaw) > 14;
+        }
+      } else {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      }
     }, duration);
   }
 
@@ -48817,15 +51978,23 @@ function getGameById(id) {
     }
     seatMoodOverride[role] = mood;
     if (activeGame) {
-      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      if (role === 'top') {
+        renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+        renderPovPanorama();
+      } else {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      }
     }
     seatMoodTimer[role] = window.setTimeout(() => {
       seatMoodTimer[role] = null;
       seatMoodOverride[role] = null;
       if (!activeGame) return;
-      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
-      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      if (role === 'top') {
+        renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+        renderPovPanorama();
+      } else {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      }
     }, duration);
   }
 
@@ -49090,15 +52259,17 @@ function getGameById(id) {
 
     if (!player) {
       el.innerHTML = '';
-      el.classList.remove('is-active', 'is-thinking', 'is-alert');
+      el.classList.remove('is-active', 'is-thinking', 'is-alert', 'is-speaking');
       return;
     }
 
     const use3d = is3dActive() && Boolean(activeGame);
-    const mood = resolveSeatMood(player, seatRole);
+    const localSpeaking = seatRole === 'bottom' && voice.getState().micOn && voice.getState().speaking;
+    const mood = localSpeaking ? 'speaking' : resolveSeatMood(player, seatRole);
     el.classList.toggle('is-active', Boolean(player.active));
     el.classList.toggle('is-thinking', Boolean(player.thinking));
     el.classList.toggle('is-alert', mood === 'alert');
+    el.classList.toggle('is-speaking', localSpeaking);
 
     const colorDot = player.color
       ? `<span class="${use3d ? 'seat-char-dot' : 'hud-avatar-dot'}" style="background:${ui.escapeHtml(player.color)}"></span>`
@@ -49124,7 +52295,10 @@ function getGameById(id) {
         : (account.getActiveUser().characterId || 'scholar');
       avatarHtml = `
         <div class="seat-char-wrap" aria-hidden="true">
-          ${table3d.renderCharacterSvg(personaId, mood)}
+          ${table3d.renderStickFigureSvg(personaId, mood, {
+            color: player.color || '',
+            speaking: localSpeaking
+          })}
           ${colorDot}
         </div>
       `;
@@ -49234,6 +52408,17 @@ function getGameById(id) {
   function destroyActiveGame() {
     stopPlaytimeTracker(true);
     clearSeatEffects();
+    setAtmosphere('normal');
+    fx3d.clearFx(els.fx3dLayer);
+    if (povHandTimer) {
+      clearTimeout(povHandTimer);
+      povHandTimer = null;
+    }
+    if (els.povHands) els.povHands.classList.remove('is-reaching');
+    explicitSeatsActive = false;
+    currentTablePayload = null;
+    focusedSeatIndex = null;
+    setPovYaw(0);
     lastTopPlayer = null;
     lastBottomPlayer = null;
     if (gameOverTimer) {
@@ -49265,9 +52450,46 @@ function getGameById(id) {
       isGuest: u.isGuest
     };
 
+    const resolveSeatMeta = () => {
+      const payload = getActiveTablePayload();
+      const seatCount = Math.max(2, Math.min(12, Number(payload.playerCount) || payload.seats?.length || 2));
+      const mySeatIndex = Number(payload.mySeatIndex) || 0;
+      return { seatCount, mySeatIndex };
+    };
+
+    const fxApi = {
+      rollDice: (values, opts = {}) => {
+        if (!isCurrent()) return;
+        const { seatCount, mySeatIndex } = resolveSeatMeta();
+        fx3d.rollDice3D(els.fx3dLayer, values, { ...opts, seatCount });
+        if (opts.fromSeatIndex === undefined || opts.fromSeatIndex === 0 || opts.fromSeatIndex === mySeatIndex) {
+          triggerHandReach();
+        }
+      },
+      throwCard: (cardSpec, opts = {}) => {
+        if (!isCurrent()) return;
+        const { seatCount, mySeatIndex } = resolveSeatMeta();
+        fx3d.throwCard3D(els.fx3dLayer, cardSpec, { ...opts, seatCount });
+        if (opts.from === undefined || opts.from === 'me' || opts.from === 0 || opts.from === mySeatIndex) {
+          triggerHandReach();
+        }
+      },
+      setAtmosphere: (mode) => {
+        if (!isCurrent()) return;
+        setAtmosphere(mode);
+      },
+      updateTableSeats: (payload) => {
+        if (!isCurrent() || !payload || typeof payload !== 'object') return;
+        explicitSeatsActive = true;
+        currentTablePayload = payload;
+        renderPovPanorama();
+      }
+    };
+
     return {
       currentUser,
       room: roomSession || null,
+      fx: fxApi,
       playSound: (name) => {
         if (isCurrent()) audio.playSound(name);
       },
@@ -49278,6 +52500,9 @@ function getGameById(id) {
         if (!isCurrent()) return;
         if ('topPlayer' in hud) renderPlayerHud(els.hudTop, hud.topPlayer, 'top');
         if ('bottomPlayer' in hud) renderPlayerHud(els.hudBottom, hud.bottomPlayer, 'bottom');
+        if (('topPlayer' in hud || 'bottomPlayer' in hud) && !explicitSeatsActive) {
+          renderPovPanorama();
+        }
         if ('statusText' in hud) updateStatusBanner(hud.statusText);
         syncActionButtons(hud);
       },
@@ -49297,6 +52522,7 @@ function getGameById(id) {
             setSeatMoodTemp('top', 'win', 4000);
             setSeatMoodTemp('bottom', 'alert', 4000);
           }
+          renderPovPanorama();
         }
 
         storage.clearMatch(game.id);
@@ -49363,6 +52589,15 @@ function getGameById(id) {
     activeRoom = roomSession && roomSession.isRoom ? roomSession : null;
     activeMatchEnded = false;
 
+    if (detachVoiceRoom) {
+      detachVoiceRoom();
+      detachVoiceRoom = null;
+    }
+    if (activeRoom) {
+      detachVoiceRoom = voice.attachRoom(activeRoom);
+    }
+    syncMicButton();
+
     if (!savedState && !activeRoom) {
       storage.clearMatch(game.id);
     }
@@ -49370,8 +52605,11 @@ function getGameById(id) {
     if (els.topbarTitle) els.topbarTitle.textContent = game.name;
     if (els.topbarMode) els.topbarMode.textContent = formatModeLabel(game, activeConfig, activeRoom);
     applyGameTilt(game.id);
+    setAtmosphere('normal');
+    setPovYaw(0);
     renderPlayerHud(els.hudTop, null, 'top');
     renderPlayerHud(els.hudBottom, null, 'bottom');
+    renderPovPanorama();
     updateStatusBanner('');
 
     els.lobbyView.hidden = true;
@@ -49395,6 +52633,10 @@ function getGameById(id) {
       ui.showToast('Không thể khởi tạo bàn cờ. Vui lòng thử lại.');
       exitToLobby({ forceLeaveRoom: false });
       return;
+    }
+
+    if (!explicitSeatsActive) {
+      renderPovPanorama();
     }
 
     syncActionButtons({
@@ -49486,6 +52728,12 @@ function getGameById(id) {
     }
 
     destroyActiveGame();
+    if (detachVoiceRoom) {
+      detachVoiceRoom();
+      detachVoiceRoom = null;
+    }
+    voice.stop();
+    setAtmosphere('normal');
     if (activeRoom) {
       try { activeRoom.leave(); } catch { /* ignore */ }
       activeRoom = null;
@@ -49558,6 +52806,21 @@ function getGameById(id) {
       });
     }
 
+    if (els.btnMic) {
+      els.btnMic.addEventListener('click', async () => {
+        audio.unlock();
+        const res = await voice.toggleMic();
+        syncMicButton();
+        if (activeGame) {
+          renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+          renderPovPanorama();
+        }
+        if (res && res.message) {
+          ui.showToast(res.message, 2400);
+        }
+      });
+    }
+
     if (els.btn3d) {
       els.btn3d.addEventListener('click', () => {
         audio.unlock();
@@ -49566,7 +52829,73 @@ function getGameById(id) {
         const next = is3dActive() ? '2d' : '3d';
         storage.setViewMode(next);
         applyViewMode(next);
-        ui.showToast(next === '3d' ? 'Đã bật góc nhìn bàn 3D' : 'Đã chuyển sang bàn phẳng 2D', 1500);
+        ui.showToast(next === '3d' ? 'Đã bật góc nhìn bàn POV' : 'Đã chuyển sang bàn phẳng 2D', 1500);
+      });
+    }
+
+    if (els.povYawSlider) {
+      els.povYawSlider.addEventListener('input', () => {
+        focusedSeatIndex = null;
+        setPovYaw(Number(els.povYawSlider.value));
+      });
+    }
+
+    if (els.btnPovReset) {
+      els.btnPovReset.addEventListener('click', () => {
+        audio.unlock();
+        audio.playSound('woodTap');
+        focusedSeatIndex = null;
+        setPovYaw(0);
+      });
+    }
+
+    if (els.povSeatsTrack) {
+      let dragging = false;
+      let startX = 0;
+      let startYaw = 0;
+      let moved = false;
+
+      const onDown = (e) => {
+        if (e.button && e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startYaw = povYaw;
+        els.povSeatsTrack.dataset.justDragged = '0';
+      };
+
+      const onMove = (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 8) {
+          moved = true;
+          els.povSeatsTrack.classList.add('is-dragging');
+        }
+        if (moved) {
+          focusedSeatIndex = null;
+          setPovYaw(startYaw - dx * 0.45);
+        }
+      };
+
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        els.povSeatsTrack.classList.remove('is-dragging');
+        if (moved) {
+          els.povSeatsTrack.dataset.justDragged = '1';
+          window.setTimeout(() => {
+            if (els.povSeatsTrack) els.povSeatsTrack.dataset.justDragged = '0';
+          }, 90);
+        }
+      };
+
+      els.povSeatsTrack.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      els.povSeatsTrack.addEventListener('dblclick', () => {
+        focusedSeatIndex = null;
+        setPovYaw(0);
       });
     }
 
@@ -49680,7 +53009,15 @@ function getGameById(id) {
     applyTheme(storage.getTheme());
     applyViewMode(storage.getViewMode());
     syncAudioButtons();
+    syncMicButton();
     initStaticIcons();
+    voice.onStateChange(() => {
+      syncMicButton();
+      if (activeGame) {
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+        renderPovPanorama();
+      }
+    });
     bindEvents();
     renderLobby();
 

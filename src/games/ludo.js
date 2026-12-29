@@ -506,6 +506,7 @@ export const ludoGame = (() => {
   const CELL = 40;
   const BOARD_SIZE = 600; // 15 * 40
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
 
   const PIP_MAP = {
     1: [[22, 22, true]],
@@ -1139,6 +1140,27 @@ export const ludoGame = (() => {
           canHint,
           canFlip: false
         });
+
+        api.fx?.updateTableSeats?.({
+          playerCount: state.activeSeats.length,
+          mySeatIndex: 0,
+          seats: state.activeSeats.map((s, idx) => {
+            const info = LudoEngine.SEAT_INFO[s];
+            const finished = LudoEngine.getSeatFinishedCount(state, s);
+            const onTrack = state.horses.filter((h) => h.seat === s && h.progress >= 0 && h.progress < LudoEngine.TRACK_LEN).length;
+            return {
+              id: info.key,
+              name: getSeatDisplayName(s),
+              personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+              color: info.color,
+              active: state.turnSeat === s && state.phase !== 'over',
+              alive: true,
+              thinking: state.turnSeat === s && !LudoEngine.isHumanSeat(state, s) && state.phase !== 'over',
+              stash: `🐴 ${finished}/4 đích · ${onTrack} ra quân`,
+              badge: state.phase === 'over' && state.winner === s ? '👑 Thắng' : (state.turnSeat === s && state.consecutiveBonus > 0 ? 'Thưởng lượt' : '')
+            };
+          })
+        });
       }
 
       function renderDock() {
@@ -1323,6 +1345,8 @@ export const ludoGame = (() => {
         updateHud();
 
         const finalDie = Math.floor(Math.random() * 6) + 1;
+        const activeSeatPos = Math.max(0, state.activeSeats.indexOf(state.turnSeat));
+        api.fx?.rollDice?.([finalDie], { theme: 'ivory', fromSeatIndex: activeSeatPos });
         let ticks = 0;
         const maxTicks = 6;
 

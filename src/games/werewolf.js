@@ -1103,6 +1103,123 @@ export const werewolfGame = (() => {
       });
     }
 
+    const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+    const SEAT_COLORS = ['#7A4E3B', '#2B5B6C', '#5C4A72', '#1F6B56', '#8C6239', '#6B5E50'];
+
+    function resolveAtmosphereMode(phase) {
+      if (phase === 'night') return 'night';
+      if (phase === 'dawn') return 'dawn';
+      if (phase === 'hunter_shot') return 'tense';
+      return 'normal';
+    }
+
+    function syncAtmosphereAndSeats() {
+      const view = getActiveView();
+      const phase = view ? view.phase : 'setup_names';
+      api?.fx?.setAtmosphere?.(resolveAtmosphereMode(phase));
+
+      const rawPlayers =
+        view && Array.isArray(view.players) && view.players.length > 0
+          ? view.players
+          : (isRoom && Array.isArray(room?.players) ? room.players.map((p, idx) => ({ id: p.id, name: p.name || `Người ${idx + 1}`, alive: true, role: null })) : []);
+      if (rawPlayers.length === 0) return;
+
+      const isNight = phase === 'night';
+      let activeActorId = null;
+      let mySeatIndex = 0;
+
+      if (isRoom) {
+        const selfIdx = rawPlayers.findIndex((p) => p.id === myId);
+        mySeatIndex = selfIdx >= 0 ? selfIdx : 0;
+        if (phase === 'hunter_shot') {
+          activeActorId = view?.pendingHunterId || null;
+        } else if (phase === 'night') {
+          activeActorId = view?.myAlive && !view?.myNightAction ? myId : null;
+        } else if (phase === 'day_vote') {
+          activeActorId = view?.myAlive && !view?.myVote ? myId : null;
+        }
+      } else if (state) {
+        const alive = alivePlayersList(state);
+        if (phase === 'role_reveal') {
+          activeActorId = state.players[state.roleRevealIndex]?.id || null;
+        } else if (phase === 'night') {
+          activeActorId = alive[state.nightTurnIndex]?.id || null;
+        } else if (phase === 'day_vote' && !quickVoteMode) {
+          activeActorId = alive[state.dayVoteIndex]?.id || null;
+        } else if (phase === 'hunter_shot') {
+          activeActorId = state.pendingHunterId || null;
+        }
+        const actIdx = activeActorId ? rawPlayers.findIndex((p) => p.id === activeActorId) : -1;
+        mySeatIndex = actIdx >= 0 ? actIdx : 0;
+      }
+
+      const seats = rawPlayers.map((p, idx) => {
+        const alive = p.alive !== false;
+        const isSelfRevealed = isRoom
+          ? p.id === myId && Boolean(view?.myRole)
+          : curtainOpen && p.id === activeActorId && (phase === 'role_reveal' || phase === 'night');
+        const selfRole = isSelfRevealed ? (isRoom ? view?.myRole : p.role) : null;
+
+        let stash = !alive ? '💀 Bị loại' : isNight ? '🌙 Đang ngủ' : '🏮 Còn sống';
+        let badge = '';
+
+        if (selfRole === 'witch') {
+          const healUsed = Boolean(isRoom ? view?.witchHealUsed : state?.witchHealUsed);
+          const poisonUsed = Boolean(isRoom ? view?.witchPoisonUsed : state?.witchPoisonUsed);
+          const potions = [];
+          if (!healUsed) potions.push('💚');
+          if (!poisonUsed) potions.push('☠️');
+          stash += potions.length ? ` · ${potions.join('')}` : ' · Hết thuốc';
+          badge = 'Phù Thủy';
+        } else if (selfRole === 'hunter') {
+          stash += ' · 🎯';
+          badge = '🎯 Thợ Săn';
+        }
+
+        const isActive = Boolean(alive && p.id === activeActorId);
+        const roleDef = phase === 'ended' && p.role ? WerewolfEngine.ROLES[p.role] : null;
+
+        return {
+          id: p.id,
+          name: p.name,
+          personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+          color: !alive ? '#6B5E50' : (roleDef ? roleDef.color : SEAT_COLORS[idx % SEAT_COLORS.length]),
+          active: isActive,
+          alive,
+          sleeping: Boolean(isNight && alive && p.id !== activeActorId),
+          thinking: Boolean(isActive && (phase === 'night' || phase === 'day_vote')),
+          stash,
+          stashIcon: !alive ? '💀' : isNight ? '🌙' : '🏮',
+          badge,
+          holdingCards: Boolean(alive && (phase === 'role_reveal' || phase === 'night' || phase === 'day_vote'))
+        };
+      });
+
+      api?.fx?.updateTableSeats?.({
+        playerCount: rawPlayers.length,
+        mySeatIndex,
+        seats
+      });
+    }
+
+    function throwVoteFx(playersList, targetId) {
+      const targetName =
+        targetId === 'skip'
+          ? 'Bỏ phiếu trắng'
+          : (playersList.find((p) => p.id === targetId)?.name || 'Nghi phạm');
+      api?.fx?.throwCard?.(
+        { label: 'Bỏ phiếu', sublabel: targetName, icon: '🗳️', color: '#7A2E3A' },
+        { from: 'me', action: 'play' }
+      );
+    }
+
+    function throwNightFx() {
+      api?.fx?.throwCard?.(
+        { label: 'Hành động đêm', icon: '🌙', faceDown: true, color: '#1E2940' },
+        { from: 'me', action: 'play' }
+      );
+    }
+
     function getLocalActiveName() {
       if (isRoom || !state) return '';
       if (state.phase === 'role_reveal') {
@@ -2100,6 +2217,7 @@ export const werewolfGame = (() => {
         }
       }
       syncHud();
+      syncAtmosphereAndSeats();
     }
 
     function onRootInput(e) {
@@ -2202,6 +2320,7 @@ export const werewolfGame = (() => {
         }
         state = next;
         seerRevealed = true;
+        throwNightFx();
         api.playSound('check');
         api.vibrate(14);
         persist();
@@ -2243,6 +2362,7 @@ export const werewolfGame = (() => {
         state = next;
         curtainOpen = false;
         resetDraft();
+        throwNightFx();
         api.playSound('woodTap');
         if (state.nightTurnIndex >= alive.length - 1) {
           applyHostMutation(WerewolfEngine.resolveNight(state));
@@ -2320,7 +2440,9 @@ export const werewolfGame = (() => {
         }
         state = next;
         curtainOpen = false;
+        const votedTargetId = selectedTarget;
         resetDraft();
+        throwVoteFx(alive, votedTargetId);
         api.playSound('woodTap');
         if (state.dayVoteIndex >= alive.length - 1) {
           applyHostMutation(WerewolfEngine.resolveDayVote(state));
@@ -2334,6 +2456,7 @@ export const werewolfGame = (() => {
 
       if (act === 'submit-quick-vote') {
         if (!selectedTarget) return;
+        const votedTargetId = selectedTarget;
         const alive = alivePlayersList(state);
         const next = WerewolfEngine.cloneState(state);
         next.votes = {};
@@ -2345,6 +2468,7 @@ export const werewolfGame = (() => {
         }
         quickVoteMode = false;
         resetDraft();
+        throwVoteFx(alive, votedTargetId);
         api.playSound('check');
         applyHostMutation(WerewolfEngine.resolveDayVote(next));
         return;
@@ -2376,6 +2500,7 @@ export const werewolfGame = (() => {
           payload = { heal: draftWitchHeal, poisonTargetId: draftWitchPoison };
         }
         resetDraft();
+        throwNightFx();
         api.playSound('woodTap');
         sendRoomOrHostAction({ type: 'night', payload });
         return;
@@ -2385,6 +2510,7 @@ export const werewolfGame = (() => {
         if (!selectedTarget) return;
         const targetId = selectedTarget;
         resetDraft();
+        throwVoteFx(roomView?.players || [], targetId);
         api.playSound('woodTap');
         sendRoomOrHostAction({ type: 'vote', targetId });
         return;
@@ -2505,6 +2631,7 @@ export const werewolfGame = (() => {
 
     function destroy() {
       destroyed = true;
+      api?.fx?.setAtmosphere?.('normal');
       stopTimer();
       if (gameOverTimer) {
         clearTimeout(gameOverTimer);

@@ -1,14 +1,20 @@
 # Hội Cờ Việt
 
-Trà quán trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh thám, dân gian và tụ họp** tối ưu cho điện thoại (mobile-first), kết hợp **góc nhìn bàn gỗ 3D & nhân vật ngồi bàn** (tùy chọn bật/tắt `3D`/`2D` ngay trên thanh đầu bàn cờ), theo phong cách thủ công *Giấy Dó & Gốm Men Ngọc* và chế độ tối *Đêm Hội Đèn Lồng*.
+Trà quán trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh thám, dân gian và tụ họp** tối ưu cho điện thoại (mobile-first), nâng cấp toàn diện lên **góc nhìn thứ nhất (POV) với nhân vật người que ngồi quanh bàn đa giác đều N cạnh**, **quay đầu nhìn quanh bàn**, **xúc xắc & thả bài 3D**, **bầu không khí đêm Ma Sói** và **đàm thoại micro trực tiếp P2P** — giữ trọn phong cách thủ công *Giấy Dó & Gốm Men Ngọc* và chế độ tối *Đêm Hội Đèn Lồng*.
 
 - **Chơi ngay trên GitHub Pages:** https://nhleven.github.io/GameAllinOne/
 
-## Góc Nhìn Bàn 3D & Nhân Vật Ngồi Bàn
+## 7 Nâng Cấp Bàn POV, 3D & Giọng Nói
 
-- **Chế độ mặc định 3D (`table3d`):** Bàn cờ đặt nghiêng trên mặt bàn gỗ óc chó đinh đồng giữa không gian trà quán đèn lồng ấm áp. Các bàn cờ chiến thuật dùng góc nghiêng sâu (`18°`), các trò thẻ bài/đọc chữ dùng góc nghiêng dịu (`8°`) để chữ luôn sắc nét và chạm chính xác trên màn hình điện thoại `390×844`.
-- **Nút chuyển nhanh `3D`/`2D`:** Chuyển tức thì giữa góc nhìn bàn 3D và bàn phẳng 2D trong lúc chơi, tự động lưu lựa chọn.
-- **6 nhân vật Việt hóa:** Chọn nhân vật của bạn ngay trong **Tài khoản → Hồ sơ** (*Thư Sinh*, *Nữ Hiệp*, *Thám Tử*, *Kỳ Thủ*, *Lữ Khách*, *Trà Sư*) cùng nút thả biểu cảm nhanh với bong bóng thoại trên bàn.
+1. **Hình nhân người que ngồi bàn (`renderStickFigureSvg`):** 6 tạo hình Việt hóa (*Thư Sinh*, *Nữ Hiệp*, *Thám Tử*, *Kỳ Thủ*, *Lữ Khách*, *Trà Sư*) với mũ/phụ kiện đặc trưng, 7 biểu cảm (`idle`, `active`, `thinking`, `win`, `alert`, `speaking`, `sleeping`), thẻ bài cầm trên tay và hiệu ứng bóng mờ khi bị loại.
+2. **Bàn đa giác đều N cạnh (`getTablePolygon`):** Tự động biến hình theo đúng số người chơi (`2..12`): bàn chữ nhật đối diện (2 người), tam giác, tứ giác, ngũ giác, lục giác, bát giác đến thập nhị giác đều — cạnh bạn ngồi luôn nằm ngang phía dưới.
+3. **Góc nhìn thứ nhất & quay đầu nhìn quanh (`getPovCameraTransform`):** Thanh panorama gọn nhẹ phía trên bàn cờ cho phép kéo ngang, trượt thanh góc nhìn (`-75°..+75°`) hoặc chạm trực tiếp vào từng người chơi để quay đầu nhìn sang đối thủ, kèm nút **`Nhìn bàn (0°)`** và đôi bàn tay người que ở tiền cảnh.
+4. **Cử chỉ bài xòe quạt cầm trên tay:** Các trò bài (*UNO*, *Mèo Nổ*) xòe bài theo cung cong cầm tay tự nhiên và tự nâng thẳng khi chọn/gợi ý.
+5. **Xúc xắc & thẻ bài 3D (`fx3d.js`):** Khối lập phương xúc xắc 6 mặt (ngà, đồng, Bầu Cua) lăn nảy bóng đổ thật và lá bài bay theo quỹ đạo 3D khi đánh/rút/lật bài, cô lập hoàn toàn trong lớp `pointer-events: none` nên không ảnh hưởng cảm ứng bàn cờ.
+6. **Bầu không khí đêm Ma Sói, bình minh & căng thẳng:** Tự động tối dần khung cảnh thành trời đêm ánh trăng sao khi vào pha Đêm của *Ma Sói* (nhân vật nhắm mắt `zZz`), rạng đông vàng hồng ở pha Bình minh và viền đỏ ấm khi nguy hiểm tăng cao (*Mèo Nổ* / *Thợ Săn*).
+7. **Micro đàm thoại WebRTC P2P (`voice.js`):** Nút micro ngay trên thanh đầu bàn cờ hỗ trợ thoại trực tiếp qua PeerJS kèm phát hiện giọng nói (VAD) hiển thị sóng âm quanh đầu nhân vật người que đang nói; xử lý êm ái khi chưa cấp quyền hoặc không có micro.
+
+> Giữ nút chuyển nhanh **`POV` / `2D`** trên thanh đầu bàn cờ để đổi tức thì giữa góc nhìn POV và bàn phẳng 2D (tự động lưu lựa chọn).
 
 ## 19 Trò Chơi
 
@@ -18,10 +24,10 @@ Trà quán trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh th�
 ### Tụ họp (`party`)
 - **Mèo Nổ** (`explodingkittens`) — Rút bài né bom mèo, gỡ kíp, ghép đôi Mèo Phở/Trà Sữa/Nón Lá/Dưa Hấu, xem tương lai & `Không!` (2–4 người, hỗ trợ phòng nhiều máy).
 - **Thật Hay Thách** (`truthordare`) — Quay chai chọn người, 180+ lá bài qua 6 chủ đề, đồng hồ thử thách & hình phạt vui (2–10 người, hỗ trợ phòng nhiều máy).
-- **Ma Sói** (`werewolf`) — Suy luận ban ngày, ẩn mình trong đêm (4–12 người, hỗ trợ phòng nhiều máy).
+- **Ma Sói** (`werewolf`) — Suy luận ban ngày, ẩn mình trong đêm ánh trăng (4–12 người, hỗ trợ phòng nhiều máy).
 - **Ai Là Gián Điệp** (`spyfall`) — 24 địa điểm Việt Nam & quốc tế, đồng hồ đếm ngược, bảng gạch tên (3–10 người, hỗ trợ phòng nhiều máy).
 - **Mật Danh** (`codenames`) — Lưới 5×5 với 180+ từ tiếng Việt, vai Đội Trưởng & Đặc Vụ (4–10 người, hỗ trợ phòng nhiều máy).
-- **Bài Đổi Màu** (`uno`) — Bộ bài 108 lá, cộng dồn `+2`, đổi chiều, đấu máy hoặc nhiều máy (1–4 người, hỗ trợ phòng nhiều máy).
+- **Bài Đổi Màu** (`uno`) — Bộ bài 108 lá xòe quạt cầm tay, cộng dồn `+2`, đổi chiều, đấu máy hoặc nhiều máy (1–4 người, hỗ trợ phòng nhiều máy).
 
 ### Gia đình & Chiến thuật hiện đại
 - **Cờ Tỷ Phú** (`monopoly`) — Bàn 24 ô danh thắng Việt Nam, xây nhà/khách sạn, thẻ Cơ Hội & Khí Vận (1–4 người).
@@ -32,7 +38,7 @@ Trà quán trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh th�
 - **Ô Ăn Quan** (`oanquan`) — Đủ luật rải quân, ăn dồn, rải lại khi hết dân & vay nợ.
 - **Cờ Gánh** (`coganh`) — Đủ luật gánh chéo/thẳng, vây (chẹt) & Luật Mở.
 - **Cờ Hùm** (`cohum`) — Đúng bàn Hang Hùm 29 nút, Hùm nhảy liên hoàn vs 15 Trâu vây.
-- **Bầu Cua Tôm Cá** (`baucua`) — Lắc bát úp gốm thủ công, chỉ dùng điểm vui miễn phí.
+- **Bầu Cua Tôm Cá** (`baucua`) — Lắc bát úp gốm & xúc xắc Bầu Cua 3D, chỉ dùng điểm vui miễn phí.
 
 ### Chiến thuật & Cổ điển
 - **Cờ Vua** (`chess`)
@@ -44,13 +50,13 @@ Trà quán trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh th�
 ## Phòng Nhiều Máy (WebRTC P2P + Local Tab)
 
 - Chạm **Phòng nhiều máy** ngay tại sảnh hoặc trong hộp thoại cài đặt của các trò hỗ trợ phòng.
-- **Kết nối đa thiết bị (P2P):** Tự động nạp PeerJS (WebRTC) theo nhu cầu khi bạn tạo/vào phòng — không cần máy chủ backend khi chơi trên GitHub Pages. Chia sẻ mã 5 ký tự hoặc link mời dạng `#room=K7M9P`.
+- **Kết nối đa thiết bị (P2P + Voice):** Tự động nạp PeerJS (WebRTC) theo nhu cầu khi bạn tạo/vào phòng — đồng bộ ván đấu và thoại micro trực tiếp không cần máy chủ backend trên GitHub Pages. Chia sẻ mã 5 ký tự hoặc link mời dạng `#room=K7M9P`.
 - **Đồng bộ nhiều tab:** Song song với WebRTC, `BroadcastChannel` giúp thử nghiệm hoặc chơi ngay trên nhiều tab cùng trình duyệt kể cả khi không có Internet.
 
 ## Tài Khoản, Giờ Chơi & 14 Thành Tựu
 
-- **Khách hoặc Tài khoản cá nhân:** Lưu hoàn toàn trên thiết bị (`localStorage`), tách riêng thống kê, nhân vật ngồi bàn 3D và ván đang dở theo từng tài khoản, hỗ trợ đặt mã PIN tùy chọn.
-- **Theo dõi giờ chơi & 14 thành tựu:** Ghi nhận thời gian chơi thực tế, chuỗi thắng cao nhất, lịch sử 40 ván gần nhất và 14 huy hiệu Việt hóa (gồm *Thám Tử Lừng Danh* và *Ông Trùm & Nhà Khai Phá*).
+- **Khách hoặc Tài khoản cá nhân:** Lưu hoàn toàn trên thiết bị (`localStorage`), tách riêng thống kê, nhân vật người que ngồi bàn POV và ván đang dở theo từng tài khoản, hỗ trợ đặt mã PIN tùy chọn.
+- **Theo dõi giờ chơi & 14 thành tựu:** Ghi nhận thời gian chơi thực tế, chuỗi thắng cao nhất, lịch sử 40 ván gần nhất và 14 huy hiệu Việt hóa.
 - **Sao lưu & khôi phục:** Xuất/nhập mã hồ sơ Base64 an toàn UTF-8 để chuyển dữ liệu sang máy khác.
 
 ## Máy Chủ LAN Nội Bộ (Tùy chọn)
@@ -61,7 +67,7 @@ Chạy bằng Node.js 22+ không cần cài thêm thư viện:
 npm run start:lan
 ```
 
-Máy chủ phục vụ toàn bộ ứng dụng tại `http://localhost:3000` (cùng địa chỉ IP Wi-Fi nội bộ để các điện thoại trong nhà truy cập nhanh) và cung cấp API SSE relay `/api/lan-room/:code/events` & `/api/lan-room/:code/send`.
+Máy chủ phục vụ toàn bộ ứng dụng tại `http://localhost:3000` (cùng địa chỉ IP Wi-Fi nội bộ) và cung cấp API SSE relay `/api/lan-room/:code/events` & `/api/lan-room/:code/send`.
 
 ## Kiểm Thử & Đóng Gói
 
@@ -69,6 +75,6 @@ Máy chủ phục vụ toàn bộ ứng dụng tại `http://localhost:3000` (c�
 # Chạy toàn bộ unit tests cho các engine thuần JS
 npm test
 
-# Đóng gói thành 1 file HTML độc lập tại dist/boardgame_hub.html (22 CSS + 27 JS)
+# Đóng gói thành 1 file HTML độc lập tại dist/boardgame_hub.html (23 CSS + 29 JS)
 npm run build:standalone
 ```

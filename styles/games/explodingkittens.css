@@ -432,27 +432,44 @@
   color: var(--accent-jade);
 }
 
-/* 4. Hand Dock & Cards */
+/* 4. Hand Dock & Cards — True Held-in-Hand Fanned Card Arc */
 .game-explodingkittens .ek-hand-dock {
   flex: 0 0 auto;
   padding: 2px 0 2px;
-  min-height: 118px;
+  min-height: 132px;
+  overflow: visible;
 }
 
-.game-explodingkittens .ek-hand-scroll {
+.game-explodingkittens .ek-hand-scroll,
+.game-explodingkittens .ek-hand {
   display: flex;
   align-items: flex-end;
   justify-content: safe center;
-  gap: 7px;
-  padding: 10px 8px 4px;
+  gap: 0;
+  padding: 20px 16px 20px;
   overflow-x: auto;
   overflow-y: visible;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
-.game-explodingkittens .ek-hand-scroll::-webkit-scrollbar {
+.game-explodingkittens .ek-hand-scroll::-webkit-scrollbar,
+.game-explodingkittens .ek-hand::-webkit-scrollbar {
   display: none;
+}
+
+.game-explodingkittens .ek-hand.is-dense {
+  justify-content: flex-start;
+  padding-inline: 18px;
+}
+
+.game-explodingkittens .ek-hand .ek-hand-card:nth-child(n+2) {
+  margin-left: -14px;
+}
+
+.game-explodingkittens .ek-hand.is-dense .ek-hand-card:nth-child(n+2) {
+  margin-left: -20px;
 }
 
 .game-explodingkittens .ek-dead-banner {
@@ -489,6 +506,12 @@
   transition: transform 160ms var(--ease-spring), opacity 160ms ease, box-shadow 160ms ease;
 }
 
+.game-explodingkittens .ek-hand-card {
+  transform-origin: 50% 120%;
+  transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-deg, 0deg));
+  will-change: transform;
+}
+
 .game-explodingkittens .ek-card.is-pile {
   width: 100%;
   height: 100%;
@@ -519,27 +542,45 @@
 .game-explodingkittens .ek-card.is-tone-ink { border-color: #2B241F; background: #ECE6DE; }
 .game-explodingkittens .ek-card.is-tone-cat { border-color: #9C7A4D; background: #FCF9F2; }
 
+.game-explodingkittens .ek-hand-card:not(:disabled):not(.is-dim):hover,
+.game-explodingkittens .ek-hand-card:focus-visible {
+  transform: translateY(-16px) rotate(0deg) scale(1.06);
+  box-shadow: 0 12px 22px var(--ek-shadow), 0 0 0 2px #FCF9F3;
+  z-index: 30 !important;
+  outline: none;
+}
+
+.game-explodingkittens .ek-hand-card:not(:disabled):not(.is-dim):active {
+  transform: translateY(-10px) rotate(0deg) scale(0.99);
+  z-index: 30 !important;
+}
+
 .game-explodingkittens .ek-card.is-selected {
-  transform: translateY(-10px) scale(1.04);
+  transform: translateY(-17px) rotate(0deg) scale(1.07);
   border-color: #B5422E;
-  box-shadow: 0 0 0 3px rgba(181, 66, 46, 0.35), 0 10px 18px var(--ek-shadow);
-  z-index: 3;
+  box-shadow: 0 0 0 3px rgba(181, 66, 46, 0.35), 0 12px 20px var(--ek-shadow);
+  z-index: 32 !important;
 }
 
 .game-explodingkittens .ek-card.is-match {
-  transform: translateY(-8px);
+  transform: translateY(-14px) rotate(0deg) scale(1.04);
   border-color: #DFB054;
-  box-shadow: 0 0 0 3px rgba(223, 176, 84, 0.55), 0 8px 14px var(--ek-shadow);
-  z-index: 2;
+  box-shadow: 0 0 0 3px rgba(223, 176, 84, 0.58), 0 10px 18px var(--ek-shadow);
+  z-index: 28 !important;
 }
 
 .game-explodingkittens .ek-card.is-hint {
-  transform: translateY(-8px);
-  box-shadow: 0 0 0 3px #3AA084, 0 8px 14px var(--ek-shadow);
+  transform: translateY(-16px) rotate(0deg) scale(1.06);
+  box-shadow: 0 0 0 3px #3AA084, 0 12px 20px var(--ek-shadow);
+  z-index: 30 !important;
 }
 
 .game-explodingkittens .ek-card.is-dim {
-  opacity: 0.62;
+  opacity: 0.6;
+}
+
+.game-explodingkittens .ek-hand-card.is-dim {
+  transform: translateY(calc(var(--fan-y, 0px) + 3px)) rotate(var(--fan-deg, 0deg));
 }
 
 .game-explodingkittens .ek-card-top {

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./styles/tokens.css">
   <link rel="stylesheet" href="./styles/shell.css">
   <link rel="stylesheet" href="./styles/table3d.css">
+  <link rel="stylesheet" href="./styles/fx3d.css">
   <link rel="stylesheet" href="./styles/games/chess.css">
   <link rel="stylesheet" href="./styles/games/xiangqi.css">
   <link rel="stylesheet" href="./styles/games/caro.css">
@@ -117,13 +118,25 @@
         <section id="game-shelf" class="game-shelf" aria-label="Danh sách trò chơi"></section>
 
         <footer class="lobby-footer">
-          <p>Hội Cờ Việt &middot; 19 trò chơi &middot; Góc nhìn bàn 3D &amp; nhân vật ngồi bàn &middot; Hồ Sơ Trinh Thám, Mèo Nổ, Cờ Tỷ Phú, Đảo Catan &amp; Thật Hay Thách</p>
+          <p>Hội Cờ Việt &middot; 19 trò chơi &middot; Bàn đa giác POV người que &middot; Xúc xắc &amp; bài 3D &middot; Đàm thoại micro P2P</p>
         </footer>
       </div>
     </main>
 
     <!-- Active Game View -->
     <section id="game-view" class="game-view" aria-label="Bàn cờ đang chơi" hidden>
+      <div id="pov-night-sky" class="pov-night-sky" aria-hidden="true">
+        <div class="pov-moon"></div>
+        <span class="pov-star s1"></span>
+        <span class="pov-star s2"></span>
+        <span class="pov-star s3"></span>
+        <span class="pov-star s4"></span>
+        <span class="pov-star s5"></span>
+        <span class="pov-star s6"></span>
+        <span class="pov-star s7"></span>
+        <span class="pov-star s8"></span>
+      </div>
+
       <header class="game-topbar">
         <button type="button" id="btn-game-back" class="icon-btn" aria-label="Quay về sảnh" title="Về sảnh"></button>
         <div class="game-topbar-center">
@@ -131,11 +144,26 @@
           <span id="game-topbar-mode" class="mode-pill"></span>
         </div>
         <div class="game-topbar-right">
-          <button type="button" id="btn-game-3d" class="mode-toggle-3d" aria-label="Bật hoặc tắt góc nhìn bàn 3D" aria-pressed="true" title="Đổi góc nhìn 3D / 2D">3D</button>
+          <button type="button" id="btn-game-mic" class="icon-btn mic-toggle-btn" aria-label="Bật hoặc tắt micro đàm thoại" aria-pressed="false" title="Micro thoại"></button>
+          <button type="button" id="btn-game-3d" class="mode-toggle-3d" aria-label="Bật hoặc tắt góc nhìn bàn POV" aria-pressed="true" title="Đổi góc nhìn POV / 2D">POV</button>
           <button type="button" id="btn-game-rules" class="icon-btn" aria-label="Xem luật chơi" title="Luật chơi"></button>
           <button type="button" id="btn-game-settings" class="icon-btn" aria-label="Cài đặt ván chơi" title="Cài đặt"></button>
         </div>
       </header>
+
+      <section id="pov-panorama" class="pov-panorama" aria-label="Góc nhìn quanh bàn đa giác">
+        <div class="pov-panorama-top">
+          <div id="pov-table-badge" class="pov-table-badge"></div>
+          <span id="pov-look-hint" class="pov-look-hint">Kéo để quay đầu nhìn quanh bàn</span>
+          <button type="button" id="btn-pov-reset" class="pov-reset-btn" hidden>Nhìn bàn (0°)</button>
+        </div>
+        <div id="pov-seats-track" class="pov-seats-track" role="list" aria-label="Người chơi quanh bàn"></div>
+        <div class="pov-look-row">
+          <span class="pov-look-arrow" aria-hidden="true">◀</span>
+          <input id="pov-yaw-slider" class="pov-yaw-slider" type="range" min="-75" max="75" step="1" value="0" aria-label="Quay đầu nhìn quanh bàn">
+          <span class="pov-look-arrow" aria-hidden="true">▶</span>
+        </div>
+      </section>
 
       <div id="hud-top" class="player-hud player-hud-top" aria-label="Thông tin đối thủ"></div>
 
@@ -144,12 +172,28 @@
       </div>
 
       <div id="board-stage" class="board-stage">
+        <div id="pov-polygon-bg" class="pov-polygon-bg" aria-hidden="true"></div>
         <div class="table3d-scene">
           <div id="table3d-slab" class="table3d-slab">
             <div class="table3d-surface">
               <div id="board-mount" class="board-mount"></div>
             </div>
           </div>
+          <div id="fx3d-layer" class="fx3d-layer" aria-hidden="true"></div>
+        </div>
+        <div id="pov-hands" class="pov-hands" aria-hidden="true">
+          <svg class="pov-hand pov-hand-left" viewBox="0 0 84 64" fill="none">
+            <path d="M-8 66L28 28" stroke="#2A1F18" stroke-width="11" stroke-linecap="round"/>
+            <path d="M-8 66L28 28" stroke="#5B4636" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="33" cy="24" r="10.5" fill="#F6DCC1" stroke="#2A1F18" stroke-width="2.2"/>
+            <path d="M29 19q4 2 7 0" stroke="#D5A680" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="pov-hand pov-hand-right" viewBox="0 0 84 64" fill="none">
+            <path d="M92 66L56 28" stroke="#2A1F18" stroke-width="11" stroke-linecap="round"/>
+            <path d="M92 66L56 28" stroke="#5B4636" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="51" cy="24" r="10.5" fill="#F6DCC1" stroke="#2A1F18" stroke-width="2.2"/>
+            <path d="M48 19q4 2 7 0" stroke="#D5A680" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
         </div>
       </div>
 

@@ -1110,6 +1110,7 @@ export const CatanEngine = (() => {
 
 export const catanGame = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
   const HEX_R = 37; // Slight seam padding so wooden rims look sharp
 
   function esc(str) {
@@ -1404,6 +1405,30 @@ export const catanGame = (() => {
           canUndo: false,
           canHint: getActingHumanIdx() >= 0,
           canFlip: false
+        });
+
+        api.fx?.updateTableSeats?.({
+          playerCount: state.players.length,
+          mySeatIndex: 0,
+          seats: state.players.map((p, idx) => {
+            const vp = CatanEngine.computeVP(state, p.idx);
+            const resTotal = CatanEngine.totalRes(p.res);
+            const badges = [];
+            if (state.longestRoadOwner === p.idx) badges.push('🛤️');
+            if (state.largestArmyOwner === p.idx) badges.push('⚔️');
+            return {
+              id: `p${p.idx}`,
+              name: p.name,
+              personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+              color: p.color,
+              active: p.idx === state.turnPlayer && state.phase !== 'over',
+              alive: true,
+              thinking: p.idx === state.turnPlayer && !p.isHuman && state.phase !== 'over',
+              stash: `⭐ ${vp}Đ · 🪵${resTotal} TN`,
+              badge: badges.join(' '),
+              holdingCards: p.devCards.length > 0
+            };
+          })
         });
       }
 
@@ -1913,16 +1938,30 @@ export const catanGame = (() => {
         }
       }
 
+      function emitDevCardFx(pIdx, cardType) {
+        const info = CatanEngine.DEV_CARDS[cardType];
+        if (!info) return;
+        api.fx?.throwCard?.(
+          { label: info.label, icon: '📜', color: '#B7832B' },
+          { from: pIdx === 0 ? 'me' : pIdx, action: 'play' }
+        );
+      }
+
       function performRoll() {
         if (isRolling || state.phase !== 'roll') return;
         isRolling = true;
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const rolls = [(d1 - 1 + 0.5) / 6, (d2 - 1 + 0.5) / 6];
+        let rIdx = 0;
+        api.fx?.rollDice?.([d1, d2], { theme: 'brass', fromSeatIndex: state.turnPlayer });
         api.playSound('diceRoll');
         api.vibrate(14);
         renderMap();
         renderActions();
 
         schedule(() => {
-          state = CatanEngine.rollDice(state);
+          state = CatanEngine.rollDice(state, () => rolls[rIdx++] ?? Math.random());
           isRolling = false;
           if (state.lastDice.sum === 7) api.playSound('check');
           else api.playSound('woodTap');
@@ -1972,7 +2011,11 @@ export const catanGame = (() => {
           state = CatanEngine.buyDevCard(state, actorIdx);
           api.playSound('flip');
         } else if (act.type === 'playDev') {
+          const playedCard = state.players[actorIdx]?.devCards.find((c) => c.id === act.cardId);
           state = CatanEngine.playDevCard(state, actorIdx, act.cardId, act.params);
+          if (playedCard && !state.players[actorIdx]?.devCards.some((c) => c.id === act.cardId)) {
+            emitDevCardFx(actorIdx, playedCard.type);
+          }
           api.playSound('check');
         } else if (act.type === 'end') {
           state = CatanEngine.endTurn(state);
@@ -2139,6 +2182,9 @@ export const catanGame = (() => {
             return;
           }
           state = CatanEngine.playDevCard(state, humanIdx, cid);
+          if (!state.players[humanIdx]?.devCards.some((c) => c.id === cid)) {
+            emitDevCardFx(humanIdx, card.type);
+          }
           modal = null;
           api.playSound('check');
           persist();
@@ -2151,7 +2197,11 @@ export const catanGame = (() => {
           yopRes2 = btn.dataset.res;
           renderOverlay();
         } else if (act === 'confirm-yop') {
-          state = CatanEngine.playDevCard(state, humanIdx, pendingCardId, { res1: yopRes1, res2: yopRes2 });
+          const cid = pendingCardId;
+          state = CatanEngine.playDevCard(state, humanIdx, cid, { res1: yopRes1, res2: yopRes2 });
+          if (cid && !state.players[humanIdx]?.devCards.some((c) => c.id === cid)) {
+            emitDevCardFx(humanIdx, 'year_of_plenty');
+          }
           pendingCardId = null;
           modal = null;
           api.playSound('capture');
@@ -2161,7 +2211,11 @@ export const catanGame = (() => {
           monoRes = btn.dataset.res;
           renderOverlay();
         } else if (act === 'confirm-mono') {
-          state = CatanEngine.playDevCard(state, humanIdx, pendingCardId, { res: monoRes });
+          const cid = pendingCardId;
+          state = CatanEngine.playDevCard(state, humanIdx, cid, { res: monoRes });
+          if (cid && !state.players[humanIdx]?.devCards.some((c) => c.id === cid)) {
+            emitDevCardFx(humanIdx, 'monopoly');
+          }
           pendingCardId = null;
           modal = null;
           api.playSound('capture');

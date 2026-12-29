@@ -21,6 +21,8 @@ import { ExplodingKittensEngine } from '../src/games/explodingkittens.js';
 import { TruthOrDareEngine } from '../src/games/truthordare.js';
 import { DetectiveEngine } from '../src/games/detective.js';
 import { table3d } from '../src/core/table3d.js';
+import { fx3d } from '../src/core/fx3d.js';
+import { voice } from '../src/core/voice.js';
 import { account } from '../src/core/account.js';
 import { storage } from '../src/core/storage.js';
 
@@ -3255,3 +3257,412 @@ describe('DetectiveEngine', () => {
     assert.ok(DetectiveEngine.getPublicView(expRes.state).solution);
   });
 });
+
+describe('table3d POV & N-gon extensions', () => {
+  const ALL_MOODS = ['idle', 'active', 'thinking', 'win', 'alert', 'speaking', 'sleeping'];
+
+  it('builds regular N-gon tables for 2..12 players with clamping, bottom Seat 0, finite SVG points, and symmetric yaw', () => {
+    for (let n = 2; n <= 12; n += 1) {
+      const poly = table3d.getTablePolygon(n);
+      assert.equal(poly.sides, n, `Expected sides=${n}`);
+      assert.equal(poly.seats.length, n, `Expected ${n} seats`);
+      assert.equal(poly.vertices.length, n === 2 ? 4 : n, `Expected ${n === 2 ? 4 : n} vertices for N=${n}`);
+      assert.ok(typeof poly.shapeName === 'string' && poly.shapeName.length > 0);
+      assert.match(poly.clipPath, /^polygon\(.+\)$/);
+
+      // All vertex coordinates finite
+      for (const v of poly.vertices) {
+        assert.ok(Number.isFinite(v.x) && Number.isFinite(v.y), `Non-finite vertex for N=${n}`);
+      }
+      // svgPoints & innerPoints parse as finite x,y pairs matching vertex count
+      for (const [label, pts] of [['svgPoints', poly.svgPoints], ['innerPoints', poly.innerPoints]]) {
+        const pairs = pts.trim().split(/\s+/);
+        assert.equal(pairs.length, poly.vertices.length, `${label} pair count mismatch for N=${n}`);
+        for (const pair of pairs) {
+          const [xs, ys] = pair.split(',');
+          const x = Number(xs);
+          const y = Number(ys);
+          assert.ok(Number.isFinite(x) && Number.isFinite(y), `Non-finite ${label} coord "${pair}" for N=${n}`);
+        }
+      }
+
+      // Bottom horizontal edge for Seat 0
+      const seat0 = poly.seats[0];
+      assert.equal(seat0.isMe, true);
+      assert.ok(Math.abs(seat0.edgeMidX - 100) <= 0.2, `Seat 0 edgeMidX=${seat0.edgeMidX} not centered for N=${n}`);
+      assert.ok(seat0.edgeMidY > 100, `Seat 0 edgeMidY=${seat0.edgeMidY} not at bottom for N=${n}`);
+      assert.equal(seat0.yawToLookDeg, 0);
+      if (n === 2) {
+        assert.equal(poly.vertices[2].y, poly.vertices[3].y, '2P bottom edge should be horizontal');
+      } else {
+        assert.equal(poly.vertices[n - 1].y, poly.vertices[0].y, `N=${n} bottom edge should be horizontal`);
+      }
+
+      // All seat fields finite and only seat 0 is isMe
+      for (let i = 0; i < n; i += 1) {
+        const s = poly.seats[i];
+        assert.equal(s.index, i);
+        assert.equal(s.isMe, i === 0);
+        assert.ok(Number.isFinite(s.edgeMidX) && Number.isFinite(s.edgeMidY));
+        assert.ok(Number.isFinite(s.angleDeg) && Number.isFinite(s.yawToLookDeg));
+        assert.ok(s.yawToLookDeg >= -75 && s.yawToLookDeg <= 75, `yaw out of range for N=${n} seat ${i}`);
+      }
+
+      // Symmetric yawToLookDeg across left/right seats with 0° directly opposite
+      if (n === 2) {
+        assert.equal(poly.seats[1].yawToLookDeg, 0);
+      } else {
+        for (let i = 1; i < n - i; i += 1) {
+          assert.equal(
+            poly.seats[i].yawToLookDeg,
+            -poly.seats[n - i].yawToLookDeg,
+            `Yaw symmetry broken for N=${n} seats ${i} & ${n - i}`
+          );
+        }
+        if (n % 2 === 0) {
+          assert.equal(poly.seats[n / 2].yawToLookDeg, 0, `Middle opposite seat should be 0° for even N=${n}`);
+        }
+      }
+    }
+
+    // Clamping < 2 -> 2 and > 12 -> 12 (plus invalid & fractional values)
+    for (const low of [-10, 0, 1, 1.9, NaN, null, undefined]) {
+      assert.equal(table3d.getTablePolygon(low).sides, 2, `Expected clamp(${String(low)}) === 2`);
+    }
+    for (const high of [13, 20, 999]) {
+      assert.equal(table3d.getTablePolygon(high).sides, 12, `Expected clamp(${high}) === 12`);
+    }
+    assert.equal(table3d.getTablePolygon(5.8).sides, 5);
+  });
+
+  it('renders stick-figure SVGs for all 6 personas × 7 moods, sleeping zZz, speaking arcs, holdingCards, alive:false, and zero external URLs', () => {
+    for (const persona of table3d.CHARACTERS) {
+      const rendered = new Set();
+      for (const mood of ALL_MOODS) {
+        const svg = table3d.renderStickFigureSvg(persona.id, mood);
+        assert.match(svg, /^<svg\b[^>]*viewBox="0 0 80 72"/);
+        assert.match(svg, /<\/svg>\s*$/);
+        assert.equal(/https?:\/\//i.test(svg), false, `${persona.id}/${mood} external URL`);
+        assert.equal(/xlink:href/i.test(svg), false, `${persona.id}/${mood} xlink:href`);
+        assert.equal(/url\s*\(/i.test(svg), false, `${persona.id}/${mood} url()`);
+        rendered.add(svg);
+
+        if (mood === 'sleeping') {
+          assert.match(svg, /stick-sleep-zzz/, `${persona.id} sleeping missing zZz group`);
+          assert.match(svg, />z<\/text>[\s\S]*>Z<\/text>[\s\S]*>z<\/text>/);
+        } else {
+          assert.equal(/stick-sleep-zzz/.test(svg), false, `${persona.id}/${mood} must not show zZz`);
+        }
+
+        if (mood === 'speaking') {
+          assert.match(svg, /stick-voice-waves/, `${persona.id} speaking missing voice arcs`);
+        } else {
+          assert.equal(/stick-voice-waves/.test(svg), false, `${persona.id}/${mood} must not show voice arcs`);
+        }
+      }
+      assert.equal(rendered.size, ALL_MOODS.length, `${persona.id} should produce distinct SVGs per mood`);
+
+      // opts.speaking forces voice arcs even when mood is idle
+      const forcedSpeak = table3d.renderStickFigureSvg(persona.id, 'idle', { speaking: true });
+      assert.match(forcedSpeak, /stick-voice-waves/);
+
+      // holdingCards: true draws mini fanned cards (3 rotated rects)
+      const idlePlain = table3d.renderStickFigureSvg(persona.id, 'idle', { holdingCards: false });
+      const withCards = table3d.renderStickFigureSvg(persona.id, 'idle', { holdingCards: true });
+      assert.notEqual(withCards, idlePlain);
+      assert.match(withCards, /rotate\(-18\)/);
+      assert.match(withCards, /rotate\(14\)/);
+
+      // alive: false renders faded ghost with X-eyes, no zZz, no voice arcs, no held cards
+      const deadSvg = table3d.renderStickFigureSvg(persona.id, 'speaking', {
+        alive: false,
+        holdingCards: true,
+        speaking: true,
+        color: '#FF0000'
+      });
+      assert.match(deadSvg, /opacity="0\.52"/);
+      assert.equal(/stick-voice-waves/.test(deadSvg), false);
+      assert.equal(/stick-sleep-zzz/.test(deadSvg), false);
+      assert.equal(/rotate\(-18\)/.test(deadSvg), false);
+      assert.equal(/https?:\/\//i.test(deadSvg), false);
+
+      // alive: false during sleeping mood also omits zZz
+      const deadSleep = table3d.renderStickFigureSvg(persona.id, 'sleeping', { alive: false });
+      assert.equal(/stick-sleep-zzz/.test(deadSleep), false);
+
+      // Custom ring color when alive
+      const ringed = table3d.renderStickFigureSvg(persona.id, 'active', { color: '#2FA37A' });
+      assert.match(ringed, /stroke="#2FA37A"/);
+    }
+
+    // renderCharacterSvg delegates identically to renderStickFigureSvg
+    assert.equal(
+      table3d.renderCharacterSvg('heroine', 'win'),
+      table3d.renderStickFigureSvg('heroine', 'win')
+    );
+    assert.equal(
+      table3d.renderStickFigureSvg('unknown_persona', 'idle'),
+      table3d.renderStickFigureSvg('scholar', 'idle')
+    );
+  });
+
+  it('clamps POV camera yaw [-75, 75] & pitch [-12, 24] and computes isTurned & parallax shifts', () => {
+    const center = table3d.getPovCameraTransform(0, 0);
+    assert.deepEqual(center, {
+      yaw: 0,
+      pitch: 0,
+      bgShiftPx: -0,
+      seatsShiftPx: -0,
+      tableShiftPx: -0,
+      isTurned: false
+    });
+
+    const lowClamp = table3d.getPovCameraTransform(-140, -50);
+    assert.equal(lowClamp.yaw, -75);
+    assert.equal(lowClamp.pitch, -12);
+    assert.equal(lowClamp.isTurned, true);
+    assert.ok(lowClamp.bgShiftPx > 0 && lowClamp.seatsShiftPx > 0 && lowClamp.tableShiftPx > 0);
+
+    const highClamp = table3d.getPovCameraTransform(180, 90);
+    assert.equal(highClamp.yaw, 75);
+    assert.equal(highClamp.pitch, 24);
+    assert.equal(highClamp.isTurned, true);
+    assert.ok(highClamp.bgShiftPx < 0 && highClamp.seatsShiftPx < 0 && highClamp.tableShiftPx < 0);
+
+    // isTurned boundary at |yaw| === 14 vs 15
+    assert.equal(table3d.getPovCameraTransform(14, 0).isTurned, false);
+    assert.equal(table3d.getPovCameraTransform(-14, 0).isTurned, false);
+    assert.equal(table3d.getPovCameraTransform(15, 0).isTurned, true);
+    assert.equal(table3d.getPovCameraTransform(-15, 0).isTurned, true);
+
+    // Non-finite inputs default safely to 0
+    const bad = table3d.getPovCameraTransform(NaN, Infinity);
+    assert.equal(bad.yaw, 0);
+    assert.equal(bad.pitch, 0);
+    assert.equal(bad.isTurned, false);
+  });
+
+  it('renders extruded 3D polygon table SVGs for 2..12 players with clamping and zero external URLs', () => {
+    for (let n = 2; n <= 12; n += 1) {
+      const svg = table3d.renderPolygonTableSvg(n, '#2E7D5B');
+      assert.match(svg, new RegExp(`^<svg\\b[^>]*viewBox="0 0 200 200"[^>]*data-sides="${n}"`));
+      assert.match(svg, /<\/svg>\s*$/);
+      assert.match(svg, /stroke="#2E7D5B"/);
+      assert.equal(/https?:\/\//i.test(svg), false);
+      assert.equal(/url\s*\(/i.test(svg), false);
+
+      const expectedVertices = n === 2 ? 4 : n;
+      const circleCount = (svg.match(/<circle\b/g) || []).length;
+      const lineCount = (svg.match(/<line\b/g) || []).length;
+      const polygonCount = (svg.match(/<polygon\b/g) || []).length;
+      assert.equal(circleCount, expectedVertices, `Expected ${expectedVertices} corner studs for N=${n}`);
+      assert.equal(lineCount, n, `Expected ${n} seat notches for N=${n}`);
+      assert.equal(polygonCount, 5, `Expected 5 layered polygons for N=${n}`);
+    }
+
+    assert.match(table3d.renderPolygonTableSvg(0), /data-sides="2"/);
+    assert.match(table3d.renderPolygonTableSvg(25), /data-sides="12"/);
+    assert.match(table3d.renderPolygonTableSvg(4, '   '), /stroke="#B7832B"/);
+  });
+});
+
+describe('fx3d', () => {
+  it('defines FACE_ROTATIONS for 1..6 and BAUCUA_FACES for all 6 mascots', () => {
+    const faceKeys = Object.keys(fx3d.FACE_ROTATIONS).map(Number).sort((a, b) => a - b);
+    assert.deepEqual(faceKeys, [1, 2, 3, 4, 5, 6]);
+    const seenPairs = new Set();
+    for (const k of faceKeys) {
+      const rot = fx3d.FACE_ROTATIONS[k];
+      assert.ok(Number.isFinite(rot.x) && Number.isFinite(rot.y), `Invalid rotation for face ${k}`);
+      const sig = `${rot.x},${rot.y}`;
+      assert.equal(seenPairs.has(sig), false, `Duplicate rotation angle ${sig}`);
+      seenPairs.add(sig);
+    }
+
+    const expectedMascots = ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'];
+    assert.deepEqual(Object.keys(fx3d.BAUCUA_FACES).sort(), [...expectedMascots].sort());
+    for (const m of expectedMascots) {
+      const entry = fx3d.BAUCUA_FACES[m];
+      assert.ok(entry.icon && entry.label && entry.bg, `Incomplete mascot entry for ${m}`);
+    }
+  });
+
+  it('normalizes ivory, brass, and baucua dice specs with clamping and max-3 limit', () => {
+    // Ivory default & brass theme
+    const ivory = fx3d.normalizeDiceSpec([1, 6]);
+    assert.equal(ivory.theme, 'ivory');
+    assert.equal(ivory.fromSeatIndex, 0);
+    assert.deepEqual(ivory.dice, [
+      { kind: 'pip', value: 1 },
+      { kind: 'pip', value: 6 }
+    ]);
+
+    const brass = fx3d.normalizeDiceSpec([2, 5], { theme: 'brass', fromSeatIndex: 3 });
+    assert.equal(brass.theme, 'brass');
+    assert.equal(brass.fromSeatIndex, 3);
+    assert.deepEqual(brass.dice, [
+      { kind: 'pip', value: 2 },
+      { kind: 'pip', value: 5 }
+    ]);
+
+    // Clamping < 1 -> 1, > 6 -> 6, string numbers, max 3 dice
+    const clamped = fx3d.normalizeDiceSpec([0, 99, '4', 3]);
+    assert.equal(clamped.dice.length, 3);
+    assert.deepEqual(clamped.dice, [
+      { kind: 'pip', value: 1 },
+      { kind: 'pip', value: 6 },
+      { kind: 'pip', value: 4 }
+    ]);
+
+    // Empty / invalid input falls back to single 1
+    assert.deepEqual(fx3d.normalizeDiceSpec([]).dice, [{ kind: 'pip', value: 1 }]);
+    assert.equal(fx3d.normalizeDiceSpec(5, { theme: 'unknown' }).theme, 'ivory');
+    assert.deepEqual(fx3d.normalizeDiceSpec('bad').dice, [{ kind: 'pip', value: 1 }]);
+
+    // Bầu Cua mascot strings (with & without Vietnamese diacritics)
+    const bc = fx3d.normalizeDiceSpec(['Bầu', 'CÁ', 'tôm']);
+    assert.equal(bc.theme, 'baucua');
+    assert.deepEqual(bc.dice.map((d) => d.key), ['bau', 'ca', 'tom']);
+    assert.ok(bc.dice.every((d) => d.kind === 'baucua' && d.icon && d.label && d.bg));
+
+    // Bầu Cua numeric mapping & unknown string fallback
+    const bcNum = fx3d.normalizeDiceSpec([1, 6, 'unknown'], { theme: 'baucua' });
+    assert.equal(bcNum.theme, 'baucua');
+    assert.deepEqual(bcNum.dice.map((d) => d.key), ['nai', 'tom', 'nai']);
+  });
+
+  it('normalizes card specs with safe defaults, truncation, actions, and seat origins', () => {
+    const fromStr = fx3d.normalizeCardSpec('Cơ hội');
+    assert.deepEqual(fromStr, {
+      label: 'Cơ hội',
+      sublabel: '',
+      color: '#B5422E',
+      icon: '',
+      faceDown: false,
+      from: 'me',
+      action: 'play'
+    });
+
+    const longObj = fx3d.normalizeCardSpec(
+      {
+        label: 'A'.repeat(40),
+        sublabel: 'B'.repeat(40),
+        color: '#1E6B58',
+        icon: '🃏🃏🃏🃏🃏🃏',
+        faceDown: 1
+      },
+      { action: 'FLIP', from: 'top' }
+    );
+    assert.equal(longObj.label.length, 28);
+    assert.equal(longObj.sublabel.length, 28);
+    assert.equal(longObj.color, '#1E6B58');
+    assert.equal(longObj.icon.length, 8);
+    assert.equal(longObj.faceDown, true);
+    assert.equal(longObj.action, 'flip');
+    assert.equal(longObj.from, 'top');
+
+    // Numeric seat index & draw action
+    const seatSpec = fx3d.normalizeCardSpec(null, { action: 'draw', from: 2 });
+    assert.equal(seatSpec.label, 'Bài');
+    assert.equal(seatSpec.action, 'draw');
+    assert.equal(seatSpec.from, 2);
+
+    // Invalid action/from fall back safely
+    const fallback = fx3d.normalizeCardSpec({ color: '   ' }, { action: 'explode', from: 'corner' });
+    assert.equal(fallback.color, '#B5422E');
+    assert.equal(fallback.action, 'play');
+    assert.equal(fallback.from, 'me');
+  });
+
+  it('treats rollDice3D, throwCard3D, and clearFx as safe no-ops in Node 22', () => {
+    const mockLayer = { innerHTML: '<div>old</div>' };
+    assert.doesNotThrow(() => fx3d.rollDice3D(null, [1, 2]));
+    assert.doesNotThrow(() => fx3d.rollDice3D(mockLayer, [3, 6], { theme: 'brass' }));
+    assert.doesNotThrow(() => fx3d.throwCard3D(undefined, { label: 'UNO' }));
+    assert.doesNotThrow(() => fx3d.throwCard3D(mockLayer, 'Bầu Cua', { action: 'flip', from: 'left' }));
+    assert.doesNotThrow(() => fx3d.clearFx(null));
+    assert.doesNotThrow(() => fx3d.clearFx({}));
+    assert.doesNotThrow(() => fx3d.clearFx(mockLayer));
+    assert.equal(mockLayer.innerHTML, '');
+  });
+});
+
+describe('voice', () => {
+  it('behaves safely in Node 22 with unsupported navigator, clean state shape, and non-throwing controls', async () => {
+    assert.equal(voice.isSupported(), false);
+
+    const initial = voice.getState();
+    assert.deepEqual(Object.keys(initial).sort(), [
+      'activePeers',
+      'micOn',
+      'remoteStates',
+      'roomConnected',
+      'speakerMuted',
+      'speaking',
+      'supported'
+    ].sort());
+    assert.equal(initial.supported, false);
+    assert.equal(initial.micOn, false);
+    assert.equal(initial.speaking, false);
+    assert.equal(initial.speakerMuted, false);
+    assert.equal(initial.roomConnected, false);
+    assert.equal(initial.activePeers, 0);
+    assert.deepEqual(initial.remoteStates, {});
+
+    // toggleMic returns graceful unsupported result without throwing
+    const micRes = await voice.toggleMic();
+    assert.equal(micRes.ok, false);
+    assert.equal(micRes.micOn, false);
+    assert.ok(typeof micRes.message === 'string' && micRes.message.length > 0);
+    assert.equal(voice.getState().micOn, false);
+
+    // toggleSpeakerMute toggles cleanly and notifies listener
+    const updates = [];
+    const unsub = voice.onStateChange((st) => updates.push(st));
+    assert.deepEqual(voice.toggleSpeakerMute(), { speakerMuted: true });
+    assert.equal(voice.getState().speakerMuted, true);
+    assert.deepEqual(voice.toggleSpeakerMute(), { speakerMuted: false });
+    assert.equal(voice.getState().speakerMuted, false);
+    assert.equal(updates.length, 2);
+    unsub();
+    voice.toggleSpeakerMute();
+    voice.toggleSpeakerMute();
+    assert.equal(updates.length, 2, 'Unsubscribed listener must not receive further updates');
+
+    // attachRoom handles null/non-room and mock room lifecycle cleanly
+    const detachNull = voice.attachRoom(null);
+    assert.equal(typeof detachNull, 'function');
+    assert.doesNotThrow(() => detachNull());
+    assert.equal(voice.getState().roomConnected, false);
+
+    let onVoiceCb = null;
+    let unsubCalled = false;
+    const detachMock = voice.attachRoom({
+      isRoom: true,
+      onIncomingCall: () => () => {},
+      onVoiceState: (cb) => {
+        onVoiceCb = cb;
+        return () => { unsubCalled = true; };
+      },
+      onPlayersChange: () => () => {}
+    });
+    assert.equal(voice.getState().roomConnected, true);
+    onVoiceCb('p2', { micOn: true, speaking: true });
+    const snap = voice.getState();
+    assert.deepEqual(snap.remoteStates, { p2: { micOn: true, speaking: true } });
+    // Mutating returned snapshot must not corrupt internal state
+    snap.remoteStates.p2.speaking = false;
+    assert.equal(voice.getState().remoteStates.p2.speaking, true);
+
+    detachMock();
+    assert.equal(unsubCalled, true);
+    assert.equal(voice.getState().roomConnected, false);
+    assert.deepEqual(voice.getState().remoteStates, {});
+
+    // stop() never throws and leaves voice state clean
+    assert.doesNotThrow(() => voice.stop());
+    assert.equal(voice.getState().micOn, false);
+    assert.equal(voice.getState().speaking, false);
+  });
+});
+

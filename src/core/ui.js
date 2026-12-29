@@ -923,7 +923,7 @@ export const ui = (() => {
         charBox.className = 'account-section';
         const charLabel = document.createElement('div');
         charLabel.className = 'option-label';
-        charLabel.textContent = 'Nhân vật ngồi bàn 3D';
+        charLabel.textContent = 'Nhân vật người que ngồi bàn POV';
         charBox.appendChild(charLabel);
 
         const charGrid = document.createElement('div');

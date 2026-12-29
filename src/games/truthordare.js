@@ -610,6 +610,8 @@ export const TruthOrDareEngine = (() => {
 })();
 
 export const truthordareGame = (() => {
+  const PERSONA_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
+  const SEAT_COLORS = ['#1E6B58', '#B5422E', '#B7832B', '#2F6494', '#6E7A38', '#8C4E32', '#3F5C7A', '#9A5B25', '#4E6E5D', '#A9463A'];
   const EMBLEM_SVG = `
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="6" y="6" width="52" height="52" rx="16" fill="#A9463A"/>
@@ -861,6 +863,19 @@ export const truthordareGame = (() => {
       }
       if (v.cardSeq !== lastCardSeq) {
         lastCardSeq = v.cardSeq;
+        if (v.phase === 'prompt' && v.currentCard) {
+          const type = v.currentCard.type;
+          const tObj = getTopicObj(v.currentCard.topic);
+          api?.fx?.throwCard?.(
+            {
+              label: type === 'truth' ? 'NÓI THẬT' : 'NHẬN THÁCH',
+              sublabel: tObj.shortName,
+              color: type === 'truth' ? '#1E6B58' : '#B5422E',
+              icon: type === 'truth' ? '💬' : '🔥'
+            },
+            { from: 'top', action: 'flip' }
+          );
+        }
         if (v.phase === 'prompt' || v.phase === 'penalty') {
           triggerCardFlip();
         }
@@ -1028,6 +1043,24 @@ export const truthordareGame = (() => {
         statusText,
         canUndo: false,
         canHint: false
+      });
+
+      api?.fx?.updateTableSeats?.({
+        playerCount: v.players.length,
+        mySeatIndex: isRoom && v.myIndex >= 0 ? v.myIndex : 0,
+        seats: v.players.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          personaId: PERSONA_IDS[idx % PERSONA_IDS.length],
+          color: SEAT_COLORS[idx % SEAT_COLORS.length],
+          active: v.currentPlayerIdx === idx && v.phase !== 'idle',
+          alive: true,
+          thinking: isSpinning && v.currentPlayerIdx === idx,
+          stash: `⭐ ${p.score} đ`,
+          badge: v.currentPlayerIdx === idx && v.phase !== 'idle'
+            ? (v.phase === 'prompt' ? (v.currentCard?.type === 'truth' ? 'Thật' : 'Thách') : (v.phase === 'penalty' ? 'Phạt' : 'Lượt'))
+            : ''
+        }))
       });
     }
 
