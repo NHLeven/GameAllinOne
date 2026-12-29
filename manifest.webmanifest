@@ -1,7 +1,7 @@
 {
   "name": "Hội Cờ Việt",
   "short_name": "Hội Cờ Việt",
-  "description": "14 trò chơi bàn cờ, dân gian và tụ họp Việt Nam: Ma Sói, Ai Là Gián Điệp, Mật Danh, Bài Đổi Màu, Ô Ăn Quan, Cờ Gánh, Cờ Hùm, Bầu Cua, Cờ Vua, Cờ Tướng, Cờ Caro, Cờ Cá Ngựa, Cờ Lật và Cờ Nhảy.",
+  "description": "Góc nhìn bàn 3D & 19 trò chơi bàn cờ, trinh thám, dân gian và tụ họp Việt Nam: Hồ Sơ Trinh Thám, Mèo Nổ, Cờ Tỷ Phú, Đảo Catan, Thật Hay Thách, Ma Sói, Ai Là Gián Điệp, Mật Danh, Bài Đổi Màu, Ô Ăn Quan, Cờ Gánh, Cờ Hùm, Bầu Cua, Cờ Vua, Cờ Tướng, Cờ Caro, Cờ Cá Ngựa, Cờ Lật và Cờ Nhảy.",
   "lang": "vi",
   "start_url": "./index.html",
   "display": "standalone",

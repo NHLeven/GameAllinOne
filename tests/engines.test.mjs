@@ -15,6 +15,12 @@ import { WerewolfEngine } from '../src/games/werewolf.js';
 import { SpyfallEngine } from '../src/games/spyfall.js';
 import { CodenamesEngine } from '../src/games/codenames.js';
 import { UnoEngine } from '../src/games/uno.js';
+import { MonopolyEngine } from '../src/games/monopoly.js';
+import { CatanEngine } from '../src/games/catan.js';
+import { ExplodingKittensEngine } from '../src/games/explodingkittens.js';
+import { TruthOrDareEngine } from '../src/games/truthordare.js';
+import { DetectiveEngine } from '../src/games/detective.js';
+import { table3d } from '../src/core/table3d.js';
 import { account } from '../src/core/account.js';
 import { storage } from '../src/core/storage.js';
 
@@ -1485,9 +1491,11 @@ describe('account', () => {
     assert.equal(user.perGamePlaySec.chess, 3000);
 
     const progress = account.getAchievementProgress();
-    assert.equal(progress.total, 12);
+    assert.equal(progress.total, 14);
     assert.equal(progress.items.find((i) => i.id === 'time_10m').unlocked, true);
     assert.equal(progress.items.find((i) => i.id === 'time_60m').unlocked, true);
+    assert.ok(progress.items.find((i) => i.id === 'detective_ace'));
+    assert.ok(progress.items.find((i) => i.id === 'board_tycoon'));
   });
 
   it('records matches, tracks win streaks, skips double-counting playtime, and unlocks category achievements', () => {
@@ -1560,10 +1568,32 @@ describe('account', () => {
     assert.equal(mLoss.user.bestStreak, 3);
     assert.equal(mLoss.user.history[0].gameId, 'chess');
 
-    // Fresh account unlocks party_host via recordRoomHosted()
-    account.register({ username: 'RoomHost', migrateGuest: false });
+    // Fresh account unlocks party_host via recordRoomHosted(), plus detective_ace & board_tycoon
+    account.register({ username: 'RoomHost', characterId: 'detective', migrateGuest: false });
+    assert.equal(account.getActiveUser().characterId, 'detective');
+    assert.equal(account.updateProfile({ characterId: 'tea_master' }).characterId, 'tea_master');
+    assert.equal(account.updateProfile({ characterId: 'invalid_persona' }).characterId, 'tea_master');
+
     const hosted = account.recordRoomHosted();
     assert.ok(hosted.some((a) => a.id === 'party_host'));
+
+    const detWin = account.recordMatch({
+      gameId: 'detective',
+      gameName: 'Hồ Sơ Trinh Thám',
+      category: 'mystery',
+      result: 'win',
+      durationSec: 120
+    });
+    assert.ok(detWin.newlyUnlocked.some((a) => a.id === 'detective_ace'));
+
+    const tycoonWin = account.recordMatch({
+      gameId: 'monopoly',
+      gameName: 'Cờ Tỷ Phú',
+      category: 'family',
+      result: 'win',
+      durationSec: 150
+    });
+    assert.ok(tycoonWin.newlyUnlocked.some((a) => a.id === 'board_tycoon'));
   });
 
   it('roundtrips UTF-8 profile codes and formats durations accurately', () => {
@@ -1572,9 +1602,11 @@ describe('account', () => {
       displayName: 'Nguyễn Hoàng Thảo',
       pin: '4321',
       avatar: '🪷',
+      characterId: 'heroine',
       migrateGuest: false
     });
     assert.equal(reg.ok, true);
+    assert.equal(reg.user.characterId, 'heroine');
     storage.recordResult('baucua', 'win');
     account.recordMatch({
       gameId: 'baucua',
@@ -1597,6 +1629,7 @@ describe('account', () => {
     assert.equal(restored.user.username, 'HoàngLong');
     assert.equal(restored.user.displayName, 'Nguyễn Hoàng Thảo');
     assert.equal(restored.user.avatar, '🪷');
+    assert.equal(restored.user.characterId, 'heroine');
     assert.equal(restored.user.totalPlaySec, 125);
     assert.equal(restored.user.bestStreak, 1);
     assert.equal(storage.getStats('baucua').wins, 1);
@@ -2364,5 +2397,861 @@ describe('UnoEngine', () => {
     assert.equal(s.phase, 'ended', `UNO simulation should finish cleanly (steps=${steps})`);
     assert.ok(Number.isInteger(s.winner));
     assert.equal(s.hands[s.winner].length, 0);
+  });
+});
+
+describe('table3d', () => {
+  const ALL_19_GAME_IDS = [
+    'detective', 'explodingkittens', 'monopoly', 'catan', 'truthordare',
+    'ludo', 'werewolf', 'spyfall', 'codenames', 'uno',
+    'oanquan', 'coganh', 'cohum', 'baucua',
+    'chess', 'xiangqi', 'caro', 'reversi', 'checkers'
+  ];
+  const CLASSIC_11_DEG = [
+    'chess', 'xiangqi', 'checkers', 'reversi', 'ludo',
+    'oanquan', 'coganh', 'cohum', 'baucua', 'monopoly', 'catan'
+  ];
+  const DENSE_0_DEG = [
+    'caro', 'uno', 'explodingkittens', 'codenames',
+    'werewolf', 'spyfall', 'truthordare', 'detective'
+  ];
+  const MOODS = ['idle', 'active', 'thinking', 'win', 'alert'];
+
+  it('defines 6 Vietnamese personas, 5 emotes, and safe lookup fallbacks', () => {
+    assert.equal(table3d.CHARACTERS.length, 6);
+    const ids = new Set(table3d.CHARACTERS.map((c) => c.id));
+    assert.equal(ids.size, 6);
+    assert.deepEqual(
+      table3d.CHARACTERS.map((c) => c.id),
+      ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master']
+    );
+    for (const c of table3d.CHARACTERS) {
+      assert.ok(c.name && c.title && c.cloakColor && c.accentColor);
+    }
+
+    assert.equal(table3d.EMOTES.length, 5);
+    assert.equal(new Set(table3d.EMOTES).size, 5);
+
+    for (const c of table3d.CHARACTERS) {
+      assert.equal(table3d.getCharacterById(c.id).id, c.id);
+    }
+    assert.equal(table3d.getCharacterById('nonexistent').id, 'scholar');
+    assert.equal(table3d.getCharacterById(null).id, 'scholar');
+  });
+
+  it('maps deterministic opponents and exact 3D tilt profiles for all 19 games', () => {
+    const validIds = new Set(table3d.CHARACTERS.map((c) => c.id));
+    for (const id of ALL_19_GAME_IDS) {
+      const opp = table3d.getOpponentPersona(id);
+      assert.ok(validIds.has(opp), `Invalid opponent persona "${opp}" for ${id}`);
+      assert.equal(table3d.getOpponentPersona(id), opp);
+    }
+    assert.ok(validIds.has(table3d.getOpponentPersona('unknown_game')));
+
+    for (const id of CLASSIC_11_DEG) {
+      const t = table3d.getGameTilt(id);
+      assert.equal(t.tiltDeg, 11, `${id} should tilt 11°`);
+      assert.equal(t.scale, 0.965);
+      assert.equal(t.depthPx, 12);
+      assert.ok(t.feltTint);
+    }
+    for (const id of DENSE_0_DEG) {
+      const t = table3d.getGameTilt(id);
+      assert.equal(t.tiltDeg, 0, `${id} should tilt 0°`);
+      assert.equal(t.scale, 0.99);
+      assert.equal(t.depthPx, 8);
+      assert.ok(t.feltTint);
+    }
+    const fallbackTilt = table3d.getGameTilt('unknown_game');
+    assert.equal(typeof fallbackTilt.tiltDeg, 'number');
+  });
+
+  it('renders valid inline SVGs across all 6 personas × 5 moods with zero external URLs', () => {
+    for (const persona of table3d.CHARACTERS) {
+      const renderedSet = new Set();
+      for (const mood of MOODS) {
+        const svg = table3d.renderCharacterSvg(persona.id, mood);
+        assert.match(svg, /^<svg\b[^>]*viewBox="0 0 80 72"/);
+        assert.match(svg, /<\/svg>\s*$/);
+        assert.equal(/https?:\/\//i.test(svg), false, `${persona.id}/${mood} must not reference external URLs`);
+        assert.equal(/url\s*\(/i.test(svg), false, `${persona.id}/${mood} must not use url()`);
+        renderedSet.add(svg);
+      }
+      assert.equal(renderedSet.size, MOODS.length, `${persona.id} should render distinct SVGs per mood`);
+    }
+    const fallbackSvg = table3d.renderCharacterSvg('missing_id', 'idle');
+    assert.match(fallbackSvg, /^<svg\b/);
+  });
+});
+
+describe('MonopolyEngine', () => {
+  it('defines 24 unique perimeter tiles and initial cash/state', () => {
+    assert.equal(MonopolyEngine.TILES.length, 24);
+    assert.equal(new Set(MonopolyEngine.TILES.map((t) => t.idx)).size, 24);
+    assert.equal(new Set(MonopolyEngine.TILES.map((t) => `${t.r},${t.c}`)).size, 24);
+    const purchasable = MonopolyEngine.TILES.filter((t) => t.type === 'property' || t.type === 'station');
+    assert.equal(new Set(purchasable.map((t) => t.name)).size, purchasable.length);
+    assert.equal(MonopolyEngine.TILES[0].type, 'go');
+    assert.equal(MonopolyEngine.TILES[6].type, 'jail');
+    assert.equal(MonopolyEngine.TILES[12].type, 'parking');
+    assert.equal(MonopolyEngine.TILES[18].type, 'goto_jail');
+
+    const s = MonopolyEngine.createInitialState({ playerCount: 4, mode: 'ai', rounds: 15 }, makeSeededRng(11));
+    assert.equal(s.players.length, 4);
+    for (const p of s.players) {
+      assert.equal(p.cash, MonopolyEngine.STARTING_CASH);
+      assert.equal(p.pos, 0);
+      assert.equal(p.bankrupt, false);
+    }
+  });
+
+  it('awards GO bonus +200, supports buy/decline, rent doubling for full set, and even house building to Hotel (4)', () => {
+    let s = MonopolyEngine.createInitialState({ playerCount: 2, rounds: 15 }, makeSeededRng(17));
+    const startCash = s.players[0].cash;
+
+    // Land on property tile 1 and buy
+    let res = MonopolyEngine.moveAndResolve(s, 0, { d1: 0, d2: 1 }, makeSeededRng(17));
+    assert.equal(res.needsBuyDecision, true);
+    s = MonopolyEngine.buyProperty(res.state, 0);
+    assert.equal(s.tiles[1].owner, 0);
+    assert.equal(s.players[0].cash, startCash - MonopolyEngine.TILES[1].price);
+
+    // Base rent with partial group
+    const baseRent = MonopolyEngine.calcRent(s, 1);
+    assert.equal(baseRent, MonopolyEngine.TILES[1].rent[0]);
+
+    // Decline buy on tile 3
+    s = MonopolyEngine.endTurn(s); // p1
+    res = MonopolyEngine.moveAndResolve(s, 1, { d1: 1, d2: 2 }, makeSeededRng(17));
+    assert.equal(res.needsBuyDecision, true);
+    s = MonopolyEngine.declineBuy(res.state, 1);
+    assert.equal(s.tiles[3].owner, null);
+
+    // Complete g1 color group for p0 -> rent doubles
+    s.tiles[3].owner = 0;
+    assert.equal(MonopolyEngine.ownsColorGroup(s, 0, 'g1'), true);
+    assert.equal(MonopolyEngine.calcRent(s, 1), baseRent * 2);
+
+    // Even house building up to Hotel (4)
+    s.turnIdx = 0;
+    s.phase = 'action';
+    s.players[0].cash = 5000;
+    assert.equal(MonopolyEngine.canBuildHouse(s, 0, 1), true);
+    assert.equal(MonopolyEngine.canBuildHouse(s, 0, 3), true);
+    s = MonopolyEngine.buildHouse(s, 0, 1);
+    assert.equal(s.tiles[1].houses, 1);
+    // Cannot build 2nd house on tile 1 before tile 3 has 1
+    assert.equal(MonopolyEngine.canBuildHouse(s, 0, 1), false);
+    assert.equal(MonopolyEngine.canBuildHouse(s, 0, 3), true);
+    for (let level = 1; level <= MonopolyEngine.MAX_HOUSES; level += 1) {
+      if (s.tiles[1].houses < level) s = MonopolyEngine.buildHouse(s, 0, 1);
+      if (s.tiles[3].houses < level) s = MonopolyEngine.buildHouse(s, 0, 3);
+    }
+    assert.equal(s.tiles[1].houses, 4);
+    assert.equal(s.tiles[3].houses, 4);
+    assert.equal(MonopolyEngine.canBuildHouse(s, 0, 1), false);
+
+    // Even selling rule & refund
+    const cashBeforeSell = s.players[0].cash;
+    s = MonopolyEngine.sellHouse(s, 0, 1);
+    assert.equal(s.tiles[1].houses, 3);
+    assert.equal(s.players[0].cash, cashBeforeSell + Math.floor(MonopolyEngine.TILES[1].houseCost / 2));
+    assert.equal(MonopolyEngine.canSellHouse(s, 0, 1), false);
+    assert.equal(MonopolyEngine.canSellHouse(s, 0, 3), true);
+
+    // Passing GO grants +200
+    s.players[0].pos = 22;
+    const cashBeforeGo = s.players[0].cash;
+    const goRes = MonopolyEngine.moveAndResolve(s, 0, { d1: 2, d2: 3 }, makeSeededRng(17));
+    assert.equal(goRes.passedGo, true);
+    assert.equal(goRes.state.players[0].pos, 3);
+    assert.equal(goRes.state.players[0].cash, cashBeforeGo + MonopolyEngine.PASS_GO_BONUS);
+  });
+
+  it('handles 3 consecutive doubles -> Jail, bail, mortgage/unmortgage, bankruptcy, and round-limit win', () => {
+    let s = MonopolyEngine.createInitialState({ playerCount: 2, rounds: 15 }, makeSeededRng(23));
+    // 1st & 2nd doubles keep turnIdx=0 in roll phase
+    s = MonopolyEngine.moveAndResolve(s, 0, { d1: 1, d2: 1 }, makeSeededRng(23)).state;
+    s = MonopolyEngine.declineBuy(s, 0);
+    // Avoid tile 1/3 auto-buy blocking; directly set pos to parking-adjacent non-property
+    s.players[0].pos = 0;
+    s.phase = 'roll';
+    s.doublesCount = 2;
+    s = MonopolyEngine.moveAndResolve(s, 0, { d1: 2, d2: 2 }, makeSeededRng(23)).state;
+    assert.equal(s.players[0].inJail, true);
+    assert.equal(s.players[0].pos, 6);
+
+    // Pay bail on next turn
+    s.phase = 'roll';
+    s.turnIdx = 0;
+    const cashBeforeBail = s.players[0].cash;
+    const potBeforeBail = s.parkingPot;
+    s = MonopolyEngine.payBail(s, 0);
+    assert.equal(s.players[0].inJail, false);
+    assert.equal(s.players[0].cash, cashBeforeBail - MonopolyEngine.BAIL_COST);
+    assert.equal(s.parkingPot, potBeforeBail + MonopolyEngine.BAIL_COST);
+
+    // Mortgage & unmortgage (rent = 0 while mortgaged)
+    s.tiles[1].owner = 0;
+    s.phase = 'action';
+    const tile1Price = MonopolyEngine.TILES[1].price;
+    const cashPreMort = s.players[0].cash;
+    assert.equal(MonopolyEngine.canMortgage(s, 0, 1), true);
+    s = MonopolyEngine.mortgageProperty(s, 0, 1);
+    assert.equal(s.tiles[1].mortgaged, true);
+    assert.equal(s.players[0].cash, cashPreMort + Math.floor(tile1Price / 2));
+    assert.equal(MonopolyEngine.calcRent(s, 1), 0);
+    assert.equal(MonopolyEngine.canUnmortgage(s, 0, 1), true);
+    s = MonopolyEngine.unmortgageProperty(s, 0, 1);
+    assert.equal(s.tiles[1].mortgaged, false);
+    assert.equal(s.players[0].cash, cashPreMort + Math.floor(tile1Price / 2) - Math.ceil(tile1Price * 0.55));
+
+    // Bankruptcy win when p1 cannot pay huge rent on tile 23
+    s.tiles[22].owner = 0;
+    s.tiles[23].owner = 0;
+    s.tiles[22].houses = 4;
+    s.tiles[23].houses = 4;
+    s.turnIdx = 1;
+    s.phase = 'roll';
+    s.players[1].pos = 21;
+    s.players[1].cash = 5;
+    s = MonopolyEngine.moveAndResolve(s, 1, { d1: 1, d2: 1 }, makeSeededRng(23)).state;
+    assert.equal(s.players[1].bankrupt, true);
+    assert.equal(s.phase, 'over');
+    assert.equal(s.gameOverReason, 'bankruptcy');
+    assert.equal(s.winnerIdx, 0);
+
+    // Round-limit net-worth victory
+    let rs = MonopolyEngine.createInitialState({ playerCount: 2, rounds: 15 }, makeSeededRng(29));
+    rs.round = 15;
+    rs.turnIdx = 1;
+    rs.phase = 'action';
+    rs.players[0].cash = 900;
+    rs.players[1].cash = 1800;
+    rs = MonopolyEngine.endTurn(rs);
+    assert.equal(rs.phase, 'over');
+    assert.equal(rs.gameOverReason, 'rounds');
+    assert.equal(rs.winnerIdx, 1);
+  });
+
+  it('runs a full 15-round AI simulation with valid actions only', () => {
+    const rng = makeSeededRng(31);
+    let s = MonopolyEngine.createInitialState({ playerCount: 3, rounds: 15 }, rng);
+    let steps = 0;
+    while (s.phase !== 'over' && steps < 600) {
+      const p = s.turnIdx;
+      const act = MonopolyEngine.getAiAction(s, p);
+      if (act.type === 'payBail') {
+        s = MonopolyEngine.payBail(s, p);
+      } else if (act.type === 'roll') {
+        s = MonopolyEngine.moveAndResolve(s, p, MonopolyEngine.rollDice(rng), rng).state;
+      } else if (act.type === 'buy') {
+        s = MonopolyEngine.buyProperty(s, p);
+      } else if (act.type === 'decline') {
+        s = MonopolyEngine.declineBuy(s, p);
+      } else if (act.type === 'build') {
+        assert.equal(MonopolyEngine.canBuildHouse(s, p, act.tileIdx), true);
+        s = MonopolyEngine.buildHouse(s, p, act.tileIdx);
+      } else if (act.type === 'end') {
+        s = MonopolyEngine.endTurn(s);
+      } else {
+        assert.fail(`Unexpected Monopoly AI action: ${JSON.stringify(act)}`);
+      }
+      steps += 1;
+    }
+    assert.equal(s.phase, 'over');
+    assert.ok(Number.isInteger(s.winnerIdx));
+    assert.ok(s.winnerIdx >= 0 && s.winnerIdx < 3);
+  });
+});
+
+describe('CatanEngine', () => {
+  it('constructs exact 19 hexes, 54 vertices, 72 edges, 4 coastal 3:1 ports with symmetric adjacency', () => {
+    const { hexes, vertices, edges, ports, vertexAdjVertices, vertexAdjEdges, vertexAdjHexes, edgeVertices } = CatanEngine.GEOM;
+    assert.equal(hexes.length, 19);
+    assert.equal(vertices.length, 54);
+    assert.equal(edges.length, 72);
+    assert.equal(ports.length, 4);
+
+    for (const port of ports) {
+      assert.equal(port.rate, 3);
+      assert.equal(port.type, 'any');
+      const e = edges[port.edgeId];
+      assert.equal(e.adjHexes.length, 1, 'Port edge must be coastal');
+      assert.deepEqual([e.v1, e.v2].sort((a, b) => a - b), [port.v1, port.v2].sort((a, b) => a - b));
+    }
+
+    for (let v = 0; v < 54; v += 1) {
+      assert.ok(vertexAdjVertices[v].length >= 2 && vertexAdjVertices[v].length <= 3);
+      assert.equal(vertexAdjVertices[v].length, vertexAdjEdges[v].length);
+      for (const u of vertexAdjVertices[v]) {
+        assert.ok(vertexAdjVertices[u].includes(v), `Non-symmetric vertex adj ${v}<->${u}`);
+      }
+      for (const eid of vertexAdjEdges[v]) {
+        assert.ok(edgeVertices[eid].includes(v), `Edge ${eid} missing endpoint ${v}`);
+      }
+      assert.ok(vertexAdjHexes[v].length >= 1 && vertexAdjHexes[v].length <= 3);
+    }
+    for (let e = 0; e < 72; e += 1) {
+      const [a, b] = edgeVertices[e];
+      assert.ok(vertexAdjEdges[a].includes(e));
+      assert.ok(vertexAdjEdges[b].includes(e));
+    }
+  });
+
+  it('enforces snake setup, distance rule, 2nd settlement starting resources, build actions, and bank trades', () => {
+    const rng = makeSeededRng(41);
+    let s = CatanEngine.createInitialState({ playerCount: 3, targetVp: 8 }, rng);
+    assert.deepEqual(s.setupOrder, [0, 1, 2, 2, 1, 0]);
+
+    // Place first 5 setup settlements & roads via AI; inspect 6th manually for starting resources
+    for (let step = 0; step < 5; step += 1) {
+      const p = s.turnPlayer;
+      const vAct = CatanEngine.getAiAction(s, p);
+      assert.equal(vAct.type, 'setup_settlement');
+      // Verify distance rule against already placed settlements
+      for (const adj of CatanEngine.GEOM.vertexAdjVertices[vAct.vertexId]) {
+        assert.equal(s.vertices[adj], null);
+      }
+      s = CatanEngine.placeSetupSettlement(s, p, vAct.vertexId);
+      const rAct = CatanEngine.getAiAction(s, p);
+      assert.equal(rAct.type, 'setup_road');
+      s = CatanEngine.placeSetupRoad(s, p, rAct.edgeId);
+    }
+
+    // Distance rule check: vertex adjacent to an occupied vertex must not be valid
+    const occupiedV = s.vertices.findIndex((v) => v !== null);
+    const validSetup = CatanEngine.getSetupValidVertices(s);
+    for (const adj of CatanEngine.GEOM.vertexAdjVertices[occupiedV]) {
+      assert.equal(validSetup.includes(adj), false);
+    }
+
+    // 6th (2nd settlement for p0) grants starting resources from adjacent non-desert hexes
+    const resBefore = CatanEngine.totalRes(s.players[0].res);
+    const pickV = validSetup[0];
+    const expectedGain = CatanEngine.GEOM.vertexAdjHexes[pickV].filter(
+      (hIdx) => s.hexes[hIdx].resource !== 'desert'
+    ).length;
+    s = CatanEngine.placeSetupSettlement(s, 0, pickV);
+    assert.equal(CatanEngine.totalRes(s.players[0].res) - resBefore, expectedGain);
+    const r6 = CatanEngine.getSetupValidEdges(s, 0)[0];
+    s = CatanEngine.placeSetupRoad(s, 0, r6);
+    assert.equal(s.phase, 'roll');
+
+    // Give p0 plenty of resources to test buildRoad, buildSettlement, upgradeCity, and bankTrade
+    s.phase = 'action';
+    s.turnPlayer = 0;
+    s.players[0].res = { wood: 10, brick: 10, sheep: 10, wheat: 10, ore: 10 };
+
+    const roadEdge = CatanEngine.getValidRoadEdges(s, 0)[0];
+    const roadsBefore = s.players[0].roadsBuilt;
+    s = CatanEngine.buildRoad(s, 0, roadEdge);
+    assert.equal(s.players[0].roadsBuilt, roadsBefore + 1);
+    assert.equal(s.edges[roadEdge], 0);
+
+    // Build settlement if reachable, otherwise extend road once more
+    let validSettle = CatanEngine.getValidSettlementVertices(s, 0);
+    if (validSettle.length === 0) {
+      const nextRoad = CatanEngine.getValidRoadEdges(s, 0)[0];
+      s = CatanEngine.buildRoad(s, 0, nextRoad);
+      validSettle = CatanEngine.getValidSettlementVertices(s, 0);
+    }
+    assert.ok(validSettle.length > 0);
+    const settleV = validSettle[0];
+    const vpBeforeSettle = CatanEngine.computeVP(s, 0);
+    s = CatanEngine.buildSettlement(s, 0, settleV);
+    assert.equal(s.vertices[settleV].type, 'settlement');
+    assert.equal(CatanEngine.computeVP(s, 0), vpBeforeSettle + 1);
+
+    // Upgrade city
+    const cityV = CatanEngine.getValidCityVertices(s, 0)[0];
+    s = CatanEngine.upgradeCity(s, 0, cityV);
+    assert.equal(s.vertices[cityV].type, 'city');
+    assert.equal(CatanEngine.computeVP(s, 0), vpBeforeSettle + 2);
+
+    // Bank trade 4:1 vs 3:1 coastal port
+    const hasPort = CatanEngine.GEOM.portVertexIds.some((vid) => s.vertices[vid]?.owner === 0);
+    if (!hasPort) {
+      assert.equal(CatanEngine.getTradeRate(s, 0), 4);
+      const woodBefore = s.players[0].res.wood;
+      const oreBefore = s.players[0].res.ore;
+      s = CatanEngine.bankTrade(s, 0, 'wood', 'ore');
+      assert.equal(s.players[0].res.wood, woodBefore - 4);
+      assert.equal(s.players[0].res.ore, oreBefore + 1);
+
+      s.vertices[CatanEngine.GEOM.portVertexIds[0]] = { owner: 0, type: 'settlement' };
+    }
+    assert.equal(CatanEngine.getTradeRate(s, 0), 3);
+    const brickBefore = s.players[0].res.brick;
+    const sheepBefore = s.players[0].res.sheep;
+    s = CatanEngine.bankTrade(s, 0, 'brick', 'sheep');
+    assert.equal(s.players[0].res.brick, brickBefore - 3);
+    assert.equal(s.players[0].res.sheep, sheepBefore + 1);
+  });
+
+  it('handles roll-7 discard & robber steal, dev cards, Longest Road DFS blocking, and VP victory', () => {
+    const rng = makeSeededRng(47);
+    let s = CatanEngine.createInitialState({ playerCount: 2, targetVp: 8 }, rng);
+    while (s.phase.startsWith('setup')) {
+      const a = CatanEngine.getAiAction(s, s.turnPlayer);
+      s = a.type === 'setup_settlement'
+        ? CatanEngine.placeSetupSettlement(s, s.turnPlayer, a.vertexId)
+        : CatanEngine.placeSetupRoad(s, s.turnPlayer, a.edgeId);
+    }
+
+    // Force roll 7 with p1 holding 8 cards
+    s.players[0].res = { wood: 1, brick: 1, sheep: 0, wheat: 0, ore: 0 };
+    s.players[1].res = { wood: 4, brick: 4, sheep: 0, wheat: 0, ore: 0 };
+    const fixed7Rng = (() => {
+      let i = 0;
+      return () => (i++ % 2 === 0 ? 0.45 : 0.6); // 3 + 4 = 7
+    })();
+    s = CatanEngine.rollDice(s, fixed7Rng);
+    assert.equal(s.lastDice.sum, 7);
+    assert.equal(s.phase, 'discard');
+    assert.equal(s.pendingDiscards[0].playerIdx, 1);
+    assert.equal(s.pendingDiscards[0].count, 4);
+    s = CatanEngine.discardResources(s, 1, { wood: 2, brick: 2, sheep: 0, wheat: 0, ore: 0 });
+    assert.equal(s.phase, 'robber');
+
+    // Move robber onto a hex touching p1 settlement and steal 1 card
+    const p1Hex = s.hexes.findIndex(
+      (h) => h.idx !== s.robberHex && CatanEngine.getRobberVictims(s, h.idx, 0).includes(1)
+    );
+    const targetHex = p1Hex >= 0 ? p1Hex : (s.robberHex + 1) % s.hexes.length;
+    const p0Before = CatanEngine.totalRes(s.players[0].res);
+    s = CatanEngine.moveRobber(s, targetHex, p1Hex >= 0 ? 1 : null, rng);
+    assert.equal(s.robberHex, targetHex);
+    assert.equal(s.phase, 'action');
+    if (p1Hex >= 0) assert.equal(CatanEngine.totalRes(s.players[0].res), p0Before + 1);
+
+    // Dev cards: year_of_plenty, monopoly, road_building, knight
+    s.turnNumber = 10;
+    s.devPlayedThisTurn = false;
+    s.players[0].devCards = [
+      { id: 'd_yop', type: 'year_of_plenty', boughtTurn: 1 },
+      { id: 'd_mono', type: 'monopoly', boughtTurn: 1 },
+      { id: 'd_rb', type: 'road_building', boughtTurn: 1 },
+      { id: 'd_kn', type: 'knight', boughtTurn: 1 }
+    ];
+    const wheatPre = s.players[0].res.wheat;
+    s = CatanEngine.playDevCard(s, 0, 'd_yop', { res1: 'wheat', res2: 'wheat' });
+    assert.equal(s.players[0].res.wheat, wheatPre + 2);
+
+    s.devPlayedThisTurn = false;
+    s.players[1].res.brick = 3;
+    const brickPre = s.players[0].res.brick;
+    s = CatanEngine.playDevCard(s, 0, 'd_mono', { res: 'brick' });
+    assert.equal(s.players[0].res.brick, brickPre + 3);
+    assert.equal(s.players[1].res.brick, 0);
+
+    s.devPlayedThisTurn = false;
+    s = CatanEngine.playDevCard(s, 0, 'd_rb');
+    assert.equal(s.roadBuildingLeft, 2);
+
+    s.devPlayedThisTurn = false;
+    s = CatanEngine.playDevCard(s, 0, 'd_kn');
+    assert.equal(s.players[0].knightsPlayed, 1);
+    assert.equal(s.phase, 'robber');
+    s = CatanEngine.moveRobber(s, (s.robberHex + 1) % s.hexes.length, null, rng);
+
+    // Longest Road DFS with opponent settlement breaking path
+    const lrState = CatanEngine.createInitialState({ playerCount: 2, targetVp: 8 }, rng);
+    // Walk a simple 4-edge path
+    const startV = 0;
+    const pathV = [startV];
+    const pathE = [];
+    for (let step = 0; step < 4; step += 1) {
+      const cur = pathV[pathV.length - 1];
+      const nextEdge = CatanEngine.GEOM.vertexAdjEdges[cur].find((eid) => {
+        if (pathE.includes(eid)) return false;
+        const [a, b] = CatanEngine.GEOM.edgeVertices[eid];
+        const other = a === cur ? b : a;
+        return !pathV.includes(other);
+      });
+      const [a, b] = CatanEngine.GEOM.edgeVertices[nextEdge];
+      pathE.push(nextEdge);
+      pathV.push(a === cur ? b : a);
+    }
+    for (const eid of pathE) lrState.edges[eid] = 0;
+    assert.equal(CatanEngine.computeLongestRoad(lrState, 0), 4);
+    lrState.vertices[pathV[2]] = { owner: 1, type: 'settlement' };
+    assert.equal(CatanEngine.computeLongestRoad(lrState, 0), 2);
+  });
+
+  it('completes a randomized AI-vs-AI game reaching target VP with valid actions', () => {
+    const rng = makeSeededRng(53);
+    let s = CatanEngine.createInitialState({ playerCount: 3, targetVp: 8 }, rng);
+    let steps = 0;
+    while (s.phase !== 'over' && steps < 900) {
+      const actor = s.phase === 'discard' ? s.pendingDiscards[0].playerIdx : s.turnPlayer;
+      const act = CatanEngine.getAiAction(s, actor);
+      switch (act.type) {
+        case 'setup_settlement': s = CatanEngine.placeSetupSettlement(s, actor, act.vertexId); break;
+        case 'setup_road': s = CatanEngine.placeSetupRoad(s, actor, act.edgeId); break;
+        case 'roll': s = CatanEngine.rollDice(s, rng); break;
+        case 'discard': s = CatanEngine.discardResources(s, actor, act.discardMap); break;
+        case 'robber': s = CatanEngine.moveRobber(s, act.hexIdx, act.victimIdx, rng); break;
+        case 'road': s = CatanEngine.buildRoad(s, actor, act.edgeId); break;
+        case 'settlement': s = CatanEngine.buildSettlement(s, actor, act.vertexId); break;
+        case 'city': s = CatanEngine.upgradeCity(s, actor, act.vertexId); break;
+        case 'trade': s = CatanEngine.bankTrade(s, actor, act.giveRes, act.getRes); break;
+        case 'buyDev': s = CatanEngine.buyDevCard(s, actor, rng); break;
+        case 'playDev': s = CatanEngine.playDevCard(s, actor, act.cardId, act.params); break;
+        case 'end': s = CatanEngine.endTurn(s); break;
+        default: assert.fail(`Unexpected Catan AI action: ${JSON.stringify(act)}`);
+      }
+      steps += 1;
+    }
+    assert.equal(s.phase, 'over', `Catan simulation should finish (steps=${steps}, phase=${s.phase})`);
+    assert.ok(CatanEngine.computeVP(s, s.winnerIdx) >= 8);
+  });
+});
+
+describe('ExplodingKittensEngine', () => {
+  it('defines 12 card types and deals 1 Defuse + 4 safe cards with playerCount - 1 bombs', () => {
+    assert.equal(ExplodingKittensEngine.CARD_TYPES.length, 12);
+    for (const t of ExplodingKittensEngine.CARD_TYPES) {
+      assert.ok(ExplodingKittensEngine.CARD_INFO[t], `Missing CARD_INFO for ${t}`);
+    }
+    for (const count of [2, 3, 4]) {
+      const s = ExplodingKittensEngine.createInitialState({ playerCount: count, rng: makeSeededRng(61 + count) });
+      assert.equal(s.players.length, count);
+      for (let i = 0; i < count; i += 1) {
+        assert.equal(s.hands[i].length, 5);
+        assert.equal(s.hands[i].filter((c) => c.type === 'defuse').length, 1);
+        assert.equal(s.hands[i].filter((c) => c.type === 'explode').length, 0);
+      }
+      const bombs = s.drawPile.filter((c) => c.type === 'explode').length;
+      assert.equal(bombs, count - 1);
+      assert.equal(ExplodingKittensEngine.getDangerPercent(s), Math.round((bombs / s.drawPile.length) * 100));
+    }
+  });
+
+  it('supports skip, attack stacking, future private peek, shuffle, favor, nope cancel, and cat pair steal', () => {
+    let s = ExplodingKittensEngine.createInitialState({ playerCount: 3, rng: makeSeededRng(67) });
+    s.hands[0] = [
+      { id: 'c_skip', type: 'skip' },
+      { id: 'c_atk', type: 'attack' },
+      { id: 'c_fut', type: 'future' },
+      { id: 'c_shuf', type: 'shuffle' },
+      { id: 'c_fav', type: 'favor' },
+      { id: 'c_cat1', type: 'cat_pho' },
+      { id: 'c_cat2', type: 'cat_pho' }
+    ];
+    s.hands[1] = [
+      { id: 'p1_atk', type: 'attack' },
+      { id: 'p1_nope', type: 'nope' },
+      { id: 'p1_def', type: 'defuse' }
+    ];
+    s.hands[2] = [
+      { id: 'p2_nope', type: 'nope' },
+      { id: 'p2_cat', type: 'cat_tra' }
+    ];
+
+    // Future peek private to p0 only
+    const fut = ExplodingKittensEngine.playCard(s, 0, 'c_fut');
+    assert.equal(fut.ok, true);
+    const view0 = ExplodingKittensEngine.getPlayerView(fut.state, s.players[0].id);
+    const view1 = ExplodingKittensEngine.getPlayerView(fut.state, s.players[1].id);
+    assert.equal(view0.peekCards.length, 3);
+    assert.equal(view1.peekCards, null);
+    assert.equal(view0.hand.length, 6);
+    assert.equal(view1.hand.length, 3);
+    assert.equal(view0.players[1].handCount, 3);
+    assert.equal('hands' in view0, false);
+
+    // Shuffle cancels with out-of-turn Nope
+    const preShuffleTop = fut.state.drawPile.map((c) => c.id);
+    const shuf = ExplodingKittensEngine.playCard(fut.state, 0, 'c_shuf', null, { rng: makeSeededRng(71) });
+    assert.equal(shuf.ok, true);
+    const noped = ExplodingKittensEngine.playCard(shuf.state, 1, 'p1_nope');
+    assert.equal(noped.ok, true);
+    assert.deepEqual(noped.state.drawPile.map((c) => c.id), preShuffleTop);
+
+    // Favor steals from p2
+    const fav = ExplodingKittensEngine.playCard(noped.state, 0, 'c_fav', 2, { rng: makeSeededRng(73) });
+    assert.equal(fav.ok, true);
+    assert.equal(fav.state.hands[2].length, 1);
+
+    // Cat pair steals from p2
+    const cat = ExplodingKittensEngine.playCatPair(fav.state, 0, 'c_cat1', 'c_cat2', 2, { rng: makeSeededRng(79) });
+    assert.equal(cat.ok, true);
+    assert.equal(cat.state.hands[2].length, 0);
+
+    // Skip advances turn to p1
+    const sk = ExplodingKittensEngine.playCard(cat.state, 0, 'c_skip');
+    assert.equal(sk.ok, true);
+    assert.equal(sk.state.turn, 1);
+
+    // Attack stacking: p1 attacks p2 (2 turns); give p2 attack -> p0 gets 4 turns
+    const atk1 = ExplodingKittensEngine.playCard(sk.state, 1, 'p1_atk');
+    assert.equal(atk1.ok, true);
+    assert.equal(atk1.state.turn, 2);
+    assert.equal(atk1.state.turnsRemaining, 2);
+    atk1.state.hands[2].push({ id: 'p2_atk', type: 'attack' });
+    const atk2 = ExplodingKittensEngine.playCard(atk1.state, 2, 'p2_atk');
+    assert.equal(atk2.ok, true);
+    assert.equal(atk2.state.turn, 0);
+    assert.equal(atk2.state.turnsRemaining, 4);
+  });
+
+  it('handles bomb draw -> defuse_place -> insertExplodeCard, elimination, last-alive win, and AI sims', () => {
+    let s = ExplodingKittensEngine.createInitialState({ playerCount: 2, rng: makeSeededRng(83) });
+    s.drawPile.push({ id: 'bomb_top', type: 'explode' });
+    s.hands[0] = [{ id: 'def0', type: 'defuse' }];
+    const defRes = ExplodingKittensEngine.drawCard(s, 0);
+    assert.equal(defRes.ok, true);
+    assert.equal(defRes.state.phase, 'defuse_place');
+    assert.equal(defRes.state.pendingDefuse.playerIdx, 0);
+
+    // Re-insert bomb right at index 0 (top of drawPile)
+    const ins = ExplodingKittensEngine.insertExplodeCard(defRes.state, 0, 0);
+    assert.equal(ins.ok, true);
+    assert.equal(ins.state.phase, 'playing');
+    assert.equal(ins.state.drawPile[ins.state.drawPile.length - 1].type, 'explode');
+    assert.equal(ins.state.turn, 1);
+
+    // p1 without Defuse explodes -> p0 wins immediately
+    ins.state.hands[1] = [];
+    const boom = ExplodingKittensEngine.drawCard(ins.state, 1);
+    assert.equal(boom.ok, true);
+    assert.equal(boom.state.players[1].alive, false);
+    assert.equal(boom.state.phase, 'ended');
+    assert.equal(boom.state.winner, 0);
+
+    // AI-vs-AI simulation (3 players)
+    const rng = makeSeededRng(89);
+    let sim = ExplodingKittensEngine.createInitialState({ playerCount: 3, difficulty: 'hard', rng });
+    let steps = 0;
+    while (sim.phase !== 'ended' && steps < 400) {
+      const idx = sim.phase === 'defuse_place' ? sim.pendingDefuse.playerIdx : sim.turn;
+      const act = ExplodingKittensEngine.getBestAction(sim, idx, { rng });
+      let res;
+      if (act.type === 'play') {
+        res = ExplodingKittensEngine.playCard(sim, idx, act.cardId, act.targetIdx ?? null, { rng });
+      } else if (act.type === 'cat_pair') {
+        res = ExplodingKittensEngine.playCatPair(sim, idx, act.cardId1, act.cardId2, act.targetIdx ?? null, { rng });
+      } else if (act.type === 'draw') {
+        res = ExplodingKittensEngine.drawCard(sim, idx);
+      } else if (act.type === 'insert') {
+        res = ExplodingKittensEngine.insertExplodeCard(sim, idx, act.depthIndex, { rng });
+      } else {
+        assert.fail(`Unexpected EK action: ${JSON.stringify(act)}`);
+      }
+      assert.equal(res.ok, true, `EK AI action failed: ${JSON.stringify(act)} -> ${res.error}`);
+      sim = res.state;
+      steps += 1;
+    }
+    assert.equal(sim.phase, 'ended');
+    assert.equal(sim.players.filter((p) => p.alive).length, 1);
+  });
+});
+
+describe('TruthOrDareEngine', () => {
+  it('ships 6 topics, >= 180 unique curated Vietnamese cards (>=30/topic, >=15T & >=15D), and 12 penalties', () => {
+    assert.equal(TruthOrDareEngine.TOPICS.length, 6);
+    assert.equal(TruthOrDareEngine.PENALTIES.length, 12);
+    assert.ok(TruthOrDareEngine.CARDS.length >= 180);
+
+    const cardIds = new Set();
+    const cardTexts = new Set();
+    for (const c of TruthOrDareEngine.CARDS) {
+      assert.equal(cardIds.has(c.id), false, `Duplicate card id ${c.id}`);
+      assert.equal(cardTexts.has(c.text), false, `Duplicate card text: ${c.text}`);
+      cardIds.add(c.id);
+      cardTexts.add(c.text);
+    }
+
+    for (const t of TruthOrDareEngine.TOPICS) {
+      const topicCards = TruthOrDareEngine.CARDS.filter((c) => c.topic === t.id);
+      const truths = topicCards.filter((c) => c.type === 'truth');
+      const dares = topicCards.filter((c) => c.type === 'dare');
+      assert.ok(topicCards.length >= 30, `Topic ${t.id} has ${topicCards.length} cards`);
+      assert.ok(truths.length >= 15, `Topic ${t.id} has ${truths.length} truths`);
+      assert.ok(dares.length >= 15, `Topic ${t.id} has ${dares.length} dares`);
+    }
+  });
+
+  it('avoids immediate spin repeats, exhausts & reshuffles cards without repeats, scores +1, and handles penalties', () => {
+    const rng = makeSeededRng(97);
+    let s = TruthOrDareEngine.createInitialState({ playerCount: 3, players: ['An', 'Bình', 'Chi'] });
+    let prev = null;
+    for (let i = 0; i < 15; i += 1) {
+      const spun = TruthOrDareEngine.spinPicker(s, rng);
+      assert.equal(spun.ok, true);
+      if (prev !== null) {
+        assert.notEqual(spun.state.currentPlayerIdx, prev, 'spinPicker repeated previous player');
+      }
+      prev = spun.state.currentPlayerIdx;
+      s = spun.state;
+    }
+
+    // Topic & intensity filtering
+    s = TruthOrDareEngine.setTopic(s, 'friends').state;
+    s = TruthOrDareEngine.setIntensity(s, 'chill').state;
+    const stats = TruthOrDareEngine.getPoolStats(s);
+    assert.ok(stats.truthTotal > 0 && stats.dareTotal > 0);
+    assert.equal(stats.total, stats.truthTotal + stats.dareTotal);
+
+    // Exhaust all truths in this filtered pool with zero repeats, then wrap/reshuffle
+    const seen = new Set();
+    for (let i = 0; i < stats.truthTotal; i += 1) {
+      const d = TruthOrDareEngine.drawPrompt(s, 'truth', rng);
+      assert.equal(d.ok, true);
+      assert.equal(seen.has(d.state.currentCard.id), false, 'drawPrompt repeated before exhausting pool');
+      seen.add(d.state.currentCard.id);
+      s = d.state;
+    }
+    const wrapped = TruthOrDareEngine.drawPrompt(s, 'truth', rng);
+    assert.equal(wrapped.ok, true);
+    assert.ok(seen.has(wrapped.state.currentCard.id));
+    s = wrapped.state;
+
+    // Complete prompt adds +1 score
+    const activeIdx = s.currentPlayerIdx;
+    const scoreBefore = s.players[activeIdx].score;
+    const done = TruthOrDareEngine.completePrompt(s);
+    assert.equal(done.ok, true);
+    assert.equal(done.state.players[activeIdx].score, scoreBefore + 1);
+    assert.equal(done.state.players[activeIdx].truths, 1);
+
+    // Skip with penalty avoids consecutive duplicate penalty
+    let penRes = TruthOrDareEngine.skipWithPenalty(done.state, rng);
+    assert.equal(penRes.ok, true);
+    const firstPenId = penRes.state.currentPenalty.id;
+    assert.equal(penRes.state.players[activeIdx].skipped, 1);
+    penRes = TruthOrDareEngine.skipWithPenalty(penRes.state, rng);
+    assert.equal(penRes.ok, true);
+    assert.notEqual(penRes.state.currentPenalty.id, firstPenId);
+  });
+});
+
+describe('DetectiveEngine', () => {
+  it('validates all 5 mystery cases with consistent IDs, cross-exams, and solutions', () => {
+    assert.equal(DetectiveEngine.CASES.length, 5);
+    const caseIds = new Set();
+    for (const c of DetectiveEngine.CASES) {
+      assert.equal(caseIds.has(c.id), false, `Duplicate case id ${c.id}`);
+      caseIds.add(c.id);
+      assert.equal(c.suspects.length, 5);
+      assert.equal(c.clues.length, 5);
+      assert.equal(c.weapons.length, 4);
+      assert.equal(c.scenes.length, 4);
+      assert.equal(c.motives.length, 4);
+      assert.equal(c.hints.length, 3);
+
+      const clueIds = new Set(c.clues.map((x) => x.id));
+      const suspectIds = new Set(c.suspects.map((x) => x.id));
+      const weaponIds = new Set(c.weapons.map((x) => x.id));
+      const sceneIds = new Set(c.scenes.map((x) => x.id));
+      const motiveIds = new Set(c.motives.map((x) => x.id));
+
+      assert.equal(clueIds.size, 5);
+      assert.equal(suspectIds.size, 5);
+      assert.equal(weaponIds.size, 4);
+      assert.equal(sceneIds.size, 4);
+      assert.equal(motiveIds.size, 4);
+
+      for (const sus of c.suspects) {
+        assert.ok(sus.crossExam && sus.crossExam.length > 0, `${c.id}/${sus.id} missing crossExam`);
+        assert.ok(clueIds.has(sus.crossExamClueId), `${c.id}/${sus.id} invalid crossExamClueId`);
+      }
+
+      assert.ok(suspectIds.has(c.solution.suspectId));
+      assert.ok(weaponIds.has(c.solution.weaponId));
+      assert.ok(sceneIds.has(c.solution.sceneId));
+      assert.ok(motiveIds.has(c.solution.motiveId));
+      assert.ok(c.solution.explanation && c.solution.explanation.length > 20);
+    }
+  });
+
+  it('strips solution & unexamined details in getPublicView, cycles note marks, and enforces hints cap', () => {
+    const c = DetectiveEngine.getCaseById('c1');
+    let s = DetectiveEngine.createInitialState({ caseId: 'c1', difficulty: 'standard' });
+    let view = DetectiveEngine.getPublicView(s);
+    assert.equal('solution' in view, false);
+    assert.equal(view.clues.every((cl) => cl.detail === null && cl.keyPoint === null), true);
+    assert.equal(view.suspects.every((su) => su.crossExam === null), true);
+
+    // Inspect one clue & interrogate one suspect
+    s = DetectiveEngine.inspectClue(s, c.clues[0].id);
+    s = DetectiveEngine.interrogateSuspect(s, c.suspects[0].id);
+    view = DetectiveEngine.getPublicView(s);
+    assert.equal(view.clues[0].detail, c.clues[0].detail);
+    assert.equal(view.clues[1].detail, null);
+    assert.equal(view.suspects[0].crossExam, c.suspects[0].crossExam);
+    assert.equal(view.suspects[1].crossExam, null);
+
+    // Reveal hints capped at 3
+    for (let i = 0; i < 5; i += 1) s = DetectiveEngine.revealHint(s).state;
+    assert.equal(s.hintsShown, 3);
+    assert.equal(DetectiveEngine.getPublicView(s).hints.length, 3);
+
+    // Note mark cycling: '' -> 'suspect' -> 'cleared' -> ''
+    s = DetectiveEngine.setNoteMark(s, c.suspects[0].id);
+    assert.equal(s.marks[c.suspects[0].id], 'suspect');
+    s = DetectiveEngine.setNoteMark(s, c.suspects[0].id);
+    assert.equal(s.marks[c.suspects[0].id], 'cleared');
+    s = DetectiveEngine.setNoteMark(s, c.suspects[0].id);
+    assert.equal(s.marks[c.suspects[0].id], undefined);
+  });
+
+  it('scores partial matches (0..4), awards S/A/B ranks, and enforces 1-attempt loss in expert mode', () => {
+    const c = DetectiveEngine.getCaseById('c2');
+    const wrong = {
+      suspectId: c.suspects.find((x) => x.id !== c.solution.suspectId).id,
+      weaponId: c.weapons.find((x) => x.id !== c.solution.weaponId).id,
+      sceneId: c.scenes.find((x) => x.id !== c.solution.sceneId).id,
+      motiveId: c.motives.find((x) => x.id !== c.solution.motiveId).id
+    };
+
+    // Rank S: 1st try, 0 hints
+    let sS = DetectiveEngine.createInitialState({ caseId: 'c2', difficulty: 'standard' });
+    const winS = DetectiveEngine.submitDeduction(sS, c.solution);
+    assert.equal(winS.solved, true);
+    assert.equal(winS.correctCount, 4);
+    assert.equal(winS.rank, 'S');
+    assert.ok(DetectiveEngine.getPublicView(winS.state).solution);
+
+    // Rank A: 1st try with hint
+    let sA1 = DetectiveEngine.revealHint(DetectiveEngine.createInitialState({ caseId: 'c2', difficulty: 'standard' })).state;
+    assert.equal(DetectiveEngine.submitDeduction(sA1, c.solution).rank, 'A');
+
+    // Partial match (2/4) + Rank A on 2nd try
+    let sA2 = DetectiveEngine.createInitialState({ caseId: 'c2', difficulty: 'standard' });
+    const p2 = DetectiveEngine.submitDeduction(sA2, {
+      ...wrong,
+      suspectId: c.solution.suspectId,
+      weaponId: c.solution.weaponId
+    });
+    assert.equal(p2.correctCount, 2);
+    assert.deepEqual(p2.matches, { suspect: true, weapon: true, scene: false, motive: false });
+    assert.equal(p2.solved, false);
+    assert.equal(DetectiveEngine.submitDeduction(p2.state, c.solution).rank, 'A');
+
+    // Rank B on 3rd try
+    let sB = DetectiveEngine.createInitialState({ caseId: 'c2', difficulty: 'standard' });
+    sB = DetectiveEngine.submitDeduction(sB, wrong).state;
+    sB = DetectiveEngine.submitDeduction(sB, wrong).state;
+    const winB = DetectiveEngine.submitDeduction(sB, c.solution);
+    assert.equal(winB.solved, true);
+    assert.equal(winB.rank, 'B');
+
+    // Expert mode: 1 wrong attempt -> immediate loss & reveals solution
+    let sExp = DetectiveEngine.createInitialState({ caseId: 'c3', difficulty: 'expert' });
+    assert.equal(sExp.maxAttempts, 1);
+    const c3 = DetectiveEngine.getCaseById('c3');
+    const expWrong = {
+      suspectId: c3.suspects.find((x) => x.id !== c3.solution.suspectId).id,
+      weaponId: c3.weapons[0].id,
+      sceneId: c3.scenes[0].id,
+      motiveId: c3.motives[0].id
+    };
+    const expRes = DetectiveEngine.submitDeduction(sExp, expWrong);
+    assert.equal(expRes.solved, false);
+    assert.equal(expRes.lost, true);
+    assert.equal(expRes.state.status, 'lost');
+    assert.ok(DetectiveEngine.getPublicView(expRes.state).solution);
   });
 });

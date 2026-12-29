@@ -612,7 +612,7 @@ export const ui = (() => {
     });
   }
 
-  function openAccountSheet({ accountApi, storageApi, audioApi, gameList = [], onChanged = null }) {
+  function openAccountSheet({ accountApi, storageApi, audioApi, table3dApi = null, gameList = [], onChanged = null }) {
     let activeTab = 'profile';
     let authView = null; // null | 'login' | 'register'
     const wrapper = document.createElement('div');
@@ -916,6 +916,48 @@ export const ui = (() => {
       });
       editBox.appendChild(nameRow);
       contentEl.appendChild(editBox);
+
+      // 3D Tabletop Character Persona Picker
+      if (table3dApi && Array.isArray(table3dApi.CHARACTERS)) {
+        const charBox = document.createElement('div');
+        charBox.className = 'account-section';
+        const charLabel = document.createElement('div');
+        charLabel.className = 'option-label';
+        charLabel.textContent = 'Nhân vật ngồi bàn 3D';
+        charBox.appendChild(charLabel);
+
+        const charGrid = document.createElement('div');
+        charGrid.className = 'character-picker-grid';
+        const currentCharId = user.characterId || 'scholar';
+
+        for (const c of table3dApi.CHARACTERS) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          const isSelected = c.id === currentCharId;
+          card.className = `character-card${isSelected ? ' is-selected' : ''}`;
+          card.setAttribute('aria-pressed', String(isSelected));
+          card.innerHTML = `
+            <span class="character-card-art" aria-hidden="true">${table3dApi.renderCharacterSvg(c.id, 'idle')}</span>
+            <span class="character-card-name">${escapeHtml(c.name)}</span>
+            <span class="character-card-title">${escapeHtml(c.title)}</span>
+          `;
+          card.addEventListener('click', () => {
+            accountApi.updateProfile({ characterId: c.id });
+            for (const btn of charGrid.querySelectorAll('.character-card')) {
+              btn.classList.remove('is-selected');
+              btn.setAttribute('aria-pressed', 'false');
+            }
+            card.classList.add('is-selected');
+            card.setAttribute('aria-pressed', 'true');
+            showToast(`Đã chọn nhân vật: ${c.name}`, 1600);
+            notifyChange([]);
+          });
+          charGrid.appendChild(card);
+        }
+
+        charBox.appendChild(charGrid);
+        contentEl.appendChild(charBox);
+      }
 
       // Haptics toggle inside Account/Settings sheet
       if (audioApi) {

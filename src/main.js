@@ -2,6 +2,7 @@ import { storage } from './core/storage.js';
 import { audio } from './core/audio.js';
 import { account } from './core/account.js';
 import { room } from './core/room.js';
+import { table3d } from './core/table3d.js';
 import { ui } from './core/ui.js';
 import { GAME_LIST, getGameById } from './core/registry.js';
 
@@ -40,6 +41,18 @@ import { GAME_LIST, getGameById } from './core/registry.js';
   let unrecordedPlaySec = 0;
   let matchActivePlaySec = 0;
 
+  // 3D tabletop & character seat state
+  let viewMode = '3d';
+  let lastTopPlayer = null;
+  let lastBottomPlayer = null;
+  let emotePickerOpen = false;
+  let seatBubbleText = { top: '', bottom: '' };
+  let seatBubbleTimer = { top: null, bottom: null };
+  let seatMoodOverride = { top: null, bottom: null };
+  let seatMoodTimer = { top: null, bottom: null };
+  let lastRivalReactionAt = 0;
+  let lastStatusForReact = '';
+
   const els = {
     lobbyView: document.getElementById('lobby-view'),
     gameView: document.getElementById('game-view'),
@@ -60,6 +73,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     btnSound: document.getElementById('btn-toggle-sound'),
     btnTheme: document.getElementById('btn-toggle-theme'),
     btnBack: document.getElementById('btn-game-back'),
+    btn3d: document.getElementById('btn-game-3d'),
     btnRules: document.getElementById('btn-game-rules'),
     btnSettings: document.getElementById('btn-game-settings'),
     topbarTitle: document.getElementById('game-topbar-title'),
@@ -67,6 +81,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     hudTop: document.getElementById('hud-top'),
     hudBottom: document.getElementById('hud-bottom'),
     statusBanner: document.getElementById('game-status'),
+    boardStage: document.getElementById('board-stage'),
+    table3dSlab: document.getElementById('table3d-slab'),
     boardMount: document.getElementById('board-mount'),
     btnUndo: document.getElementById('btn-action-undo'),
     btnHint: document.getElementById('btn-action-hint'),
@@ -96,6 +112,97 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       els.btnTheme.setAttribute('aria-pressed', String(resolved === 'dark'));
       els.btnTheme.title = resolved === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
     }
+  }
+
+  function is3dActive() {
+    return viewMode !== '2d';
+  }
+
+  function applyViewMode(mode) {
+    viewMode = mode === '2d' ? '2d' : '3d';
+    const is3d = is3dActive();
+    document.body.classList.toggle('is-3d-table', is3d);
+    if (els.btn3d) {
+      els.btn3d.setAttribute('aria-pressed', String(is3d));
+      els.btn3d.textContent = is3d ? '3D' : '2D';
+      els.btn3d.title = is3d ? 'Đang bật bàn 3D (chạm để chuyển 2D)' : 'Đang ở bàn phẳng 2D (chạm để bật 3D)';
+    }
+    if (!is3d) {
+      emotePickerOpen = false;
+    }
+    if (activeGame) {
+      applyGameTilt(activeGame.id);
+      renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+      renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    }
+  }
+
+  function applyGameTilt(gameId) {
+    if (!els.boardStage) return;
+    const tilt = table3d.getGameTilt(gameId);
+    els.boardStage.style.setProperty('--table-tilt', `${tilt.tiltDeg}deg`);
+    els.boardStage.style.setProperty('--table-scale', String(tilt.scale));
+    els.boardStage.style.setProperty('--table-depth', `${tilt.depthPx}px`);
+    els.boardStage.style.setProperty('--table-felt', tilt.feltTint);
+    if (els.table3dSlab) {
+      els.table3dSlab.classList.toggle('is-dense', tilt.tiltDeg <= 8);
+    }
+  }
+
+  function clearSeatEffects() {
+    emotePickerOpen = false;
+    lastRivalReactionAt = 0;
+    lastStatusForReact = '';
+    for (const role of ['top', 'bottom']) {
+      if (seatBubbleTimer[role]) {
+        clearTimeout(seatBubbleTimer[role]);
+        seatBubbleTimer[role] = null;
+      }
+      if (seatMoodTimer[role]) {
+        clearTimeout(seatMoodTimer[role]);
+        seatMoodTimer[role] = null;
+      }
+      seatBubbleText[role] = '';
+      seatMoodOverride[role] = null;
+    }
+  }
+
+  function showSeatBubble(role, text, duration = 2600) {
+    if (!is3dActive() || !text) return;
+    if (seatBubbleTimer[role]) {
+      clearTimeout(seatBubbleTimer[role]);
+      seatBubbleTimer[role] = null;
+    }
+    seatBubbleText[role] = text;
+    if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+    else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+
+    seatBubbleTimer[role] = window.setTimeout(() => {
+      seatBubbleTimer[role] = null;
+      seatBubbleText[role] = '';
+      if (!activeGame) return;
+      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    }, duration);
+  }
+
+  function setSeatMoodTemp(role, mood, duration = 1800) {
+    if (seatMoodTimer[role]) {
+      clearTimeout(seatMoodTimer[role]);
+      seatMoodTimer[role] = null;
+    }
+    seatMoodOverride[role] = mood;
+    if (activeGame) {
+      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    }
+    seatMoodTimer[role] = window.setTimeout(() => {
+      seatMoodTimer[role] = null;
+      seatMoodOverride[role] = null;
+      if (!activeGame) return;
+      if (role === 'top') renderPlayerHud(els.hudTop, lastTopPlayer, 'top');
+      else renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+    }, duration);
   }
 
   function syncAudioButtons() {
@@ -221,6 +328,19 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       return `Phòng ${roomSession.roomCode} · ${roomSession.isHost ? 'Chủ phòng' : 'Khách'}`;
     }
     if (!config || !game.setupOptions) return '';
+    const modeKeys = [
+      'mode',
+      'difficulty',
+      'caseId',
+      'topic',
+      'targetVp',
+      'rounds',
+      'playerCount',
+      'players',
+      'playerSide',
+      'wordPack',
+      'timerMinutes'
+    ];
     const parts = [];
     for (const opt of game.setupOptions) {
       if (opt.type === 'toggle') continue;
@@ -230,16 +350,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
           continue;
         }
       }
-      if (
-        opt.key === 'mode' ||
-        opt.key === 'difficulty' ||
-        opt.key === 'playerCount' ||
-        opt.key === 'players' ||
-        opt.key === 'rounds' ||
-        opt.key === 'playerSide' ||
-        opt.key === 'wordPack' ||
-        opt.key === 'timerMinutes'
-      ) {
+      if (modeKeys.includes(opt.key)) {
         const found = (opt.options || []).find((o) => o.value === config[opt.key]);
         if (found) parts.push(found.label);
       }
@@ -341,17 +452,32 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     renderShelf();
   }
 
-  function renderPlayerHud(el, player) {
+  function resolveSeatMood(player, seatRole) {
+    if (seatMoodOverride[seatRole]) return seatMoodOverride[seatRole];
+    if (player.thinking) return 'thinking';
+    if (player.active) return 'active';
+    return 'idle';
+  }
+
+  function renderPlayerHud(el, player, seatRole = 'top') {
     if (!el) return;
+    if (seatRole === 'top') lastTopPlayer = player || null;
+    else lastBottomPlayer = player || null;
+
     if (!player) {
       el.innerHTML = '';
-      el.classList.remove('is-active');
+      el.classList.remove('is-active', 'is-thinking', 'is-alert');
       return;
     }
 
+    const use3d = is3dActive() && Boolean(activeGame);
+    const mood = resolveSeatMood(player, seatRole);
     el.classList.toggle('is-active', Boolean(player.active));
+    el.classList.toggle('is-thinking', Boolean(player.thinking));
+    el.classList.toggle('is-alert', mood === 'alert');
+
     const colorDot = player.color
-      ? `<span class="hud-avatar-dot" style="background:${ui.escapeHtml(player.color)}"></span>`
+      ? `<span class="${use3d ? 'seat-char-dot' : 'hud-avatar-dot'}" style="background:${ui.escapeHtml(player.color)}"></span>`
       : '';
     const turnTag = player.active && !player.thinking
       ? '<span class="hud-turn-tag">Đang đi</span>'
@@ -367,11 +493,44 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       ? `<div class="hud-score">${ui.escapeHtml(player.score)}</div>`
       : '';
 
+    let avatarHtml = '';
+    if (use3d) {
+      const personaId = seatRole === 'top'
+        ? table3d.getOpponentPersona(activeGame.id)
+        : (account.getActiveUser().characterId || 'scholar');
+      avatarHtml = `
+        <div class="seat-char-wrap" aria-hidden="true">
+          ${table3d.renderCharacterSvg(personaId, mood)}
+          ${colorDot}
+        </div>
+      `;
+    } else {
+      avatarHtml = `
+        <div class="hud-avatar">
+          <span>${ui.escapeHtml(player.avatar || '?')}</span>
+          ${colorDot}
+        </div>
+      `;
+    }
+
+    const bubbleHtml = use3d && seatBubbleText[seatRole]
+      ? `<div class="seat-speech-bubble" role="status">${ui.escapeHtml(seatBubbleText[seatRole])}</div>`
+      : '';
+
+    const emoteBtnHtml = use3d && seatRole === 'bottom'
+      ? `<button type="button" class="emote-trigger-btn" aria-label="Thả biểu cảm" aria-expanded="${String(emotePickerOpen)}" title="Biểu cảm nhanh">💬</button>`
+      : '';
+
+    const emotePickerHtml = use3d && seatRole === 'bottom' && emotePickerOpen
+      ? `<div class="emote-picker" role="menu" aria-label="Chọn biểu cảm nhanh">${table3d.EMOTES.map(
+        (em) => `<button type="button" class="emote-chip" role="menuitem" data-emote="${ui.escapeHtml(em)}">${ui.escapeHtml(em)}</button>`
+      ).join('')}</div>`
+      : '';
+
     el.innerHTML = `
-      <div class="hud-avatar">
-        <span>${ui.escapeHtml(player.avatar || '?')}</span>
-        ${colorDot}
-      </div>
+      ${bubbleHtml}
+      ${emotePickerHtml}
+      ${avatarHtml}
       <div class="hud-main">
         <div class="hud-name-row">
           <span class="hud-name">${ui.escapeHtml(player.name || '')}</span>
@@ -381,7 +540,33 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       </div>
       ${thinkingHtml}
       ${scoreHtml}
+      ${emoteBtnHtml}
     `;
+
+    if (use3d && seatRole === 'bottom') {
+      const trig = el.querySelector('.emote-trigger-btn');
+      if (trig) {
+        trig.addEventListener('click', (e) => {
+          e.stopPropagation();
+          audio.unlock();
+          audio.playSound('woodTap');
+          emotePickerOpen = !emotePickerOpen;
+          renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+        });
+      }
+      for (const chip of el.querySelectorAll('.emote-chip')) {
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const text = chip.getAttribute('data-emote') || '';
+          audio.unlock();
+          audio.playSound('woodTap');
+          audio.vibrate(8);
+          emotePickerOpen = false;
+          setSeatMoodTemp('bottom', 'win', 1400);
+          showSeatBubble('bottom', text, 2600);
+        });
+      }
+    }
   }
 
   function updateStatusBanner(text) {
@@ -389,8 +574,25 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     const msg = text || '';
     els.statusBanner.textContent = msg;
     const lower = msg.toLowerCase();
-    const isAlert = lower.includes('chiếu') || lower.includes('thắng') || lower.includes('thua') || lower.includes('hết cờ') || lower.includes('uno');
+    const isAlert = lower.includes('chiếu') || lower.includes('thắng') || lower.includes('thua') || lower.includes('hết cờ') || lower.includes('uno') || lower.includes('nổ') || lower.includes('phá án');
     els.statusBanner.classList.toggle('is-alert', isAlert);
+
+    if (is3dActive() && activeGame && msg && msg !== lastStatusForReact) {
+      lastStatusForReact = msg;
+      const now = Date.now();
+      const canReact = now - lastRivalReactionAt > 2400;
+      if (canReact) {
+        if (lower.includes('chiếu')) {
+          lastRivalReactionAt = now;
+          setSeatMoodTemp('top', 'alert', 1600);
+          showSeatBubble('top', '😮 Chiếu tướng rồi!', 2200);
+        } else if (lower.includes('ăn ') || lower.includes('nổ')) {
+          lastRivalReactionAt = now;
+          setSeatMoodTemp('top', 'alert', 1500);
+          showSeatBubble('top', '😅 Hú hồn!', 2000);
+        }
+      }
+    }
   }
 
   function syncActionButtons(hud = {}) {
@@ -407,6 +609,9 @@ import { GAME_LIST, getGameById } from './core/registry.js';
 
   function destroyActiveGame() {
     stopPlaytimeTracker(true);
+    clearSeatEffects();
+    lastTopPlayer = null;
+    lastBottomPlayer = null;
     if (gameOverTimer) {
       clearTimeout(gameOverTimer);
       gameOverTimer = null;
@@ -432,6 +637,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       id: u.id,
       displayName: u.displayName,
       avatar: u.avatar,
+      characterId: u.characterId || 'scholar',
       isGuest: u.isGuest
     };
 
@@ -446,19 +652,29 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       },
       updateHud: (hud = {}) => {
         if (!isCurrent()) return;
-        if ('topPlayer' in hud) renderPlayerHud(els.hudTop, hud.topPlayer);
-        if ('bottomPlayer' in hud) renderPlayerHud(els.hudBottom, hud.bottomPlayer);
+        if ('topPlayer' in hud) renderPlayerHud(els.hudTop, hud.topPlayer, 'top');
+        if ('bottomPlayer' in hud) renderPlayerHud(els.hudBottom, hud.bottomPlayer, 'bottom');
         if ('statusText' in hud) updateStatusBanner(hud.statusText);
         syncActionButtons(hud);
       },
       onGameOver: (payload = {}) => {
         if (!isCurrent() || activeMatchEnded) return;
         activeMatchEnded = true;
-        const durationSec = Math.max(0, Math.floor((Date.now() - matchStartedAt) / 1000));
-        // Flush any remaining seconds via recordMatch (avoid double counting)
+        flushPlaytime(false);
+        const durationSec = Math.max(0, Math.floor(matchActivePlaySec));
         stopPlaytimeTracker(false);
 
         const result = payload.result || 'pvp';
+        if (is3dActive()) {
+          if (result === 'win') {
+            setSeatMoodTemp('bottom', 'win', 4000);
+            setSeatMoodTemp('top', 'alert', 4000);
+          } else if (result === 'loss') {
+            setSeatMoodTemp('top', 'win', 4000);
+            setSeatMoodTemp('bottom', 'alert', 4000);
+          }
+        }
+
         storage.clearMatch(game.id);
         storage.recordResult(game.id, result);
         const recOut = account.recordMatch({
@@ -468,7 +684,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
           categories: Array.isArray(game.categories) ? game.categories : [],
           result,
           durationSec,
-          modeLabel: formatModeLabel(game, config, roomSession)
+          modeLabel: formatModeLabel(game, config, roomSession),
+          recordPlaytime: false
         });
         announceUnlocked(recOut.newlyUnlocked);
 
@@ -528,13 +745,15 @@ import { GAME_LIST, getGameById } from './core/registry.js';
 
     if (els.topbarTitle) els.topbarTitle.textContent = game.name;
     if (els.topbarMode) els.topbarMode.textContent = formatModeLabel(game, activeConfig, activeRoom);
-    renderPlayerHud(els.hudTop, null);
-    renderPlayerHud(els.hudBottom, null);
+    applyGameTilt(game.id);
+    renderPlayerHud(els.hudTop, null, 'top');
+    renderPlayerHud(els.hudBottom, null, 'bottom');
     updateStatusBanner('');
 
     els.lobbyView.hidden = true;
     els.gameView.hidden = false;
     document.body.classList.add('is-playing');
+    document.body.classList.toggle('is-3d-table', is3dActive());
     setHashSafe(activeRoom ? `room=${encodeURIComponent(activeRoom.roomCode)}` : `game=${encodeURIComponent(game.id)}`);
 
     if (els.boardMount) {
@@ -568,10 +787,14 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       accountApi: account,
       storageApi: storage,
       audioApi: audio,
+      table3dApi: table3d,
       gameList: GAME_LIST,
       onChanged: (newlyUnlocked) => {
         announceUnlocked(newlyUnlocked);
         renderLobby();
+        if (activeGame) {
+          renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+        }
       }
     });
   }
@@ -589,6 +812,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
         id: u.id,
         displayName: u.displayName,
         avatar: u.avatar,
+        characterId: u.characterId || 'scholar',
         isGuest: u.isGuest
       },
       onRoomCreated: () => {
@@ -667,6 +891,16 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       flushPlaytime();
     });
 
+    // Close emote picker when tapping elsewhere inside game view
+    if (els.gameView) {
+      els.gameView.addEventListener('click', (e) => {
+        if (!emotePickerOpen) return;
+        if (e.target.closest('.emote-picker') || e.target.closest('.emote-trigger-btn')) return;
+        emotePickerOpen = false;
+        renderPlayerHud(els.hudBottom, lastBottomPlayer, 'bottom');
+      });
+    }
+
     if (els.btnAccount) {
       els.btnAccount.addEventListener('click', openAccountModal);
     }
@@ -697,6 +931,18 @@ import { GAME_LIST, getGameById } from './core/registry.js';
         const next = storage.getTheme() === 'dark' ? 'light' : 'dark';
         storage.setTheme(next);
         applyTheme(next);
+      });
+    }
+
+    if (els.btn3d) {
+      els.btn3d.addEventListener('click', () => {
+        audio.unlock();
+        audio.playSound('woodTap');
+        audio.vibrate(8);
+        const next = is3dActive() ? '2d' : '3d';
+        storage.setViewMode(next);
+        applyViewMode(next);
+        ui.showToast(next === '3d' ? 'Đã bật góc nhìn bàn 3D' : 'Đã chuyển sang bàn phẳng 2D', 1500);
       });
     }
 
@@ -787,6 +1033,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
           if (!ok) return;
         }
         flushPlaytime();
+        clearSeatEffects();
         if (gameOverTimer) {
           clearTimeout(gameOverTimer);
           gameOverTimer = null;
@@ -807,6 +1054,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     account.init();
     audio.configure({ storage });
     applyTheme(storage.getTheme());
+    applyViewMode(storage.getViewMode());
     syncAudioButtons();
     initStaticIcons();
     bindEvents();

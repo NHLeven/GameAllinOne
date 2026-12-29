@@ -104,18 +104,21 @@ export const storage = (() => {
     const defaults = {
       theme: 'light',
       soundEnabled: true,
-      hapticsEnabled: true
+      hapticsEnabled: true,
+      viewMode: '3d'
     };
     const saved = readJson('prefs', {});
     return {
       theme: saved.theme === 'dark' ? 'dark' : 'light',
       soundEnabled: typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : defaults.soundEnabled,
-      hapticsEnabled: typeof saved.hapticsEnabled === 'boolean' ? saved.hapticsEnabled : defaults.hapticsEnabled
+      hapticsEnabled: typeof saved.hapticsEnabled === 'boolean' ? saved.hapticsEnabled : defaults.hapticsEnabled,
+      viewMode: saved.viewMode === '2d' ? '2d' : '3d'
     };
   }
 
   function setPrefs(patch) {
     const next = { ...getPrefs(), ...patch };
+    next.viewMode = next.viewMode === '2d' ? '2d' : '3d';
     writeJson('prefs', next);
     return next;
   }
@@ -210,6 +213,8 @@ export const storage = (() => {
     setSoundEnabled: (enabled) => setPrefs({ soundEnabled: Boolean(enabled) }).soundEnabled,
     isHapticsEnabled: () => getPrefs().hapticsEnabled,
     setHapticsEnabled: (enabled) => setPrefs({ hapticsEnabled: Boolean(enabled) }).hapticsEnabled,
+    getViewMode: () => getPrefs().viewMode,
+    setViewMode: (mode) => setPrefs({ viewMode: mode === '2d' ? '2d' : '3d' }).viewMode,
     getPrefs,
     setPrefs,
     getStats,

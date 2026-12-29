@@ -10,6 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const CSS_FILES = [
   'styles/tokens.css',
   'styles/shell.css',
+  'styles/table3d.css',
   'styles/games/chess.css',
   'styles/games/xiangqi.css',
   'styles/games/caro.css',
@@ -23,7 +24,12 @@ const CSS_FILES = [
   'styles/games/werewolf.css',
   'styles/games/spyfall.css',
   'styles/games/codenames.css',
-  'styles/games/uno.css'
+  'styles/games/uno.css',
+  'styles/games/explodingkittens.css',
+  'styles/games/monopoly.css',
+  'styles/games/catan.css',
+  'styles/games/truthordare.css',
+  'styles/games/detective.css'
 ];
 
 const JS_FILES = [
@@ -31,21 +37,27 @@ const JS_FILES = [
   'src/core/audio.js',
   'src/core/account.js',
   'src/core/room.js',
+  'src/core/table3d.js',
   'src/core/ui.js',
-  'src/games/chess.js',
-  'src/games/xiangqi.js',
-  'src/games/caro.js',
+  'src/games/detective.js',
+  'src/games/explodingkittens.js',
+  'src/games/monopoly.js',
+  'src/games/catan.js',
+  'src/games/truthordare.js',
   'src/games/ludo.js',
-  'src/games/reversi.js',
-  'src/games/checkers.js',
-  'src/games/oanquan.js',
-  'src/games/coganh.js',
-  'src/games/cohum.js',
-  'src/games/baucua.js',
   'src/games/werewolf.js',
   'src/games/spyfall.js',
   'src/games/codenames.js',
   'src/games/uno.js',
+  'src/games/oanquan.js',
+  'src/games/coganh.js',
+  'src/games/cohum.js',
+  'src/games/baucua.js',
+  'src/games/chess.js',
+  'src/games/xiangqi.js',
+  'src/games/caro.js',
+  'src/games/reversi.js',
+  'src/games/checkers.js',
   'src/core/registry.js',
   'src/main.js'
 ];

@@ -1,0 +1,598 @@
+/* ==========================================================================
+   Đảo Catan — Scoped Styles (.game-catan, .catan-*)
+   Artisanal Tabletop Studio — Giấy Dó & Gốm Men Ngọc
+   ========================================================================== */
+
+.game-catan {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 2px;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.game-catan .catan-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Top compact player strip */
+.game-catan .catan-players-strip {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  grid-template-columns: repeat(var(--catan-pcount, 3), minmax(0, 1fr));
+  gap: 4px;
+}
+
+.game-catan .catan-pchip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.game-catan .catan-pchip.is-active {
+  border-color: var(--catan-pcolor, var(--accent-brass));
+  background: color-mix(in srgb, var(--catan-pcolor, var(--accent-brass)) 12%, var(--bg-surface));
+  box-shadow: 0 0 0 1px var(--catan-pcolor, var(--accent-brass)), var(--shadow-sm);
+}
+
+.game-catan .catan-pchip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-width: 0;
+}
+
+.game-catan .catan-pchip-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.game-catan .catan-pdot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--catan-pcolor, #B5422E);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+
+.game-catan .catan-pname {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-catan .catan-pvp {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--accent-brass);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.game-catan .catan-pmeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-catan .catan-badge {
+  font-size: 0.56rem;
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--accent-brass-soft);
+  color: var(--accent-brass);
+}
+
+/* Island Map Stage */
+.game-catan .catan-map-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 48%, #3B8190 0%, #245A69 68%, #18404D 100%);
+  border: 2px solid #8A6943;
+  box-shadow:
+    0 10px 24px rgba(24, 34, 38, 0.24),
+    inset 0 2px 12px rgba(10, 28, 36, 0.35);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .game-catan .catan-map-wrap {
+  background: radial-gradient(circle at 50% 48%, #26505E 0%, #173440 70%, #0F232C 100%);
+  border-color: #634D36;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.5),
+    inset 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.game-catan .catan-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+
+/* Floating compact dice chip over ocean corner */
+.game-catan .catan-dice-chip {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(252, 249, 243, 0.92);
+  border: 1.5px solid #B59A72;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  color: #26201B;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .game-catan .catan-dice-chip {
+  background: rgba(34, 29, 24, 0.92);
+  border-color: #6C563B;
+  color: #F2EAE0;
+}
+
+.game-catan .catan-dice-chip.is-rolling {
+  animation: catan-dice-bounce 280ms ease-in-out infinite;
+}
+
+@keyframes catan-dice-bounce {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50% { transform: scale(1.08) rotate(3deg); }
+}
+
+.game-catan .catan-die-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #FFFDF8;
+  border: 1px solid #9E835C;
+  color: #26201B;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.game-catan .catan-mode-pill {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(38, 32, 27, 0.78);
+  color: #FCF9F3;
+  border: 1px solid rgba(223, 176, 84, 0.65);
+  font-size: 0.64rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.game-catan .catan-free-banner {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(183, 131, 43, 0.95);
+  color: #FCF9F3;
+  font-size: 0.66rem;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Interactive SVG pulse states */
+.game-catan .catan-valid-vertex {
+  cursor: pointer;
+}
+
+.game-catan .catan-valid-vertex .catan-v-ring {
+  animation: catan-pulse-v 1.05s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.game-catan .catan-valid-edge {
+  cursor: pointer;
+}
+
+.game-catan .catan-valid-edge .catan-e-glow {
+  animation: catan-pulse-e 1.05s ease-in-out infinite;
+}
+
+.game-catan .catan-robber-target {
+  cursor: pointer;
+}
+
+.game-catan .catan-robber-target polygon {
+  stroke: #DFB054;
+  stroke-width: 3;
+}
+
+@keyframes catan-pulse-v {
+  0%, 100% { opacity: 0.95; transform: scale(0.9); }
+  50% { opacity: 0.5; transform: scale(1.25); }
+}
+
+@keyframes catan-pulse-e {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.42; }
+}
+
+/* Resource Hand Strip */
+.game-catan .catan-hand-strip {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.game-catan .catan-res-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 4px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-bottom: 2.5px solid var(--res-color, var(--border-strong));
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-catan .catan-res-pill.is-zero {
+  opacity: 0.55;
+}
+
+.game-catan .catan-res-icon {
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.game-catan .catan-dev-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--accent-brass);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Action Bar */
+.game-catan .catan-actions {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.game-catan .catan-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 7px 3px;
+  min-height: 36px;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.1;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 90ms ease, opacity 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.game-catan .catan-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.game-catan .catan-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.game-catan .catan-btn-primary {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  border-color: transparent;
+  flex: 1.4 1 0;
+}
+
+.game-catan .catan-btn-jade {
+  background: var(--accent-jade);
+  color: var(--text-on-accent);
+  border-color: transparent;
+}
+
+.game-catan .catan-btn-brass {
+  background: var(--accent-brass);
+  color: #FCF9F3;
+  border-color: transparent;
+}
+
+.game-catan .catan-btn.is-armed {
+  background: var(--accent-brass);
+  color: #FCF9F3;
+  border-color: transparent;
+}
+
+.game-catan .catan-btn.is-ready {
+  border-color: var(--accent-jade);
+  color: var(--accent-jade);
+}
+
+/* In-board Overlay Modal (Trade / Dev / Discard / Victim) */
+.game-catan .catan-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(20, 17, 13, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.game-catan .catan-modal {
+  width: 100%;
+  max-width: 300px;
+  max-height: 94%;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.game-catan .catan-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.game-catan .catan-modal-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-catan .catan-modal-close {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.game-catan .catan-modal-sub {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  margin: 0;
+}
+
+.game-catan .catan-picker-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.game-catan .catan-pick-btn {
+  appearance: none;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-radius: 9px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.game-catan .catan-pick-btn.is-selected {
+  border-color: var(--accent-brass);
+  background: var(--accent-brass-soft);
+}
+
+.game-catan .catan-pick-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.game-catan .catan-dev-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.game-catan .catan-dev-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.7rem;
+}
+
+.game-catan .catan-dev-item strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.game-catan .catan-dev-item small {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+}
+
+.game-catan .catan-discard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.game-catan .catan-discard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.game-catan .catan-step-grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-catan .catan-step-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.game-catan .catan-victim-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-catan .catan-modal-footer {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.game-catan .catan-modal-footer .catan-btn {
+  flex: 1 1 0;
+  padding: 8px;
+  font-size: 0.72rem;
+}
+
+.game-catan .catan-cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}

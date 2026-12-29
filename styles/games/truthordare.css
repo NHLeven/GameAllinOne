@@ -1,0 +1,712 @@
+/* Thật Hay Thách — Scoped Tea-House Compass, Spinning Bottle & 3D Flip Card Styles */
+
+.game-truthordare {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+
+  --tod-wood-1: #5E3F28;
+  --tod-wood-2: #3F291A;
+  --tod-rim: #B7832B;
+  --tod-truth: #1E6B58;
+  --tod-dare: #A9463A;
+  --tod-card-cream: #FCF9F3;
+}
+
+[data-theme="dark"] .game-truthordare {
+  --tod-wood-1: #3E2A1B;
+  --tod-wood-2: #24170E;
+  --tod-rim: #DFB054;
+  --tod-truth: #2D8A70;
+  --tod-dare: #CC5844;
+  --tod-card-cream: #F6EFE2;
+}
+
+.game-truthordare .tod-root {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2cqh, 10px);
+  padding: 2px 4px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.game-truthordare .tod-loading {
+  margin: auto;
+  padding: 16px 20px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* 1. Topbar: Topic Chip Strip + Intensity/Score */
+.game-truthordare .tod-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-truthordare .tod-topics {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-truthordare .tod-topics::-webkit-scrollbar {
+  display: none;
+}
+
+.game-truthordare .tod-chip {
+  appearance: none;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.game-truthordare .tod-chip.is-active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #FCF9F3;
+}
+
+.game-truthordare .tod-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.game-truthordare .tod-intensity-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.game-truthordare .tod-intensity-btn.is-chill {
+  border-color: var(--accent-jade);
+  color: var(--accent-jade);
+}
+
+.game-truthordare .tod-intensity-btn.is-fun {
+  border-color: var(--accent-brass);
+  color: var(--accent-brass);
+}
+
+.game-truthordare .tod-intensity-btn.is-bold {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.game-truthordare .tod-pool-badge {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-truthordare .tod-score-toggle {
+  appearance: none;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent-brass);
+  background: var(--accent-brass-soft);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+/* 2. Stage (Arena / 3D Card) */
+.game-truthordare .tod-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8cqh, 14px);
+  padding: 4px 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Spinning Bottle Arena */
+.game-truthordare .tod-arena {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-truthordare .tod-wheel {
+  position: relative;
+  width: min(84vw, 45cqh, 304px);
+  height: min(84vw, 45cqh, 304px);
+  border-radius: 50%;
+  border: 3px solid var(--tod-rim);
+  background:
+    radial-gradient(circle at 50% 45%, var(--tod-wood-1) 0%, var(--tod-wood-2) 82%),
+    var(--tod-wood-2);
+  box-shadow:
+    inset 0 0 0 6px rgba(223, 176, 84, 0.14),
+    inset 0 4px 18px rgba(0, 0, 0, 0.35),
+    var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.game-truthordare .tod-wheel::after {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(223, 176, 84, 0.35);
+  pointer-events: none;
+}
+
+.game-truthordare .tod-seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 2;
+  transition: transform 240ms var(--ease-spring);
+}
+
+.game-truthordare .tod-seat-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-truthordare .tod-seat.is-compact .tod-seat-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.98rem;
+}
+
+.game-truthordare .tod-seat-name {
+  max-width: 62px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(24, 15, 10, 0.72);
+  color: #FCF9F3;
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-truthordare .tod-seat.is-picked {
+  transform: translate(-50%, -50%) scale(1.16);
+  z-index: 4;
+}
+
+.game-truthordare .tod-seat.is-picked .tod-seat-avatar {
+  border-color: #FFD782;
+  background: #FFF2CF;
+  box-shadow: 0 0 0 4px rgba(223, 176, 84, 0.45), var(--shadow-md);
+}
+
+.game-truthordare .tod-seat.is-picked .tod-seat-name {
+  background: var(--accent-primary);
+}
+
+.game-truthordare .tod-bottle-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(50px, 16%, 60px);
+  height: clamp(118px, 46%, 144px);
+  transform-origin: center center;
+  transition: transform 1.45s cubic-bezier(0.16, 1, 0.28, 1);
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.game-truthordare .tod-bottle-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Spotlight Banner */
+.game-truthordare .tod-spotlight {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 340px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.game-truthordare .tod-spotlight.is-highlight {
+  border-color: var(--accent-brass);
+  background: var(--accent-brass-soft);
+  color: var(--text-primary);
+}
+
+.game-truthordare .tod-spot-avatar {
+  font-size: 1rem;
+}
+
+/* 3D Flip Prompt Card */
+.game-truthordare .tod-card-scene {
+  width: min(92vw, 336px);
+  height: min(44cqh, 290px);
+  min-height: 210px;
+  perspective: 960px;
+  flex-shrink: 0;
+}
+
+.game-truthordare .tod-card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 560ms var(--ease-spring);
+}
+
+.game-truthordare .tod-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.game-truthordare .tod-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.game-truthordare .tod-card-back {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #8D3428 0px,
+      #8D3428 10px,
+      #782A20 10px,
+      #782A20 20px
+    );
+  border: 3px solid #DFB054;
+  color: #FCF9F3;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.game-truthordare .tod-card-back.is-penalty-back {
+  background: #8B6420;
+}
+
+.game-truthordare .tod-back-seal {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 12px 22px;
+  border-radius: 16px;
+  border: 2px solid #FFE29B;
+  background: rgba(24, 14, 10, 0.35);
+}
+
+.game-truthordare .tod-back-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.game-truthordare .tod-card-front {
+  transform: rotateY(180deg);
+  background: var(--tod-card-cream);
+  color: #26201B;
+  border: 3px solid var(--tod-truth);
+  padding: 14px 16px;
+  justify-content: space-between;
+}
+
+.game-truthordare .tod-card-front.is-dare {
+  border-color: var(--tod-dare);
+}
+
+.game-truthordare .tod-card-front.is-penalty {
+  border-color: #B7832B;
+  background: #FCF5E2;
+}
+
+.game-truthordare .tod-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.game-truthordare .tod-card-kind {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--tod-truth);
+}
+
+.game-truthordare .tod-card-front.is-dare .tod-card-kind {
+  color: var(--tod-dare);
+}
+
+.game-truthordare .tod-card-front.is-penalty .tod-card-kind {
+  color: #9A6C1B;
+}
+
+.game-truthordare .tod-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.game-truthordare .tod-mini-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #EFE7D8;
+  color: #4D4035;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.game-truthordare .tod-mini-badge.is-chill { background: #DFF0E9; color: #195A49; }
+.game-truthordare .tod-mini-badge.is-fun { background: #F7EBCC; color: #8A5E14; }
+.game-truthordare .tod-mini-badge.is-bold { background: #F8DFD9; color: #9C3523; }
+
+.game-truthordare .tod-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.game-truthordare .tod-prompt-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 4.4vw, 1.24rem);
+  line-height: 1.45;
+  font-weight: 700;
+  color: #241D17;
+}
+
+.game-truthordare .tod-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.game-truthordare .tod-truth-note {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6B5D50;
+}
+
+.game-truthordare .tod-timer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-truthordare .tod-timer-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tod-dare);
+  background: #FAECE9;
+  color: #8F3223;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.game-truthordare .tod-timer-readout {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #8F3223;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-truthordare .tod-timer-readout.is-low {
+  color: #C8281A;
+}
+
+/* 3. Bottom Controls */
+.game-truthordare .tod-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 2px 0;
+}
+
+.game-truthordare .tod-choice-pair,
+.game-truthordare .tod-sub-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.game-truthordare .tod-btn {
+  appearance: none;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  transition: transform 140ms var(--ease-out), opacity 140ms ease;
+}
+
+.game-truthordare .tod-btn span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.game-truthordare .tod-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.game-truthordare .tod-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.game-truthordare .tod-btn.is-wide {
+  width: 100%;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.game-truthordare .tod-btn.is-sm {
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+
+.game-truthordare .tod-btn.is-primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #FCF9F3;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-truthordare .tod-btn.is-truth {
+  background: var(--accent-jade);
+  border-color: var(--accent-jade);
+  color: #FCF9F3;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-truthordare .tod-btn.is-dare {
+  background: #A9463A;
+  border-color: #A9463A;
+  color: #FCF9F3;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-truthordare .tod-btn.is-secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+.game-truthordare .tod-btn.is-danger-outline {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  font-size: 0.8rem;
+}
+
+.game-truthordare .tod-btn.is-ghost {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
+/* 4. Scoreboard Modal */
+.game-truthordare .tod-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(24, 16, 12, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.game-truthordare .tod-modal-card {
+  width: 100%;
+  max-width: 340px;
+  max-height: 82%;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.game-truthordare .tod-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.game-truthordare .tod-score-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+
+.game-truthordare .tod-score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.game-truthordare .tod-score-rank {
+  width: 20px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--accent-brass);
+}
+
+.game-truthordare .tod-score-av {
+  font-size: 1.15rem;
+}
+
+.game-truthordare .tod-score-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-truthordare .tod-score-info strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-truthordare .tod-score-info small {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.game-truthordare .tod-score-pts {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--accent-jade);
+}

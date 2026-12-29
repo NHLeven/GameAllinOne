@@ -1,7 +1,7 @@
 {
   "name": "hoi-co-viet",
-  "version": "2.0.0",
-  "description": "Hội Cờ Việt — Trà quán trực tuyến với 14 trò chơi bàn cờ, dân gian và tụ họp tối ưu cho di động, hỗ trợ phòng nhiều máy P2P & LAN",
+  "version": "3.0.0",
+  "description": "Hội Cờ Việt — Trà quán trực tuyến góc nhìn bàn 3D với 19 trò chơi bàn cờ, trinh thám, dân gian và tụ họp tối ưu cho di động, hỗ trợ phòng nhiều máy P2P & LAN",
   "type": "module",
   "private": true,
   "scripts": {

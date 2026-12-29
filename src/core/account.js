@@ -7,6 +7,7 @@ export const account = (() => {
   const HISTORY_LIMIT = 40;
   const FOLK_GAME_IDS = ['oanquan', 'coganh', 'cohum', 'baucua'];
   const AVATARS = ['🐉', '🪷', '🐯', '🐺', '🐃', '🦊', '🐇', '🐓', '🐟', '🏮'];
+  const CHARACTER_IDS = ['scholar', 'heroine', 'detective', 'master', 'traveler', 'tea_master'];
 
   const ACHIEVEMENTS = [
     {
@@ -116,6 +117,24 @@ export const account = (() => {
       target: 1,
       progress: (ctx) => (ctx.user.isGuest ? 0 : 1),
       check: (ctx) => !ctx.user.isGuest
+    },
+    {
+      id: 'detective_ace',
+      icon: '🔍',
+      title: 'Thám Tử Lừng Danh',
+      desc: 'Phá thành công ít nhất 1 vụ án Trinh thám',
+      target: 1,
+      progress: (ctx) => ctx.user.mysteryWins || 0,
+      check: (ctx) => (ctx.user.mysteryWins || 0) >= 1
+    },
+    {
+      id: 'board_tycoon',
+      icon: '🏰',
+      title: 'Ông Trùm & Nhà Khai Phá',
+      desc: 'Thắng 1 ván Cờ Tỷ Phú hoặc Đảo Catan',
+      target: 1,
+      progress: (ctx) => ctx.user.tycoonWins || 0,
+      check: (ctx) => (ctx.user.tycoonWins || 0) >= 1
     }
   ];
 
@@ -163,12 +182,13 @@ export const account = (() => {
     return new TextDecoder().decode(bytes);
   }
 
-  function createEmptyRecord({ id, username, displayName, avatar, isGuest }) {
+  function createEmptyRecord({ id, username, displayName, avatar, characterId = 'scholar', isGuest }) {
     return {
       id,
       username,
       displayName: displayName || (isGuest ? 'Khách' : username),
       avatar: AVATARS.includes(avatar) ? avatar : '🪷',
+      characterId: CHARACTER_IDS.includes(characterId) ? characterId : 'scholar',
       isGuest: Boolean(isGuest),
       pinHash: '',
       pinSalt: '',
@@ -182,7 +202,9 @@ export const account = (() => {
       roomsHosted: 0,
       folkWins: 0,
       strategyWins: 0,
-      partyPlays: 0
+      partyPlays: 0,
+      mysteryWins: 0,
+      tycoonWins: 0
     };
   }
 
@@ -192,6 +214,7 @@ export const account = (() => {
       username: raw?.username || (fallbackGuest ? 'guest' : 'user'),
       displayName: raw?.displayName || (fallbackGuest ? 'Khách' : raw?.username || 'Kỳ thủ'),
       avatar: raw?.avatar || '🪷',
+      characterId: raw?.characterId || 'scholar',
       isGuest: fallbackGuest ? true : Boolean(raw?.isGuest)
     });
     const perGamePlaySec = raw?.perGamePlaySec && typeof raw.perGamePlaySec === 'object' && !Array.isArray(raw.perGamePlaySec)
@@ -215,7 +238,9 @@ export const account = (() => {
       roomsHosted: Math.max(0, Math.floor(Number(raw?.roomsHosted) || 0)),
       folkWins: Math.max(0, Math.floor(Number(raw?.folkWins) || 0)),
       strategyWins: Math.max(0, Math.floor(Number(raw?.strategyWins) || 0)),
-      partyPlays: Math.max(0, Math.floor(Number(raw?.partyPlays) || 0))
+      partyPlays: Math.max(0, Math.floor(Number(raw?.partyPlays) || 0)),
+      mysteryWins: Math.max(0, Math.floor(Number(raw?.mysteryWins) || 0)),
+      tycoonWins: Math.max(0, Math.floor(Number(raw?.tycoonWins) || 0))
     };
   }
 
@@ -225,6 +250,7 @@ export const account = (() => {
       username: rec.username,
       displayName: rec.displayName,
       avatar: rec.avatar,
+      characterId: CHARACTER_IDS.includes(rec.characterId) ? rec.characterId : 'scholar',
       isGuest: Boolean(rec.isGuest),
       hasPin: Boolean(rec.pinHash),
       createdAt: rec.createdAt,
@@ -237,7 +263,9 @@ export const account = (() => {
       roomsHosted: rec.roomsHosted,
       folkWins: rec.folkWins,
       strategyWins: rec.strategyWins,
-      partyPlays: rec.partyPlays
+      partyPlays: rec.partyPlays,
+      mysteryWins: rec.mysteryWins,
+      tycoonWins: rec.tycoonWins
     };
   }
 
@@ -409,7 +437,7 @@ export const account = (() => {
     return list.sort((a, b) => b.totalPlaySec - a.totalPlaySec);
   }
 
-  function register({ username, displayName = '', pin = '', avatar = '🪷', migrateGuest = true } = {}) {
+  function register({ username, displayName = '', pin = '', avatar = '🪷', characterId = 'scholar', migrateGuest = true } = {}) {
     const cleanUsername = String(username || '').trim();
     if (cleanUsername.length < 2 || cleanUsername.length > 24) {
       return { ok: false, error: 'Tên đăng nhập cần từ 2 đến 24 ký tự.' };
@@ -440,6 +468,7 @@ export const account = (() => {
       username: cleanUsername,
       displayName: finalName,
       avatar: AVATARS.includes(avatar) ? avatar : '🪷',
+      characterId: CHARACTER_IDS.includes(characterId) ? characterId : 'scholar',
       isGuest: false
     });
 
@@ -450,6 +479,7 @@ export const account = (() => {
 
     if (migrateGuest) {
       const guest = readGuestRecord();
+      rec.characterId = CHARACTER_IDS.includes(guest.characterId) ? guest.characterId : rec.characterId;
       rec.totalPlaySec = guest.totalPlaySec;
       rec.winStreak = guest.winStreak;
       rec.bestStreak = guest.bestStreak;
@@ -460,6 +490,8 @@ export const account = (() => {
       rec.folkWins = guest.folkWins;
       rec.strategyWins = guest.strategyWins;
       rec.partyPlays = guest.partyPlays;
+      rec.mysteryWins = guest.mysteryWins || 0;
+      rec.tycoonWins = guest.tycoonWins || 0;
 
       const guestStats = storage.readJson('stats', {});
       if (guestStats && typeof guestStats === 'object') {
@@ -511,7 +543,7 @@ export const account = (() => {
     return sanitizeUser(readGuestRecord());
   }
 
-  function updateProfile({ displayName, avatar } = {}) {
+  function updateProfile({ displayName, avatar, characterId } = {}) {
     const rec = readActiveRecord();
     if (typeof displayName === 'string') {
       const clean = displayName.trim().slice(0, 32);
@@ -519,6 +551,9 @@ export const account = (() => {
     }
     if (typeof avatar === 'string' && AVATARS.includes(avatar)) {
       rec.avatar = avatar;
+    }
+    if (typeof characterId === 'string' && CHARACTER_IDS.includes(characterId)) {
+      rec.characterId = characterId;
     }
     writeActiveRecord(rec);
     return sanitizeUser(rec);
@@ -568,6 +603,12 @@ export const account = (() => {
     if (catSet.has('folk') && result === 'win') rec.folkWins += 1;
     if (catSet.has('strategy') && result === 'win') rec.strategyWins += 1;
     if (catSet.has('party')) rec.partyPlays += 1;
+    if (result === 'win' && (catSet.has('mystery') || gameId === 'detective')) {
+      rec.mysteryWins = (rec.mysteryWins || 0) + 1;
+    }
+    if (result === 'win' && (gameId === 'monopoly' || gameId === 'catan')) {
+      rec.tycoonWins = (rec.tycoonWins || 0) + 1;
+    }
 
     rec.history.unshift({
       id: `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
@@ -733,6 +774,7 @@ export const account = (() => {
 
   return {
     AVATARS,
+    CHARACTER_IDS,
     ACHIEVEMENTS,
     hashPin,
     init,
