@@ -1,0 +1,729 @@
+/* Ai Là Gián Điệp — Scoped Vintage Parchment Dossier Styles */
+
+.game-spyfall {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+
+  --sf-teal: #2B5B6C;
+  --sf-teal-soft: rgba(43, 91, 108, 0.14);
+  --sf-dossier-bg: linear-gradient(165deg, #FCF6E9 0%, #EFE2C6 100%);
+  --sf-dossier-border: #C4A97E;
+  --sf-crimson: #A63A2B;
+  --sf-crimson-soft: rgba(166, 58, 43, 0.14);
+  --sf-brass: #B7832B;
+  --sf-jade: #1E6B58;
+  --sf-jade-soft: rgba(30, 107, 88, 0.14);
+}
+
+[data-theme="dark"] .game-spyfall {
+  --sf-teal: #589CB2;
+  --sf-teal-soft: rgba(88, 156, 178, 0.2);
+  --sf-dossier-bg: linear-gradient(165deg, #2D251E 0%, #221B16 100%);
+  --sf-dossier-border: #5E4E3B;
+  --sf-crimson: #DD604A;
+  --sf-crimson-soft: rgba(221, 96, 74, 0.2);
+  --sf-brass: #DFB054;
+  --sf-jade: #3AA084;
+  --sf-jade-soft: rgba(58, 160, 132, 0.2);
+}
+
+.game-spyfall .sf-root {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.game-spyfall .sf-top-pill {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--sf-teal-soft);
+  border: 1px solid color-mix(in srgb, var(--sf-teal) 45%, transparent);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.game-spyfall .sf-top-pill.is-alert {
+  background: var(--sf-crimson-soft);
+  border-color: var(--sf-crimson);
+  color: var(--sf-crimson);
+}
+
+.game-spyfall .sf-top-pill.is-jade {
+  background: var(--sf-jade-soft);
+  border-color: var(--sf-jade);
+  color: var(--sf-jade);
+}
+
+.game-spyfall .sf-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.game-spyfall .sf-checklist-card {
+  padding: 10px;
+  gap: 7px;
+}
+
+.game-spyfall .sf-curtain-card {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--sf-dossier-bg);
+  border: 1.5px solid var(--sf-dossier-border);
+  padding: 20px 18px;
+}
+
+.game-spyfall .sf-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.game-spyfall .sf-center-scroll {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.game-spyfall .sf-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.game-spyfall .sf-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-spyfall .sf-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+/* Privacy Curtain */
+.game-spyfall .sf-seal-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--sf-teal);
+  color: #FFFDF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-spyfall .sf-seal-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+.game-spyfall .sf-curtain-eyebrow {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sf-teal);
+  font-weight: 700;
+}
+
+.game-spyfall .sf-curtain-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid var(--sf-brass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-spyfall .sf-curtain-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-spyfall .sf-curtain-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  max-width: 270px;
+}
+
+/* Dossier Secret Card */
+.game-spyfall .sf-owner-tag {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.game-spyfall .sf-dossier {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--sf-dossier-bg);
+  border: 2px solid var(--sf-dossier-border);
+  box-shadow: inset 0 0 0 4px rgba(183, 131, 43, 0.14), var(--shadow-sm);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-spyfall .sf-dossier.is-spy {
+  border-color: var(--sf-crimson);
+  box-shadow: inset 0 0 0 4px var(--sf-crimson-soft), var(--shadow-sm);
+}
+
+.game-spyfall .sf-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--sf-crimson);
+  border-radius: 6px;
+  color: var(--sf-crimson);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  transform: rotate(-4deg);
+}
+
+.game-spyfall .sf-stamp.is-jade {
+  border-color: var(--sf-jade);
+  color: var(--sf-jade);
+}
+
+.game-spyfall .sf-dossier-eyebrow {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.game-spyfall .sf-dossier-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--sf-crimson);
+  letter-spacing: 0.03em;
+}
+
+.game-spyfall .sf-loc-hero {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.game-spyfall .sf-role-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--sf-dossier-border);
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.game-spyfall .sf-dossier-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+  max-width: 290px;
+}
+
+.game-spyfall .sf-mate-note {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--sf-crimson-soft);
+  color: var(--sf-crimson);
+  font-size: 0.8rem;
+}
+
+/* Discuss Top Strip */
+.game-spyfall .sf-discuss-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-spyfall .sf-timer-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--sf-brass);
+  flex-shrink: 0;
+}
+
+.game-spyfall .sf-timer-box.is-urgent {
+  border-color: var(--sf-crimson);
+  background: var(--sf-crimson-soft);
+}
+
+.game-spyfall .sf-timer-digits {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.game-spyfall .sf-mini-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.game-spyfall .sf-starter-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: var(--sf-teal-soft);
+  border: 1px solid color-mix(in srgb, var(--sf-teal) 35%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.game-spyfall .sf-starter-chip span {
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.game-spyfall .sf-starter-chip b {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.game-spyfall .sf-alert-strip {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--sf-crimson-soft);
+  border: 1px solid var(--sf-crimson);
+  color: var(--sf-crimson);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.game-spyfall .sf-room-dossier-toggle {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: var(--sf-dossier-bg);
+  border: 1.5px solid var(--sf-dossier-border);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Sample Question Chip */
+.game-spyfall .sf-question-chip {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px dashed var(--sf-brass);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.game-spyfall .sf-q-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sf-brass);
+}
+
+.game-spyfall .sf-q-label svg {
+  width: 13px;
+  height: 13px;
+}
+
+.game-spyfall .sf-q-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.28;
+}
+
+/* 24-Location 2-Column Checklist */
+.game-spyfall .sf-checklist-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 2px;
+}
+
+.game-spyfall .sf-text-btn {
+  color: var(--sf-teal);
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  margin: -10px -6px -10px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-spyfall .sf-loc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.game-spyfall .sf-loc-item {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  min-width: 0;
+  transition: opacity var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.game-spyfall .sf-loc-item.is-crossed {
+  opacity: 0.4;
+  text-decoration: line-through;
+  background: var(--bg-elevated);
+}
+
+.game-spyfall .sf-loc-item.is-guess {
+  border-color: var(--sf-brass);
+  background: var(--sf-dossier-bg);
+}
+
+.game-spyfall .sf-loc-item:active {
+  transform: scale(0.97);
+}
+
+.game-spyfall .sf-loc-ic {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.game-spyfall .sf-loc-nm {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.18;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Name Inputs */
+.game-spyfall .sf-names-list {
+  gap: 7px;
+}
+
+.game-spyfall .sf-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-spyfall .sf-name-idx {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.game-spyfall .sf-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.game-spyfall .sf-meta-line {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+/* Vote / Pick Targets */
+.game-spyfall .sf-target-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.game-spyfall .sf-target-btn {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+}
+
+.game-spyfall .sf-target-btn.is-selected {
+  border-color: var(--sf-crimson);
+  background: var(--sf-crimson-soft);
+}
+
+.game-spyfall .sf-mini-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sf-teal-soft);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.game-spyfall .sf-target-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Ended Reveal List */
+.game-spyfall .sf-reveal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-spyfall .sf-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.game-spyfall .sf-reveal-row.is-spy {
+  background: var(--sf-crimson-soft);
+  border-color: var(--sf-crimson);
+}
+
+.game-spyfall .sf-reveal-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-spyfall .sf-reveal-role {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.game-spyfall .sf-reveal-row.is-spy .sf-reveal-role {
+  color: var(--sf-crimson);
+}
+
+/* Action Buttons */
+.game-spyfall .sf-action-row {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-spyfall .sf-btn {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.game-spyfall .sf-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.game-spyfall .sf-btn:disabled {
+  opacity: 0.44;
+}
+
+.game-spyfall .sf-btn-primary {
+  background: var(--sf-teal);
+  color: #FFFDF8;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-spyfall .sf-btn-amber {
+  background: var(--sf-brass);
+  color: #FFFDF8;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-spyfall .sf-btn-secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.game-spyfall .sf-chip-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.game-spyfall .sf-wait-box {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--sf-teal-soft);
+  border: 1px dashed var(--sf-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}

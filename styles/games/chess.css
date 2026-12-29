@@ -1,0 +1,260 @@
+/* Cờ Vua — Scoped strictly under .game-chess */
+
+.game-chess {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  --chess-frame-bg: linear-gradient(145deg, #6E492D 0%, #4E311B 100%);
+  --chess-frame-border: #3B2413;
+  --chess-light-sq: #F0D9B5;
+  --chess-dark-sq: #B58863;
+  --chess-coord-on-light: rgba(94, 62, 34, 0.72);
+  --chess-coord-on-dark: rgba(247, 233, 208, 0.78);
+  --chess-selected-bg: rgba(209, 154, 48, 0.56);
+  --chess-last-bg: rgba(224, 186, 78, 0.36);
+  --chess-hint-ring: #1F6B56;
+  --chess-dot: rgba(31, 107, 86, 0.52);
+  --chess-ring: rgba(166, 58, 43, 0.72);
+}
+
+[data-theme="dark"] .game-chess {
+  --chess-frame-bg: linear-gradient(145deg, #432E20 0%, #2B1D13 100%);
+  --chess-frame-border: #1C120B;
+  --chess-light-sq: #D3B994;
+  --chess-dark-sq: #855D3F;
+  --chess-coord-on-light: rgba(54, 34, 19, 0.78);
+  --chess-coord-on-dark: rgba(244, 229, 202, 0.8);
+  --chess-selected-bg: rgba(215, 168, 78, 0.54);
+  --chess-last-bg: rgba(215, 168, 78, 0.28);
+  --chess-hint-ring: #46B996;
+  --chess-dot: rgba(34, 92, 74, 0.62);
+  --chess-ring: rgba(212, 87, 69, 0.84);
+}
+
+.game-chess .chess-board-frame {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  padding: clamp(5px, 1.5cqw, 10px);
+  border-radius: clamp(10px, 2.5cqw, 16px);
+  background: var(--chess-frame-bg);
+  border: 2px solid var(--chess-frame-border);
+  box-shadow:
+    0 10px 26px rgba(34, 24, 16, 0.28),
+    inset 0 1px 0 rgba(255, 236, 206, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  display: flex;
+}
+
+.game-chess .chess-board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: clamp(4px, 1.2cqw, 7px);
+  overflow: hidden;
+  border: 1px solid rgba(40, 24, 12, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.game-chess .chess-sq {
+  position: relative;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--chess-light-sq);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  outline: none;
+  overflow: hidden;
+}
+
+.game-chess .chess-sq.is-dark {
+  background: var(--chess-dark-sq);
+}
+
+.game-chess .chess-sq.is-last::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--chess-last-bg);
+  pointer-events: none;
+}
+
+.game-chess .chess-sq.is-selected::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--chess-selected-bg);
+  box-shadow: inset 0 0 0 2.5px rgba(181, 132, 46, 0.9);
+  pointer-events: none;
+}
+
+.game-chess .chess-sq.is-check::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(210, 48, 36, 0.85) 0%, rgba(166, 36, 26, 0.55) 62%, rgba(166, 36, 26, 0.15) 100%);
+  animation: chessCheckPulse 1.15s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.game-chess .chess-sq.is-hint::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 6px;
+  border: 3px solid var(--chess-hint-ring);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+  animation: chessHintPulse 1.1s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.game-chess .chess-sq:active .chess-piece-svg {
+  transform: scale(0.94);
+}
+
+.game-chess .chess-piece-svg {
+  position: relative;
+  z-index: 2;
+  width: 88%;
+  height: 88%;
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(20, 14, 10, 0.28));
+  transition: transform 110ms ease;
+  pointer-events: none;
+}
+
+.game-chess .chess-piece-svg.is-pop {
+  animation: chessPiecePop 180ms cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.game-chess .chess-dot {
+  position: absolute;
+  z-index: 3;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: var(--chess-dot);
+  box-shadow: 0 0 0 2px rgba(255, 253, 245, 0.3);
+  pointer-events: none;
+}
+
+.game-chess .chess-ring {
+  position: absolute;
+  z-index: 3;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  border: clamp(3px, 1cqw, 5px) solid var(--chess-ring);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.game-chess .chess-coord {
+  position: absolute;
+  z-index: 1;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(8px, 2.2cqw, 11px);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.game-chess .chess-sq.is-light .chess-coord {
+  color: var(--chess-coord-on-light);
+}
+
+.game-chess .chess-sq.is-dark .chess-coord {
+  color: var(--chess-coord-on-dark);
+}
+
+.game-chess .chess-rank {
+  top: 2px;
+  left: 3px;
+}
+
+.game-chess .chess-file {
+  bottom: 2px;
+  right: 3px;
+}
+
+/* HUD Captured Strip (rendered inside shell player HUD — still scoped nicely) */
+.chess-captured-strip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  min-height: 18px;
+  vertical-align: middle;
+}
+
+.chess-captured-strip .chess-mini-piece {
+  width: 15px;
+  height: 15px;
+  margin-left: -3px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.chess-captured-strip .chess-mini-piece:first-child {
+  margin-left: 0;
+}
+
+.chess-captured-strip .chess-mat-badge {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-jade, #1F6B56);
+  background: rgba(31, 107, 86, 0.12);
+  padding: 1px 5px;
+  border-radius: 999px;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .chess-captured-strip .chess-mat-badge {
+  color: #5CD0AC;
+  background: rgba(56, 155, 126, 0.2);
+}
+
+@keyframes chessCheckPulse {
+  0%, 100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes chessHintPulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chessPiecePop {
+  0% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

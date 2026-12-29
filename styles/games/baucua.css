@@ -1,0 +1,503 @@
+/* Bầu Cua Tôm Cá — Scoped Đông Hồ & Tết Lacquer Styles */
+
+.game-baucua {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: clamp(6px, 1.5cqh, 10px);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+
+  --bc-lacquer-1: #932D20;
+  --bc-lacquer-2: #5C1A12;
+  --bc-rim: #D7A84E;
+  --bc-card-bg: #FFFDF8;
+  --bc-card-border: #D9CBB2;
+  --bc-die-bg: linear-gradient(155deg, #FFFBF0, #EFE1C4);
+  --bc-die-border: #A88454;
+  --bc-gold: #D49A28;
+  --bc-gold-glow: rgba(212, 154, 40, 0.34);
+  --bc-tray-bg: linear-gradient(145deg, #EFE1C8, #E2CFAF);
+  --bc-tray-border: #C4A97E;
+  --bc-win: #1F6B56;
+  --bc-loss: #B83B2A;
+}
+
+[data-theme="dark"] .game-baucua {
+  --bc-lacquer-1: #7C261B;
+  --bc-lacquer-2: #44130D;
+  --bc-rim: #D7A84E;
+  --bc-card-bg: #261F1A;
+  --bc-card-border: #4A3D31;
+  --bc-die-bg: linear-gradient(155deg, #F6EEDB, #D8C59F);
+  --bc-die-border: #8A6B40;
+  --bc-gold: #E5B95C;
+  --bc-gold-glow: rgba(229, 185, 92, 0.32);
+  --bc-tray-bg: linear-gradient(145deg, #2E241C, #231B15);
+  --bc-tray-border: #4B3D30;
+  --bc-win: #48BA96;
+  --bc-loss: #E56A58;
+}
+
+/* 1. Compact Shaker Tray */
+.game-baucua .bc-tray {
+  flex: 0 0 auto;
+  height: clamp(104px, 24cqh, 144px);
+  min-height: 98px;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: var(--bc-tray-bg);
+  border: 1.5px solid var(--bc-tray-border);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.game-baucua .bc-plate-wrap {
+  flex: 1 1 auto;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.game-baucua .bc-plate {
+  position: relative;
+  width: min(100%, 238px);
+  height: clamp(82px, 19cqh, 112px);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 42%, var(--bc-lacquer-1), var(--bc-lacquer-2));
+  border: 3px solid var(--bc-rim);
+  box-shadow:
+    0 6px 14px rgba(34, 16, 10, 0.28),
+    inset 0 2px 10px rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 rgba(255, 232, 180, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.game-baucua .bc-plate.is-rolling {
+  animation: bc-rattle 0.14s ease-in-out infinite;
+}
+
+.game-baucua .bc-dice-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 2cqw, 10px);
+  padding: 0 10px;
+}
+
+.game-baucua .bc-die {
+  width: clamp(44px, 12.5cqw, 56px);
+  height: clamp(44px, 12.5cqw, 56px);
+  border-radius: 12px;
+  background: var(--bc-die-bg);
+  border: 2px solid var(--bc-die-border);
+  box-shadow:
+    0 4px 8px rgba(18, 8, 4, 0.36),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 0 rgba(120, 88, 48, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  box-sizing: border-box;
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.game-baucua .bc-die svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-baucua .bc-plate:not(.is-rolling) .bc-die:nth-child(1) {
+  transform: rotate(-4deg);
+}
+
+.game-baucua .bc-plate:not(.is-rolling) .bc-die:nth-child(2) {
+  transform: translateY(-3px) rotate(2deg);
+}
+
+.game-baucua .bc-plate:not(.is-rolling) .bc-die:nth-child(3) {
+  transform: rotate(5deg);
+}
+
+/* Ceramic bát úp */
+.game-baucua .bc-bowl {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 82%;
+  max-width: 196px;
+  transform: translate(-50%, -56%);
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease;
+  filter: drop-shadow(0 6px 10px rgba(20, 10, 6, 0.36));
+}
+
+.game-baucua .bc-bowl svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.game-baucua .bc-bowl.is-open {
+  transform: translate(18%, -132%) rotate(16deg) scale(0.76);
+  opacity: 0;
+}
+
+.game-baucua .bc-tray-meta {
+  flex: 0 0 auto;
+  width: clamp(86px, 24cqw, 106px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  text-align: right;
+}
+
+.game-baucua .bc-round-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-baucua .bc-delta-pill {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 9px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-baucua .bc-delta-pill.is-win {
+  color: #FFFDF8;
+  background: var(--bc-win);
+  border-color: var(--bc-win);
+}
+
+.game-baucua .bc-delta-pill.is-loss {
+  color: #FFFDF8;
+  background: var(--bc-loss);
+  border-color: var(--bc-loss);
+}
+
+.game-baucua .bc-tray-hint {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.2;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2. 3×2 Đông Hồ Mascot Board */
+.game-baucua .bc-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1.5cqh, 10px);
+}
+
+.game-baucua .bc-card {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.7cqh, 4px);
+  padding: clamp(5px, 1.2cqh, 9px) 6px;
+  border-radius: 16px;
+  background: var(--face-soft, var(--bc-card-bg));
+  border: 2px solid color-mix(in srgb, var(--face-color) 32%, var(--bc-card-border));
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: var(--text-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow: hidden;
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+[data-theme="dark"] .game-baucua .bc-card {
+  background: var(--face-dark-soft, var(--bc-card-bg));
+  border-color: color-mix(in srgb, var(--face-color) 42%, var(--bc-card-border));
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 245, 225, 0.08);
+}
+
+.game-baucua .bc-card:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.game-baucua .bc-card.is-pop {
+  animation: bc-card-pop 200ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.game-baucua .bc-card.has-bet {
+  border-color: var(--face-color);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--face-color) 25%, transparent);
+}
+
+.game-baucua .bc-card.is-matched {
+  border-color: var(--bc-gold);
+  box-shadow:
+    0 0 0 2px var(--bc-gold),
+    0 0 18px var(--bc-gold-glow),
+    var(--shadow-sm);
+}
+
+.game-baucua .bc-card:disabled {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.game-baucua .bc-card-art {
+  width: min(74%, 74px);
+  max-height: 60%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+.game-baucua .bc-card-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(28, 18, 8, 0.16));
+}
+
+.game-baucua .bc-card-label {
+  font-family: var(--font-display);
+  font-size: clamp(0.86rem, 3.6cqw, 1.02rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--face-color);
+  letter-spacing: 0.01em;
+}
+
+[data-theme="dark"] .game-baucua .bc-card-label {
+  color: color-mix(in srgb, var(--face-color) 72%, #FFF5E6);
+}
+
+/* Multiplier match badge (×1 / ×2 / ×3) */
+.game-baucua .bc-mult-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F0C44D, #C48A18);
+  color: #2B1A06;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+  animation: bc-mult-in 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.game-baucua .bc-mult-badge[hidden] {
+  display: none;
+}
+
+/* Stacked player chip badges */
+.game-baucua .bc-chip-stack {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 2;
+  max-width: calc(100% - 34px);
+}
+
+.game-baucua .bc-chip-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #FFFDF8;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  border: 1.5px solid #FFF8EB;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.26);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Compact Chip & Action Dock */
+.game-baucua .bc-dock {
+  flex: 0 0 auto;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.game-baucua .bc-chip-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.game-baucua .bc-chip-btn {
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-baucua .bc-chip-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.game-baucua .bc-chip-btn.is-selected {
+  background: var(--accent-brass);
+  border-color: color-mix(in srgb, var(--accent-brass) 75%, #4A300A);
+  color: #241605;
+  box-shadow: 0 3px 10px rgba(181, 132, 46, 0.36);
+}
+
+.game-baucua .bc-chip-btn:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+
+.game-baucua .bc-clear-btn {
+  color: var(--accent-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-subtle));
+}
+
+.game-baucua .bc-topup-btn {
+  background: var(--accent-jade);
+  border-color: var(--accent-jade);
+  color: #FFFDF8;
+  font-size: 0.78rem;
+  padding: 0 4px;
+}
+
+.game-baucua .bc-chip-btn[hidden] {
+  display: none;
+}
+
+.game-baucua .bc-cta-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 2px solid #F0CC7B;
+  background: linear-gradient(180deg, #C74430, #962A1B);
+  color: #FFFDF8;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 5px 14px rgba(140, 34, 20, 0.34),
+    inset 0 1px 0 rgba(255, 240, 210, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 120ms ease, filter 140ms ease, opacity 140ms ease;
+}
+
+.game-baucua .bc-cta-btn:not(.is-shake) {
+  background: linear-gradient(180deg, #278067, #195947);
+  border-color: #9DD6C3;
+  box-shadow: 0 5px 14px rgba(20, 82, 65, 0.32);
+}
+
+.game-baucua .bc-cta-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.96);
+}
+
+.game-baucua .bc-cta-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+@keyframes bc-rattle {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-4px, -2px) rotate(-1.6deg); }
+  50% { transform: translate(4px, 1px) rotate(1.6deg); }
+  75% { transform: translate(-3px, 2px) rotate(-1deg); }
+  100% { transform: translate(3px, -1px) rotate(1deg); }
+}
+
+@keyframes bc-card-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bc-mult-in {
+  0% { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(1); }
+}

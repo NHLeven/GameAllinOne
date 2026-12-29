@@ -1,0 +1,340 @@
+/* Cờ Tướng — Scoped strictly under .game-xiangqi */
+
+.game-xiangqi {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  --xq-frame-bg: linear-gradient(145deg, #6E3E26 0%, #482515 100%);
+  --xq-frame-border: #33190D;
+  --xq-board-bg: linear-gradient(180deg, #EED2A0 0%, #E5C287 50%, #EED2A0 100%);
+  --xq-line-ink: #5A3519;
+  --xq-piece-face: radial-gradient(circle at 35% 30%, #FFFBF2 0%, #F3E4C8 72%, #E2CBA2 100%);
+  --xq-piece-rim: #BFA071;
+  --xq-red: #A8281C;
+  --xq-black: #1E2421;
+  --xq-hint: #1F6B56;
+  --xq-select: #C48A22;
+  --xq-dot: rgba(31, 107, 86, 0.72);
+  --xq-ring: rgba(168, 40, 28, 0.85);
+}
+
+[data-theme="dark"] .game-xiangqi {
+  --xq-frame-bg: linear-gradient(145deg, #402619 0%, #26160E 100%);
+  --xq-frame-border: #180C06;
+  --xq-board-bg: linear-gradient(180deg, #CCA872 0%, #BF9860 50%, #CCA872 100%);
+  --xq-line-ink: #3E210D;
+  --xq-piece-face: radial-gradient(circle at 35% 30%, #FFF6E6 0%, #EBD7B4 72%, #D4B788 100%);
+  --xq-piece-rim: #9C7D50;
+  --xq-red: #AD2217;
+  --xq-black: #181D1B;
+  --xq-hint: #38A988;
+  --xq-select: #D7A84E;
+  --xq-dot: rgba(25, 92, 72, 0.8);
+  --xq-ring: rgba(204, 54, 42, 0.9);
+}
+
+.game-xiangqi .xq-board-frame {
+  width: min(100cqw, calc(100cqh * 0.9));
+  aspect-ratio: 9 / 10;
+  padding: clamp(5px, 1.4cqw, 9px);
+  border-radius: clamp(10px, 2.5cqw, 16px);
+  background: var(--xq-frame-bg);
+  border: 2px solid var(--xq-frame-border);
+  box-shadow:
+    0 10px 26px rgba(34, 22, 14, 0.3),
+    inset 0 1px 0 rgba(255, 226, 186, 0.2),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.38);
+  box-sizing: border-box;
+  display: flex;
+}
+
+.game-xiangqi .xq-board-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(4px, 1.2cqw, 7px);
+  background: var(--xq-board-bg);
+  color: var(--xq-line-ink);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(90, 53, 25, 0.35);
+}
+
+/* Subtle organic bamboo grain lines */
+.game-xiangqi .xq-board-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 18px,
+    rgba(110, 68, 30, 0.03) 18px,
+    rgba(110, 68, 30, 0.03) 20px
+  );
+  pointer-events: none;
+}
+
+.game-xiangqi .xq-board-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Exact 9×10 grid overlaid directly on intersections */
+.game-xiangqi .xq-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+}
+
+.game-xiangqi .xq-cell {
+  position: relative;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  outline: none;
+}
+
+/* Sculpted lacquered wooden piece */
+.game-xiangqi .xq-piece {
+  position: relative;
+  z-index: 3;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  background: var(--xq-piece-face);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  box-shadow:
+    0 3px 0 #8F6E45,
+    0 5px 8px rgba(32, 18, 8, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  border: 1.5px solid var(--xq-piece-rim);
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 120ms ease;
+  pointer-events: none;
+}
+
+.game-xiangqi .xq-piece-inner {
+  width: 84%;
+  height: 84%;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.game-xiangqi .xq-piece.is-red {
+  color: var(--xq-red);
+}
+
+.game-xiangqi .xq-piece.is-red .xq-piece-inner {
+  border: 1.5px solid rgba(168, 40, 28, 0.72);
+}
+
+.game-xiangqi .xq-piece.is-black {
+  color: var(--xq-black);
+}
+
+.game-xiangqi .xq-piece.is-black .xq-piece-inner {
+  border: 1.5px solid rgba(30, 36, 33, 0.68);
+}
+
+.game-xiangqi .xq-han {
+  font-family: 'Noto Serif TC', 'Songti SC', 'KaiTi', 'Times New Roman', serif;
+  font-weight: 800;
+  font-size: clamp(14px, 5.2cqw, 28px);
+  line-height: 1;
+  display: block;
+}
+
+.game-xiangqi.has-vi-hint .xq-han {
+  font-size: clamp(11.5px, 4.1cqw, 22px);
+  transform: translateY(-4%);
+}
+
+.game-xiangqi .xq-vi {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(5.5px, 1.85cqw, 9.5px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  opacity: 0.88;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.game-xiangqi .xq-piece.is-pop {
+  animation: xqPiecePop 180ms cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+/* Selected piece */
+.game-xiangqi .xq-cell.is-selected .xq-piece {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow:
+    0 5px 0 #8F6E45,
+    0 8px 14px rgba(32, 18, 8, 0.38),
+    0 0 0 3px var(--xq-select);
+}
+
+/* Checked general crimson pulse */
+.game-xiangqi .xq-cell.is-check .xq-piece {
+  box-shadow:
+    0 3px 0 #8F251C,
+    0 0 0 4px rgba(210, 42, 32, 0.9),
+    0 0 16px rgba(210, 42, 32, 0.65);
+  animation: xqCheckPulse 1s ease-in-out infinite;
+}
+
+/* Hint ring */
+.game-xiangqi .xq-cell.is-hint::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  width: 96%;
+  height: 96%;
+  border-radius: 50%;
+  border: 3px solid var(--xq-hint);
+  box-sizing: border-box;
+  animation: xqHintPulse 1.05s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Legal empty intersection dot */
+.game-xiangqi .xq-dot {
+  position: absolute;
+  z-index: 4;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: var(--xq-dot);
+  box-shadow: 0 0 0 2px rgba(255, 251, 240, 0.72);
+  pointer-events: none;
+}
+
+/* Legal capture ring around enemy piece */
+.game-xiangqi .xq-ring {
+  position: absolute;
+  z-index: 5;
+  width: 94%;
+  height: 94%;
+  border-radius: 50%;
+  border: clamp(2.5px, 0.85cqw, 4px) solid var(--xq-ring);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* Classic corner brackets for last move */
+.game-xiangqi .xq-corners {
+  position: absolute;
+  z-index: 2;
+  inset: 6%;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--xq-select) 3px, transparent 3px) 0 0 / 10px 10px no-repeat,
+    linear-gradient(to bottom, var(--xq-select) 3px, transparent 3px) 0 0 / 10px 10px no-repeat,
+    linear-gradient(to left, var(--xq-select) 3px, transparent 3px) 100% 0 / 10px 10px no-repeat,
+    linear-gradient(to bottom, var(--xq-select) 3px, transparent 3px) 100% 0 / 10px 10px no-repeat,
+    linear-gradient(to right, var(--xq-select) 3px, transparent 3px) 0 100% / 10px 10px no-repeat,
+    linear-gradient(to top, var(--xq-select) 3px, transparent 3px) 0 100% / 10px 10px no-repeat,
+    linear-gradient(to left, var(--xq-select) 3px, transparent 3px) 100% 100% / 10px 10px no-repeat,
+    linear-gradient(to top, var(--xq-select) 3px, transparent 3px) 100% 100% / 10px 10px no-repeat;
+}
+
+/* Captured pieces mini strip inside HUD */
+.xq-captured-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+  vertical-align: middle;
+}
+
+.xq-captured-strip .xq-cap-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-family: 'Noto Serif TC', 'Songti SC', 'KaiTi', serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  background: #F4E6CC;
+  border: 1px solid #C2A478;
+}
+
+.xq-captured-strip .xq-cap-chip.is-red {
+  color: #A8281C;
+}
+
+.xq-captured-strip .xq-cap-chip.is-black {
+  color: #1E2421;
+}
+
+.xq-captured-strip .xq-cap-more {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary, #6B5E50);
+  margin-left: 2px;
+}
+
+@keyframes xqCheckPulse {
+  0%, 100% {
+    box-shadow:
+      0 3px 0 #8F251C,
+      0 0 0 3px rgba(210, 42, 32, 0.8),
+      0 0 10px rgba(210, 42, 32, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 3px 0 #8F251C,
+      0 0 0 5px rgba(210, 42, 32, 1),
+      0 0 18px rgba(210, 42, 32, 0.8);
+  }
+}
+
+@keyframes xqHintPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+}
+
+@keyframes xqPiecePop {
+  0% {
+    transform: scale(0.84);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

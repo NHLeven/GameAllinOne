@@ -1,0 +1,620 @@
+/* Mật Danh (Codenames) — Scoped Artisanal Dossier Grid Styles */
+
+.game-codenames {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+
+  --cn-red: #B5422E;
+  --cn-red-soft: #F6DFD9;
+  --cn-red-ink: #FCF9F3;
+  --cn-blue: #216B7E;
+  --cn-blue-soft: #DCEBF0;
+  --cn-blue-ink: #FCF9F3;
+  --cn-neutral: #B8A58A;
+  --cn-neutral-soft: #E5DAC6;
+  --cn-neutral-ink: #5A4D3E;
+  --cn-assassin: #221D18;
+  --cn-assassin-ink: #F4EFE6;
+  --cn-card-bg: #FCF9F3;
+  --cn-card-bevel: #D9CCB5;
+  --cn-card-shadow: rgba(38, 32, 27, 0.14);
+}
+
+[data-theme="dark"] .game-codenames {
+  --cn-red: #D95E48;
+  --cn-red-soft: #43241E;
+  --cn-red-ink: #FFFDF8;
+  --cn-blue: #3C94AC;
+  --cn-blue-soft: #1B343C;
+  --cn-blue-ink: #FFFDF8;
+  --cn-neutral: #7A6B58;
+  --cn-neutral-soft: #362E26;
+  --cn-neutral-ink: #CFC2B1;
+  --cn-assassin: #120E0C;
+  --cn-assassin-ink: #F2EAE0;
+  --cn-card-bg: #2D261F;
+  --cn-card-bevel: #4A3E32;
+  --cn-card-shadow: rgba(0, 0, 0, 0.42);
+}
+
+.game-codenames .cn-root {
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1.3cqh, 9px);
+  padding: 2px 2px 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.game-codenames .cn-loading {
+  margin: auto;
+  padding: 16px 20px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* Room team / role switcher pills */
+.game-codenames .cn-role-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.game-codenames .cn-pill-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.game-codenames .cn-role-pill {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.game-codenames .cn-role-pill.is-team-red.is-selected {
+  background: var(--cn-red);
+  color: var(--cn-red-ink);
+}
+
+.game-codenames .cn-role-pill.is-team-blue.is-selected {
+  background: var(--cn-blue);
+  color: var(--cn-blue-ink);
+}
+
+.game-codenames .cn-role-pill.is-selected-neutral {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Clue banner & input bar */
+.game-codenames .cn-clue-bar {
+  flex: 0 0 auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--cn-red);
+  border-radius: var(--radius-md, 14px);
+  padding: 6px 8px;
+  box-shadow: var(--shadow-sm);
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.game-codenames .cn-clue-bar.is-blue {
+  border-left-color: var(--cn-blue);
+}
+
+.game-codenames .cn-clue-form {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.game-codenames .cn-clue-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.game-codenames .cn-clue-input:focus {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 2px var(--accent-brass-soft);
+}
+
+.game-codenames .cn-count-select {
+  flex: 0 0 auto;
+  height: 36px;
+  min-width: 48px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.game-codenames .cn-send-btn {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #FCF9F3;
+  background: var(--cn-red);
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.game-codenames .cn-send-btn.is-blue {
+  background: var(--cn-blue);
+}
+
+.game-codenames .cn-send-btn:active {
+  transform: scale(0.96);
+}
+
+.game-codenames .cn-clue-wait,
+.game-codenames .cn-clue-ended {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.game-codenames .cn-clue-ended strong {
+  color: var(--text-primary);
+}
+
+.game-codenames .cn-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.game-codenames .cn-dot.is-red {
+  background: var(--cn-red);
+}
+
+.game-codenames .cn-dot.is-blue {
+  background: var(--cn-blue);
+}
+
+.game-codenames .cn-clue-active {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.game-codenames .cn-clue-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.game-codenames .cn-clue-word {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-codenames .cn-clue-num {
+  flex: 0 0 auto;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cn-red);
+  color: #FCF9F3;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-codenames .cn-clue-num.is-blue {
+  background: var(--cn-blue);
+}
+
+.game-codenames .cn-guesses-left {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.game-codenames .cn-pass-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-codenames .cn-pass-btn:active {
+  transform: scale(0.96);
+}
+
+/* 5x5 Dossier Card Grid */
+.game-codenames .cn-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, 1.3cqw, 7px);
+}
+
+.game-codenames .cn-card {
+  position: relative;
+  border: 1.5px solid var(--cn-card-bevel);
+  border-radius: clamp(7px, 2cqw, 11px);
+  background: var(--cn-card-bg);
+  color: var(--text-primary);
+  padding: 3px 2px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--cn-card-bevel), 0 3px 6px var(--cn-card-shadow);
+  transition: transform 120ms ease, background 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.game-codenames .cn-card::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  border: 1px dashed rgba(139, 124, 107, 0.22);
+  pointer-events: none;
+}
+
+.game-codenames .cn-card:not(:disabled):active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.game-codenames .cn-card.is-locked:not(.is-revealed) {
+  cursor: default;
+}
+
+.game-codenames .cn-card-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.game-codenames .cn-card-word {
+  font-family: var(--font-sans);
+  font-size: clamp(0.62rem, 2.75vw, 0.85rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.game-codenames .cn-card-word.is-med {
+  font-size: clamp(0.58rem, 2.45vw, 0.78rem);
+}
+
+.game-codenames .cn-card-word.is-long {
+  font-size: clamp(0.54rem, 2.2vw, 0.72rem);
+}
+
+.game-codenames .cn-skull-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.game-codenames .cn-spy-pip {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.game-codenames .cn-spy-pip.is-red {
+  background: var(--cn-red);
+  border-radius: 2px;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+}
+
+.game-codenames .cn-spy-pip.is-blue {
+  background: var(--cn-blue);
+}
+
+.game-codenames .cn-spy-pip.is-neutral {
+  background: var(--cn-neutral);
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* Spymaster secret hints on unrevealed cards */
+.game-codenames .cn-card.is-spy-hint.is-type-red {
+  background: var(--cn-red-soft);
+  border-color: var(--cn-red);
+  border-width: 2px;
+  box-shadow: 0 2px 0 rgba(181, 66, 46, 0.35);
+}
+
+.game-codenames .cn-card.is-spy-hint.is-type-blue {
+  background: var(--cn-blue-soft);
+  border-color: var(--cn-blue);
+  border-width: 2px;
+  box-shadow: 0 2px 0 rgba(33, 107, 126, 0.35);
+}
+
+.game-codenames .cn-card.is-spy-hint.is-type-neutral {
+  background: var(--cn-neutral-soft);
+  border-color: var(--cn-neutral);
+  border-width: 1.5px;
+}
+
+.game-codenames .cn-card.is-spy-hint.is-type-assassin {
+  background: var(--cn-assassin);
+  border-color: var(--accent-brass);
+  border-width: 2px;
+  color: var(--cn-assassin-ink);
+}
+
+/* Revealed dossier cards */
+.game-codenames .cn-card.is-revealed {
+  cursor: default;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.game-codenames .cn-card.is-revealed::before {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.game-codenames .cn-card.is-revealed.is-type-red {
+  background: var(--cn-red);
+  border-color: #8C2E1E;
+  color: var(--cn-red-ink);
+}
+
+.game-codenames .cn-card.is-revealed.is-type-blue {
+  background: var(--cn-blue);
+  border-color: #164C5A;
+  color: var(--cn-blue-ink);
+}
+
+.game-codenames .cn-card.is-revealed.is-type-neutral {
+  background: var(--cn-neutral-soft);
+  border-color: var(--cn-neutral);
+  color: var(--cn-neutral-ink);
+  opacity: 0.72;
+}
+
+.game-codenames .cn-card.is-revealed.is-type-neutral .cn-card-word {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.game-codenames .cn-card.is-revealed.is-type-assassin {
+  background: var(--cn-assassin);
+  border-color: var(--cn-red);
+  border-width: 2px;
+  color: var(--cn-assassin-ink);
+}
+
+.game-codenames .cn-card.is-just-revealed {
+  animation: cn-flip-reveal 260ms var(--ease-spring, cubic-bezier(0.34, 1.36, 0.64, 1));
+}
+
+@keyframes cn-flip-reveal {
+  0% {
+    transform: scaleY(0.18);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* Footer strip: Spymaster toggle & Clue history */
+.game-codenames .cn-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-codenames .cn-spy-toggle {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.game-codenames .cn-spy-toggle svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.game-codenames .cn-spy-toggle.is-active {
+  background: var(--accent-brass);
+  border-color: var(--accent-brass);
+  color: #FCF9F3;
+}
+
+.game-codenames .cn-room-chip {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.game-codenames .cn-hist-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-codenames .cn-hist-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.game-codenames .cn-history-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 1px;
+}
+
+.game-codenames .cn-history-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.game-codenames .cn-history-pill {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.game-codenames .cn-history-pill.is-red {
+  background: var(--cn-red-soft);
+  color: var(--cn-red);
+}
+
+.game-codenames .cn-history-pill.is-blue {
+  background: var(--cn-blue-soft);
+  color: var(--cn-blue);
+}
