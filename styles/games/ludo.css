@@ -17,6 +17,7 @@
   touch-action: manipulation;
   box-sizing: border-box;
   overflow: hidden;
+  padding: 2px 4px 8px;
 }
 
 /* Board container fills remaining vertical height cleanly */
@@ -31,12 +32,20 @@
 }
 
 .game-ludo .ludo-board {
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  width: min(calc(100cqw - 8px), calc(100cqh - 14px));
+  height: min(calc(100cqw - 8px), calc(100cqh - 14px));
+  margin-bottom: 8px;
   border-radius: 16px;
   background: #FFF7E6;
-  border: 2.5px solid #1E1510;
-  box-shadow: 0 4px 0 #1E1510;
+  border: 3px solid #1E1510;
+  box-shadow:
+    0 2px 0 #E7D2AC,
+    0 4px 0 #CEB080,
+    0 6px 0 #9D7A4B,
+    0 8px 0 #1E1510,
+    2px 13px 18px rgba(30, 21, 16, 0.34),
+    inset 0 2px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -2px 4px rgba(139, 99, 52, 0.22);
   overflow: hidden;
   display: block;
   touch-action: manipulation;
@@ -46,8 +55,13 @@
   background: #231D26;
   border-color: #0B080D;
   box-shadow:
-    0 4px 0 #09070B,
-    inset 0 1px 0 rgba(255, 244, 226, 0.12);
+    0 2px 0 #3B4B63,
+    0 4px 0 #262E3D,
+    0 6px 0 #16141C,
+    0 8px 0 #09070B,
+    2px 14px 20px rgba(0, 0, 0, 0.56),
+    inset 0 1.5px 0 rgba(255, 244, 226, 0.16),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.42);
 }
 
 .game-ludo .ludo-svg {
@@ -56,12 +70,23 @@
   display: block;
 }
 
-/* Interactive pawn markers */
+/* Interactive 3D upright pawn markers */
 .game-ludo .ludo-horse {
   cursor: default;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
   transform-box: fill-box;
   transform-origin: center center;
+}
+
+.game-ludo .ludo-horse-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  filter: drop-shadow(1px 3.5px 2px rgba(30, 21, 16, 0.42)) drop-shadow(0 1px 0 rgba(30, 21, 16, 0.22));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+}
+
+[data-theme="dark"] .game-ludo .ludo-horse-body {
+  filter: drop-shadow(1px 4px 2.5px rgba(9, 7, 11, 0.62)) drop-shadow(0 1px 0 rgba(9, 7, 11, 0.34));
 }
 
 .game-ludo .ludo-horse.is-movable {
@@ -73,9 +98,14 @@
 }
 
 .game-ludo .ludo-horse.is-movable .ludo-horse-body {
+  filter: drop-shadow(2px 6px 3.5px rgba(30, 21, 16, 0.38)) drop-shadow(0 0 3px rgba(244, 180, 26, 0.45));
   animation: ludo-hop 1.05s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center bottom;
+}
+
+[data-theme="dark"] .game-ludo .ludo-horse.is-movable .ludo-horse-body {
+  filter: drop-shadow(2px 6px 4px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 4px rgba(255, 193, 50, 0.48));
 }
 
 .game-ludo .ludo-horse.is-hint .ludo-horse-ring {
@@ -85,9 +115,15 @@
 }
 
 .game-ludo .ludo-horse.is-just-moved .ludo-horse-body {
-  animation: ludo-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(1.5px 5px 3px rgba(30, 21, 16, 0.4));
+  animation: ludo-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
   transform-box: fill-box;
   transform-origin: center bottom;
+}
+
+[data-theme="dark"] .game-ludo .ludo-horse.is-just-moved .ludo-horse-body {
+  filter: drop-shadow(1.5px 5.5px 3.5px rgba(0, 0, 0, 0.62));
 }
 
 .game-ludo .ludo-hit-area {
@@ -126,17 +162,17 @@
 
 @keyframes ludo-hop {
   0%, 100% {
-    transform: translateY(0px) scale(1);
+    transform: translateY(-2px) scale(1.02);
   }
   45% {
-    transform: translateY(-4px) scale(1.06);
+    transform: translateY(-6.5px) scale(1.08);
   }
 }
 
 @keyframes ludo-pop {
-  0% { transform: scale(0.76); }
-  65% { transform: scale(1.12); }
-  100% { transform: scale(1); }
+  0% { transform: translateY(-8px) scale(0.8); }
+  65% { transform: translateY(-3px) scale(1.12); }
+  100% { transform: translateY(-2px) scale(1.03); }
 }
 
 @keyframes ludo-burst {
@@ -156,15 +192,23 @@
   padding: 6px 10px 6px 14px;
   border-radius: 16px;
   background: #FFF7E6;
-  border: 2px solid #1E1510;
-  box-shadow: 0 4px 0 #1E1510;
+  border: 2.5px solid #1E1510;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    0 2px 0 #E7D2AC,
+    0 5px 0 #1E1510,
+    1.5px 9px 14px rgba(30, 21, 16, 0.24);
   box-sizing: border-box;
 }
 
 [data-theme="dark"] .game-ludo .ludo-dice-dock {
   background: #231D26;
   border-color: #0B080D;
-  box-shadow: 0 4px 0 #09070B;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 244, 226, 0.12),
+    0 2px 0 #3B4B63,
+    0 5px 0 #09070B,
+    1.5px 10px 16px rgba(0, 0, 0, 0.48);
 }
 
 .game-ludo .ludo-dock-info {
@@ -267,7 +311,7 @@
   color: #FF7A5C;
 }
 
-/* Tactile Cream-Ivory Comic Die Button (56x56) */
+/* Tactile Cream-Ivory 3D Comic Die Button (56x56) */
 .game-ludo .ludo-die-btn {
   flex: 0 0 56px;
   width: 56px;
@@ -277,8 +321,10 @@
   border: 2.5px solid #1E1510;
   background: linear-gradient(155deg, #FFFDF5 0%, #F6E6C6 100%);
   box-shadow:
-    0 4px 0 #1E1510,
-    inset 0 2px 0 rgba(255, 255, 255, 0.72);
+    0 2px 0 #E5D1AC,
+    0 5px 0 #1E1510,
+    1px 8px 10px rgba(30, 21, 16, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.78);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -292,14 +338,14 @@
 .game-ludo .ludo-die-btn:disabled {
   cursor: default;
   opacity: 0.72;
-  transform: translateY(1px);
+  transform: translateY(2px);
   box-shadow:
     0 2px 0 #1E1510,
     inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .game-ludo .ludo-die-btn:not(:disabled):active {
-  transform: translateY(3px);
+  transform: translateY(4px);
   box-shadow:
     0 1px 0 #1E1510,
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
@@ -325,8 +371,10 @@
   border-color: #0B080D;
   background: linear-gradient(155deg, #FFF4E2 0%, #E6D6BA 100%);
   box-shadow:
-    0 4px 0 #09070B,
-    inset 0 2px 0 rgba(255, 255, 255, 0.8);
+    0 2px 0 #CBB898,
+    0 5px 0 #09070B,
+    1px 8px 12px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.82);
 }
 
 [data-theme="dark"] .game-ludo .ludo-die-btn:disabled {
@@ -350,12 +398,14 @@
 @keyframes ludo-die-ready {
   0%, 100% {
     box-shadow:
-      0 4px 0 #1E1510,
+      0 2px 0 #D89A14,
+      0 5px 0 #1E1510,
       0 0 0 0 rgba(244, 180, 26, 0.62);
   }
   50% {
     box-shadow:
-      0 4px 0 #1E1510,
+      0 2px 0 #D89A14,
+      0 5px 0 #1E1510,
       0 0 0 7px rgba(244, 180, 26, 0);
   }
 }
@@ -363,12 +413,14 @@
 @keyframes ludo-die-ready-dark {
   0%, 100% {
     box-shadow:
-      0 4px 0 #09070B,
+      0 2px 0 #C78C10,
+      0 5px 0 #09070B,
       0 0 0 0 rgba(255, 193, 50, 0.6);
   }
   50% {
     box-shadow:
-      0 4px 0 #09070B,
+      0 2px 0 #C78C10,
+      0 5px 0 #09070B,
       0 0 0 7px rgba(255, 193, 50, 0);
   }
 }

@@ -714,6 +714,14 @@ export const truthordareGame = (() => {
     let dareInterval = null;
     let dareRemaining = 0;
     let dareRunning = false;
+    const playedPile = api?.fx?.cardStack?.createPile?.({
+      maxVisible: 18,
+      cardWidth: 44,
+      cardHeight: 60
+    }) || null;
+    const dragDetachFns = [];
+    let pendingDrop = null;
+    let lastHistoryKey = '';
     const unsubs = [];
 
     function makeRoomPlayers() {
@@ -776,6 +784,61 @@ export const truthordareGame = (() => {
         kind: 'tod-view',
         payload: TruthOrDareEngine.getPlayerView(state, peerId)
       }));
+    }
+
+    function detachCardDrags() {
+      while (dragDetachFns.length > 0) {
+        const fn = dragDetachFns.pop();
+        try {
+          if (typeof fn === 'function') fn();
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    function todCardToStackSpec(card, ownerName, status = 'done') {
+      if (!card) return null;
+      const isSkip = status === 'skip';
+      const isTruth = card.type === 'truth';
+      const tObj = getTopicObj(card.topic);
+      const iMeta = INTENSITY_META[card.intensity] || INTENSITY_META.fun;
+      return {
+        id: `${card.id || 'tod'}_${playedPile ? playedPile.getItems().length : 0}`,
+        label: isSkip ? 'BỎ QUA' : (isTruth ? 'NÓI THẬT' : 'NHẬN THÁCH'),
+        sublabel: ownerName || tObj.shortName,
+        icon: isSkip ? '🍋' : (isTruth ? '💚' : '🔥'),
+        badge: isSkip ? 'Phạt' : iMeta.short,
+        color: isSkip ? '#C78A1F' : (isTruth ? '#1F9D55' : '#DF2A22'),
+        bg: isSkip ? '#FFF3CC' : (isTruth ? '#E6F8EE' : '#FFEDE9'),
+        kind: isSkip ? 'penalty' : card.type,
+        ownerName: ownerName || ''
+      };
+    }
+
+    function autoSideScatterDrop(seedOffset = 0) {
+      const count = playedPile ? playedPile.getItems().length : 0;
+      const idx = count + seedOffset;
+      const onRight = idx % 2 === 0;
+      const xBase = onRight ? 84 : 16;
+      const xJitter = ((idx * 37) % 5) - 2;
+      const yBase = 73;
+      const yJitter = ((idx * 29) % 9) - 4;
+      const rotDeg = ((idx * 23) % 24) - 12;
+      return { xPct: xBase + xJitter, yPct: yBase + yJitter, rotDeg };
+    }
+
+    function pushTodCardToPile(card, ownerName, status, rawDrop = null) {
+      if (!playedPile || !card) return;
+      const spec = todCardToStackSpec(card, ownerName, status);
+      if (!spec) return;
+      playedPile.push(spec, rawDrop || autoSideScatterDrop());
+    }
+
+    function historyTopKey(v) {
+      const h = v?.history?.[0];
+      if (!h) return '';
+      return `${h.playerName || ''}:${h.type || ''}:${h.status || ''}:${h.cardText || h.penaltyText || ''}`;
     }
 
     function clearTimers() {
@@ -901,6 +964,17 @@ export const truthordareGame = (() => {
       refreshLocalView();
       lastSpinSeq = view.spinSeq;
       lastCardSeq = view.cardSeq;
+      lastHistoryKey = historyTopKey(view);
+      if (playedPile && Array.isArray(view.history) && view.history.length > 0) {
+        view.history.slice().reverse().forEach((h, i) => {
+          pushTodCardToPile(
+            { id: `saved_${i}`, type: h.type, topic: view.topic, intensity: view.intensity },
+            h.playerName || '',
+            h.status === 'skip' ? 'skip' : 'done',
+            autoSideScatterDrop(i)
+          );
+        });
+      }
       if (view.currentPlayerIdx !== null) {
         currentRotation = (view.currentPlayerIdx / view.players.length) * 360;
         prevRotation = currentRotation;
@@ -939,18 +1013,36 @@ export const truthordareGame = (() => {
       } else if (action.type === 'complete') {
         if (!isActiveOrHost) return;
         const pName = state.players[state.currentPlayerIdx]?.name || 'Người chơi';
+        const finishedCard = state.currentCard ? { ...state.currentCard } : null;
         const res = TruthOrDareEngine.completePrompt(state);
-        if (!res.ok) return;
+        if (!res.ok) {
+          pendingDrop = null;
+          return;
+        }
         state = res.state;
+        const drop = pendingDrop;
+        pendingDrop = null;
+        if (finishedCard) {
+          pushTodCardToPile(finishedCard, pName, 'done', drop);
+        }
         stopDareTimer();
         api?.playSound?.('win');
         api?.vibrate?.([16, 25, 16]);
         api?.showToast?.(`🎉 ${pName} hoàn thành (+1 điểm)!`);
       } else if (action.type === 'skip') {
         if (!isActiveOrHost) return;
+        const pName = state.players[state.currentPlayerIdx]?.name || 'Người chơi';
+        const finishedCard = state.currentCard
+          ? { ...state.currentCard }
+          : { id: `skip_${state.cardSeq}`, type: 'dare', topic: state.topic, intensity: state.intensity };
         const res = TruthOrDareEngine.skipWithPenalty(state);
-        if (!res.ok) return;
+        if (!res.ok) {
+          pendingDrop = null;
+          return;
+        }
         state = res.state;
+        pendingDrop = null;
+        pushTodCardToPile(finishedCard, pName, 'skip', autoSideScatterDrop());
         stopDareTimer();
         api?.playSound?.('capture');
         api?.vibrate?.(22);
@@ -988,6 +1080,7 @@ export const truthordareGame = (() => {
         refreshLocalView();
         persistLocal();
       }
+      lastHistoryKey = historyTopKey(view);
       syncVisualSeqs(view);
       render();
     }
@@ -1071,6 +1164,7 @@ export const truthordareGame = (() => {
 
     function render() {
       if (destroyed) return;
+      detachCardDrags();
       root.innerHTML = '';
 
       if (!view) {
@@ -1152,9 +1246,17 @@ export const truthordareGame = (() => {
       topBar.appendChild(metaRow);
       root.appendChild(topBar);
 
-      // 2. Main Stage (Spinning Bottle OR 3D Flip Card)
+      // 2. Main Stage (Spinning Bottle OR 3D Flip Card + Persistent 3D Played Stack)
       const stage = document.createElement('div');
       stage.className = 'tod-stage';
+
+      const stackSurface = document.createElement('div');
+      stackSurface.className = 'tod-stack-surface cs3d-surface';
+      stackSurface.setAttribute('aria-hidden', 'true');
+      stage.appendChild(stackSurface);
+      if (playedPile && typeof playedPile.renderInto === 'function') {
+        playedPile.renderInto(stackSurface);
+      }
 
       if (v.phase === 'prompt' && v.currentCard) {
         const card = v.currentCard;
@@ -1168,7 +1270,7 @@ export const truthordareGame = (() => {
         stage.appendChild(whoBadge);
 
         const scene = document.createElement('div');
-        scene.className = 'tod-card-scene';
+        scene.className = `tod-card-scene${canActOnPrompt && api?.fx?.cardStack?.attachDraggableCard ? ' is-draggable' : ''}`;
         const flipper = document.createElement('div');
         flipper.className = `tod-card-3d${cardFlipped ? ' is-flipped' : ''}`;
 
@@ -1206,6 +1308,7 @@ export const truthordareGame = (() => {
             stopBtn.className = 'tod-timer-btn';
             stopBtn.textContent = 'Dừng';
             stopBtn.addEventListener('click', () => {
+              if (scene.dataset.wasDragged === '1') return;
               stopDareTimer();
               render();
             });
@@ -1216,12 +1319,18 @@ export const truthordareGame = (() => {
             t15.type = 'button';
             t15.className = 'tod-timer-btn';
             t15.textContent = '⏱ 15s';
-            t15.addEventListener('click', () => startDareTimer(15));
+            t15.addEventListener('click', () => {
+              if (scene.dataset.wasDragged === '1') return;
+              startDareTimer(15);
+            });
             const t30 = document.createElement('button');
             t30.type = 'button';
             t30.className = 'tod-timer-btn';
             t30.textContent = '⏱ 30s';
-            t30.addEventListener('click', () => startDareTimer(30));
+            t30.addEventListener('click', () => {
+              if (scene.dataset.wasDragged === '1') return;
+              startDareTimer(30);
+            });
             timerWrap.appendChild(t15);
             timerWrap.appendChild(t30);
           }
@@ -1233,6 +1342,19 @@ export const truthordareGame = (() => {
         flipper.appendChild(backFace);
         flipper.appendChild(frontFace);
         scene.appendChild(flipper);
+        if (canActOnPrompt && api?.fx?.cardStack?.attachDraggableCard) {
+          const detach = api.fx.cardStack.attachDraggableCard(scene, {
+            getDropZoneEl: () => stage,
+            canDrag: () => !destroyed && canActOnPrompt && cardFlipped && v.phase === 'prompt',
+            cardSpec: todCardToStackSpec(card, activeP?.name || '', 'done'),
+            onDrop: (dropCoords) => {
+              pendingDrop = dropCoords || null;
+              sendOrApply({ type: 'complete' });
+            },
+            onReject: () => api?.playSound?.('woodTap')
+          });
+          if (typeof detach === 'function') dragDetachFns.push(detach);
+        }
         stage.appendChild(scene);
       } else if (v.phase === 'penalty' && v.currentPenalty) {
         const scene = document.createElement('div');
@@ -1377,7 +1499,10 @@ export const truthordareGame = (() => {
         doneBtn.className = 'tod-btn is-truth is-wide';
         doneBtn.disabled = !canActOnPrompt;
         doneBtn.textContent = '✓ Hoàn thành (+1 điểm)';
-        doneBtn.addEventListener('click', () => sendOrApply({ type: 'complete' }));
+        doneBtn.addEventListener('click', () => {
+          pendingDrop = null;
+          sendOrApply({ type: 'complete' });
+        });
         controls.appendChild(doneBtn);
 
         const subRow = document.createElement('div');
@@ -1389,6 +1514,7 @@ export const truthordareGame = (() => {
         redrawBtn.disabled = !canActOnPrompt;
         redrawBtn.textContent = '🔀 Đổi lá khác';
         redrawBtn.addEventListener('click', () => {
+          pendingDrop = null;
           sendOrApply({ type: 'draw', promptType: v.currentCard?.type || 'truth' });
         });
 
@@ -1397,7 +1523,10 @@ export const truthordareGame = (() => {
         skipBtn.className = 'tod-btn is-danger-outline';
         skipBtn.disabled = !canActOnPrompt;
         skipBtn.textContent = '🍋 Bỏ qua (Phạt)';
-        skipBtn.addEventListener('click', () => sendOrApply({ type: 'skip' }));
+        skipBtn.addEventListener('click', () => {
+          pendingDrop = null;
+          sendOrApply({ type: 'skip' });
+        });
 
         subRow.appendChild(redrawBtn);
         subRow.appendChild(skipBtn);
@@ -1467,6 +1596,28 @@ export const truthordareGame = (() => {
           if (destroyed) return;
           const payload = msg && msg.kind === 'tod-view' ? msg.payload : msg;
           if (!payload || !Array.isArray(payload.players)) return;
+          const prevView = view;
+          if (prevView && payload.round < prevView.round) {
+            playedPile?.clear?.();
+            pendingDrop = null;
+            lastHistoryKey = '';
+          }
+          const newKey = historyTopKey(payload);
+          if (!prevView) {
+            lastHistoryKey = newKey;
+          } else if (newKey && newKey !== lastHistoryKey) {
+            const h = payload.history[0];
+            const wasMyPrompt = prevView.currentPlayerIdx !== null && prevView.players[prevView.currentPlayerIdx]?.id === room.myId;
+            const drop = wasMyPrompt ? pendingDrop : null;
+            if (wasMyPrompt) pendingDrop = null;
+            pushTodCardToPile(
+              { id: `h_${payload.cardSeq}_${payload.round}`, type: h.type, topic: payload.topic, intensity: payload.intensity },
+              h.playerName || '',
+              h.status === 'skip' ? 'skip' : 'done',
+              drop
+            );
+            lastHistoryKey = newKey;
+          }
           view = payload;
           syncVisualSeqs(view);
           render();
@@ -1489,6 +1640,9 @@ export const truthordareGame = (() => {
         isSpinning = false;
         cardFlipped = false;
         showScoreModal = false;
+        pendingDrop = null;
+        lastHistoryKey = '';
+        playedPile?.clear?.();
         state = initFreshState();
         lastSpinSeq = state.spinSeq;
         lastCardSeq = state.cardSeq;
@@ -1503,6 +1657,9 @@ export const truthordareGame = (() => {
       destroy() {
         destroyed = true;
         clearTimers();
+        detachCardDrags();
+        playedPile?.clear?.();
+        pendingDrop = null;
         while (unsubs.length > 0) {
           const fn = unsubs.pop();
           try {

@@ -1052,6 +1052,16 @@ export const monopolyGame = (() => {
       let isRolling = false;
       let selectedTileIdx = null;
       let gameOverSent = false;
+      let cardSeq = 0;
+      let detachTossDrag = null;
+      const tablePile = api?.fx?.cardStack?.createPile?.({ maxVisible: 20, cardWidth: 44, cardHeight: 58 }) || null;
+
+      function clearTossDrag() {
+        if (typeof detachTossDrag === 'function') {
+          detachTossDrag();
+          detachTossDrag = null;
+        }
+      }
 
       const normConfig = {
         mode: config?.mode === 'pvp' ? 'pvp' : 'ai',
@@ -1092,6 +1102,35 @@ export const monopolyGame = (() => {
       function isCurrentHuman() {
         const p = state.players[state.turnIdx];
         return Boolean(p && !p.bankrupt && p.isHuman && state.phase !== 'over');
+      }
+
+      function pushTableCard(cardSpec, rawDrop) {
+        if (!tablePile || !cardSpec) return;
+        cardSeq += 1;
+        const spec = {
+          id: cardSpec.id || `mono-${cardSeq}`,
+          ...cardSpec
+        };
+        const drop = rawDrop ? { ...rawDrop } : { seed: cardSeq * 13 + (state.round || 1) * 7 };
+        tablePile.push(spec, drop);
+      }
+
+      function buildDeedCardSpec(def, player, mode = 'buy') {
+        if (!def) return null;
+        const groupColor = def.group
+          ? (MonopolyEngine.COLOR_GROUPS[def.group]?.color || '#DF2A22')
+          : (def.type === 'station' ? '#1E1510' : '#1D6FE0');
+        const isMortgage = mode === 'mortgage';
+        return {
+          label: def.name,
+          sublabel: isMortgage ? 'Thế chấp' : 'Sổ Đỏ',
+          icon: isMortgage ? '🏦' : (def.icon || '📜'),
+          badge: isMortgage ? `+${Math.floor((def.price || 0) / 2)}` : `${def.price || ''}`,
+          color: isMortgage ? '#9E2A2B' : groupColor,
+          bg: isMortgage ? '#FFF0EE' : '#FFF7E6',
+          kind: isMortgage ? 'mortgage' : 'deed',
+          ownerName: player?.name || ''
+        };
       }
 
       // Root DOM skeleton
@@ -1230,18 +1269,29 @@ export const monopolyGame = (() => {
 
           const tokens = tokensByTile.get(i) || [];
           const tokensHtml = tokens.length > 0
-            ? `<div class="mono-tokens">${tokens.map((p) =>
-              `<span class="mono-token${p.idx === state.turnIdx ? ' is-active' : ''}" style="--mono-pcolor:${p.color}">${esc(p.short)}</span>`
-            ).join('')}</div>`
+            ? `<div class="mono-tokens">${tokens.map((p) => {
+              const isActive = p.idx === state.turnIdx;
+              const pawnSvg = api?.fx?.models?.renderPawn3D?.(p.color, p.short, isActive);
+              if (pawnSvg) {
+                return `<span class="mono-token-3d${isActive ? ' is-active' : ''}" title="${esc(p.name)}">${pawnSvg}</span>`;
+              }
+              return `<span class="mono-token${isActive ? ' is-active' : ''}" style="--mono-pcolor:${p.color}">${esc(p.short)}</span>`;
+            }).join('')}</div>`
             : '';
 
           let inner = '';
           if (def.type === 'property') {
             let housesHtml = '';
             if (ts.houses >= MonopolyEngine.MAX_HOUSES) {
-              housesHtml = '<span class="mono-hotel-pill">KS</span>';
+              const hotelSvg = api?.fx?.models?.renderMonopolyHotel3D?.('#DF2A22');
+              housesHtml = hotelSvg
+                ? `<span class="mono-hotel-3d" title="Khách sạn">${hotelSvg}</span>`
+                : '<span class="mono-hotel-pill">KS</span>';
             } else if (ts.houses > 0) {
-              housesHtml = '<span class="mono-house-dot"></span>'.repeat(ts.houses);
+              const houseSvg = api?.fx?.models?.renderMonopolyHouse3D?.('#1F9D55');
+              housesHtml = houseSvg
+                ? `<span class="mono-house-3d" title="Nhà">${houseSvg}</span>`.repeat(ts.houses)
+                : '<span class="mono-house-dot"></span>'.repeat(ts.houses);
             }
             const ownerColor = ts.owner !== null ? state.players[ts.owner].color : 'transparent';
             const subText = ts.owner !== null ? `Thu ${MonopolyEngine.calcRent(state, i)}` : `${def.price}`;
@@ -1363,6 +1413,7 @@ export const monopolyGame = (() => {
       }
 
       function renderCourtyard() {
+        clearTossDrag();
         const cur = state.players[state.turnIdx];
         const maxR = state.config.maxRounds;
         const roundPillPrefix = maxR > 0 ? `VÒNG ${Math.min(state.round, maxR)}/${maxR}` : `VÒNG ${state.round}`;
@@ -1377,7 +1428,11 @@ export const monopolyGame = (() => {
 
         const humanTurn = isCurrentHuman() && !isRolling;
         const buildables = humanTurn ? MonopolyEngine.getBuildableTiles(state, state.turnIdx) : [];
+        const canAttachDrag = Boolean(api?.fx?.cardStack?.attachDraggableCard);
+        const cashSvg = api?.fx?.models?.renderCashStack3D?.(cur.cash) || '';
+        const cashStackHtml = cashSvg ? `<span class="mono-cash-3d" aria-hidden="true">${cashSvg}</span>` : '';
 
+        let tossMeta = null;
         let actionsHtml = '';
         if (state.phase === 'over') {
           actionsHtml = '<button type="button" class="mono-btn mono-btn-jade" data-act="restart">Chơi lại</button>';
@@ -1391,19 +1446,35 @@ export const monopolyGame = (() => {
           if (buildables.length > 0) {
             actionsHtml += `<button type="button" class="mono-btn mono-btn-jade" data-act="quick-build">Xây (${buildables.length})</button>`;
           }
+          if (canAttachDrag) {
+            tossMeta = { phase: 'roll', label: 'Quăng', icon: '🎲', color: '#DF2A22', bg: '#FFF4E6' };
+            actionsHtml += `<span class="mono-toss-card" style="--toss-color:${tossMeta.color}" title="Kéo lên bàn để quăng" role="button" tabindex="0">🎲 Quăng</span>`;
+          }
         } else if (state.phase === 'buy' && state.pendingTileIdx !== null) {
           const def = MonopolyEngine.getTile(state.pendingTileIdx);
           actionsHtml += `<button type="button" class="mono-btn mono-btn-jade" data-act="buy">Mua (${def.price})</button>`;
           actionsHtml += '<button type="button" class="mono-btn" data-act="decline">Bỏ qua</button>';
+          if (canAttachDrag) {
+            const gCol = def.group
+              ? (MonopolyEngine.COLOR_GROUPS[def.group]?.color || '#1F9D55')
+              : '#1E1510';
+            tossMeta = { phase: 'buy', label: 'Quăng mua', icon: '📜', color: gCol, bg: '#FFF7E6', def };
+            actionsHtml += `<span class="mono-toss-card" style="--toss-color:${tossMeta.color}" title="Kéo lên bàn để mua" role="button" tabindex="0">📜 Quăng mua</span>`;
+          }
         } else {
           if (buildables.length > 0) {
             actionsHtml += `<button type="button" class="mono-btn mono-btn-jade" data-act="quick-build">Xây (${buildables.length})</button>`;
           }
           actionsHtml += '<button type="button" class="mono-btn mono-btn-primary" data-act="end">Xong lượt</button>';
+          if (canAttachDrag) {
+            tossMeta = { phase: 'action', label: 'Quăng xong', icon: '💵', color: '#1F9D55', bg: '#E8F9EE' };
+            actionsHtml += `<span class="mono-toss-card" style="--toss-color:${tossMeta.color}" title="Kéo lên bàn để xong lượt" role="button" tabindex="0">💵 Quăng xong</span>`;
+          }
         }
 
         courtyardEl.innerHTML = `
           <div class="mono-center-ornament" aria-hidden="true">${renderCenterOrnamentSvg()}</div>
+          <div class="mono-stack-surface cs3d-surface" aria-hidden="true"></div>
           <div class="mono-court-head">
             <span class="mono-brand">Cờ Tỷ Phú</span>
             <div class="mono-badges">${potBadge}</div>
@@ -1423,11 +1494,85 @@ export const monopolyGame = (() => {
           <div class="mono-turn-cash">
             <span>Lượt: <strong class="mono-turn-player" style="--mono-pcolor:${cur.color}"><span class="mono-pdot"></span>${esc(cur.name)}</strong></span>
             <span>·</span>
-            <span>Tiền: <strong>${cur.cash}</strong></span>
+            <span class="mono-cash-wrap">${cashStackHtml}<span>Tiền: <strong>${cur.cash}</strong></span></span>
           </div>
           <div class="mono-actions">${actionsHtml}</div>
           ${renderDeedOverlay()}
         `;
+
+        const stackEl = courtyardEl.querySelector('.mono-stack-surface');
+        tablePile?.renderInto?.(stackEl);
+
+        if (tossMeta && canAttachDrag) {
+          const tossEl = courtyardEl.querySelector('.mono-toss-card');
+          if (tossEl) {
+            const cardSpec = tossMeta.phase === 'buy'
+              ? buildDeedCardSpec(tossMeta.def, cur, 'buy')
+              : {
+                label: tossMeta.phase === 'roll' ? 'Lượt tung' : 'Xong lượt',
+                sublabel: cur.name,
+                icon: tossMeta.icon,
+                color: cur.color || tossMeta.color,
+                bg: tossMeta.bg,
+                kind: tossMeta.phase === 'roll' ? 'roll' : 'turn',
+                ownerName: cur.name
+              };
+            detachTossDrag = api.fx.cardStack.attachDraggableCard(tossEl, {
+              getDropZoneEl: () => courtyardEl,
+              canDrag: () => !destroyed && isCurrentHuman() && !isRolling && state.phase === tossMeta.phase,
+              cardSpec,
+              onDrop: (drop) => {
+                if (destroyed || !isCurrentHuman() || isRolling || state.phase !== tossMeta.phase) return;
+                if (tossMeta.phase === 'roll') {
+                  selectedTileIdx = null;
+                  const actor = state.players[state.turnIdx];
+                  pushTableCard({
+                    label: 'Lượt tung',
+                    sublabel: actor?.name || '',
+                    icon: '🎲',
+                    color: actor?.color || '#DF2A22',
+                    bg: '#FFF4E6',
+                    kind: 'roll',
+                    ownerName: actor?.name || ''
+                  }, drop);
+                  performRoll(state.turnIdx);
+                } else if (tossMeta.phase === 'buy') {
+                  const def = state.pendingTileIdx !== null ? MonopolyEngine.getTile(state.pendingTileIdx) : null;
+                  const actor = state.players[state.turnIdx];
+                  const prevOwner = def ? state.tiles[def.idx].owner : null;
+                  const deedSpec = buildDeedCardSpec(def, actor, 'buy');
+                  state = MonopolyEngine.buyProperty(state, state.turnIdx);
+                  if (def && prevOwner === null && state.tiles[def.idx].owner === actor.idx && deedSpec) {
+                    pushTableCard(deedSpec, drop);
+                  }
+                  api.playSound('capture');
+                  persist();
+                  renderAll();
+                  if (state.phase === 'over') maybeFinishGame();
+                  else if (!isCurrentHuman()) schedule(runAiStep, 500);
+                } else {
+                  selectedTileIdx = null;
+                  const actor = state.players[state.turnIdx];
+                  pushTableCard({
+                    label: 'Xong lượt',
+                    sublabel: actor?.name || '',
+                    icon: '💵',
+                    color: actor?.color || '#1F9D55',
+                    bg: '#E8F9EE',
+                    kind: 'turn',
+                    ownerName: actor?.name || ''
+                  }, drop);
+                  state = MonopolyEngine.endTurn(state);
+                  api.playSound('woodTap');
+                  persist();
+                  renderAll();
+                  if (state.phase === 'over') maybeFinishGame();
+                  else if (!isCurrentHuman()) schedule(runAiStep, 520);
+                }
+              }
+            }) || null;
+          }
+        }
       }
 
       function renderAll() {
@@ -1475,12 +1620,73 @@ export const monopolyGame = (() => {
           const res = MonopolyEngine.moveAndResolve(state, actorIdx, dice);
           state = res.state;
           isRolling = false;
+          const actorName = state.players[actorIdx]?.name || '';
+          const evList = res.events || [];
+
+          if (res.passedGo || evList.some((evStr) => evStr.startsWith('Qua Xuất Phát'))) {
+            pushTableCard({
+              label: '+200',
+              sublabel: 'Xuất Phát',
+              icon: '💵',
+              badge: '+200',
+              color: '#1F9D55',
+              bg: '#E8F9EE',
+              kind: 'cash',
+              ownerName: actorName
+            });
+          }
+
+          const cardEvent = evList.find((evStr) => evStr.startsWith('Cơ Hội: ') || evStr.startsWith('Khí Vận: '));
+          if (cardEvent) {
+            const isChance = cardEvent.startsWith('Cơ Hội: ');
+            const cardTitle = cardEvent.slice(cardEvent.indexOf(': ') + 2);
+            pushTableCard({
+              label: isChance ? 'Cơ Hội' : 'Khí Vận',
+              sublabel: cardTitle.slice(0, 22),
+              icon: isChance ? '❓' : '🎁',
+              color: isChance ? '#F27A21' : '#1F9D55',
+              bg: isChance ? '#FFF4E6' : '#EBF9F0',
+              kind: isChance ? 'chance' : 'chest',
+              ownerName: actorName
+            });
+          }
+
+          const rentEvent = evList.find((evStr) => evStr.startsWith('Trả thuê '));
+          if (rentEvent) {
+            const rentMatch = rentEvent.match(/^Trả thuê\s+(.+?):\s*(\d+)/);
+            pushTableCard({
+              label: 'Thuê nhà',
+              sublabel: rentMatch ? rentMatch[1] : 'Thuê nhà',
+              icon: '💸',
+              badge: rentMatch ? `-${rentMatch[2]}` : '',
+              color: '#DF2A22',
+              bg: '#FFECEA',
+              kind: 'rent',
+              ownerName: actorName
+            });
+          }
+
+          for (const evStr of evList) {
+            if (evStr.startsWith('Thế chấp ')) {
+              const m = evStr.match(/^Thế chấp\s+(.+?)\s*\(\+(\d+)\)/);
+              pushTableCard({
+                label: m ? m[1] : 'Thế chấp',
+                sublabel: 'Thế chấp',
+                icon: '🏦',
+                badge: m ? `+${m[2]}` : 'TC',
+                color: '#9E2A2B',
+                bg: '#FFF0EE',
+                kind: 'mortgage',
+                ownerName: actorName
+              });
+            }
+          }
+
           if (res.passedGo) api.playSound('flip');
           else api.playSound('woodTap');
           persist();
           renderAll();
 
-          const cardEvent = (res.events || []).find((evStr) => evStr.startsWith('Cơ Hội: ') || evStr.startsWith('Khí Vận: '));
           if (cardEvent) {
             const isChance = cardEvent.startsWith('Cơ Hội: ');
             const cardTitle = cardEvent.slice(cardEvent.indexOf(': ') + 2);
@@ -1523,7 +1729,13 @@ export const monopolyGame = (() => {
           return;
         }
         if (act.type === 'buy') {
+          const def = state.pendingTileIdx !== null ? MonopolyEngine.getTile(state.pendingTileIdx) : null;
+          const prevOwner = def ? state.tiles[def.idx].owner : null;
+          const actor = state.players[actorIdx];
           state = MonopolyEngine.buyProperty(state, actorIdx);
+          if (def && prevOwner === null && state.tiles[def.idx].owner === actorIdx) {
+            pushTableCard(buildDeedCardSpec(def, actor, 'buy'));
+          }
           api.playSound('capture');
           persist();
           renderAll();
@@ -1567,6 +1779,12 @@ export const monopolyGame = (() => {
       }
 
       function onCourtyardClick(e) {
+        const tossEl = e.target.closest?.('.mono-toss-card');
+        if (tossEl) {
+          if (tossEl.dataset.wasDragged === '1') return;
+          api.showToast('Giữ & kéo thẻ lên bàn để quăng!');
+          return;
+        }
         const target = e.target.closest?.('[data-act]');
         if (!target) return;
         const act = target.dataset.act;
@@ -1595,7 +1813,13 @@ export const monopolyGame = (() => {
           persist();
           renderAll();
         } else if (act === 'buy') {
+          const def = state.pendingTileIdx !== null ? MonopolyEngine.getTile(state.pendingTileIdx) : null;
+          const prevOwner = def ? state.tiles[def.idx].owner : null;
+          const actor = state.players[state.turnIdx];
           state = MonopolyEngine.buyProperty(state, state.turnIdx);
+          if (def && prevOwner === null && state.tiles[def.idx].owner === actor.idx) {
+            pushTableCard(buildDeedCardSpec(def, actor, 'buy'));
+          }
           api.playSound('capture');
           persist();
           renderAll();
@@ -1631,7 +1855,13 @@ export const monopolyGame = (() => {
           renderAll();
         } else if (act === 'mortgage') {
           const tid = Number(target.dataset.tid);
+          const def = MonopolyEngine.getTile(tid);
+          const prevMortgaged = Boolean(state.tiles[tid]?.mortgaged);
+          const actor = state.players[state.turnIdx];
           state = MonopolyEngine.mortgageProperty(state, state.turnIdx, tid);
+          if (!prevMortgaged && state.tiles[tid]?.mortgaged) {
+            pushTableCard(buildDeedCardSpec(def, actor, 'mortgage'));
+          }
           api.playSound('flip');
           persist();
           renderAll();
@@ -1657,6 +1887,8 @@ export const monopolyGame = (() => {
 
       function restartGame() {
         clearTimers();
+        clearTossDrag();
+        tablePile?.clear?.();
         isRolling = false;
         selectedTileIdx = null;
         gameOverSent = false;
@@ -1688,6 +1920,8 @@ export const monopolyGame = (() => {
         destroy() {
           destroyed = true;
           clearTimers();
+          clearTossDrag();
+          tablePile?.clear?.();
           boardEl.removeEventListener('click', onTileClick);
           courtyardEl.removeEventListener('click', onCourtyardClick);
           container.innerHTML = '';

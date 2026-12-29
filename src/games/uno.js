@@ -736,6 +736,14 @@ export const unoGame = (() => {
     let revealedTurnIdx = 0;
     let choosingColor = false;
     let reportedGameOver = false;
+    const discardPile = api?.fx?.cardStack?.createPile?.({
+      maxVisible: 24,
+      cardWidth: 50,
+      cardHeight: 70
+    }) || null;
+    const handDetachFns = [];
+    let pendingDrop = null;
+    let seededInitialTop = false;
     const unsubs = [];
 
     function makeRoomPlayers() {
@@ -927,6 +935,7 @@ export const unoGame = (() => {
         const res = UnoEngine.playCard(state, actorIdx, action.cardId, action.chosenColor);
         if (!res.ok) {
           if (isLocalActor) {
+            pendingDrop = null;
             api?.playSound?.('invalid');
             api?.showToast?.(res.error);
           }
@@ -935,10 +944,20 @@ export const unoGame = (() => {
         }
         state = res.state;
         hintedCardId = null;
+        const drop = isLocalActor ? pendingDrop : null;
+        if (isLocalActor) pendingDrop = null;
+        const playedColor = state.lastAction?.chosenColor || state.activeColor;
+        const actorName = state.players[actorIdx]?.name || '';
+        pushCardToDiscardPile(
+          state.lastAction?.card,
+          playedColor,
+          actorName,
+          drop || { seed: state.turnNumber * 31 + actorIdx }
+        );
         throwUnoCard(
           state.lastAction?.card,
           actorIdx,
-          state.lastAction?.chosenColor || state.activeColor,
+          playedColor,
           isLocalActor ? 'me' : actorIdx
         );
         if (res.effect === 'draw2' || res.effect === 'wild4' || res.effect === 'skip') {
@@ -1005,9 +1024,10 @@ export const unoGame = (() => {
       }
     }
 
-    function handleCardTap(card) {
+    function handleCardTap(card, dropCoords = null) {
       if (!view || view.phase !== 'playing' || view.turn !== view.myIndex) return;
       if (!view.playableIds.includes(card.id)) {
+        pendingDrop = null;
         api?.playSound?.('invalid');
         api?.showToast?.(
           view.pendingDraw > 0
@@ -1017,6 +1037,7 @@ export const unoGame = (() => {
         return;
       }
 
+      pendingDrop = dropCoords || null;
       if (card.color === 'wild') {
         if (choosingColor) return;
         choosingColor = true;
@@ -1029,7 +1050,10 @@ export const unoGame = (() => {
           }))
         }).then((chosen) => {
           choosingColor = false;
-          if (destroyed) return;
+          if (destroyed) {
+            pendingDrop = null;
+            return;
+          }
           sendOrApply({ type: 'play', cardId: card.id, chosenColor: chosen || 'red' });
         });
       } else {
@@ -1109,6 +1133,55 @@ export const unoGame = (() => {
       return String(card.value ?? '');
     }
 
+    function unoCardToStackSpec(card, chosenColor, ownerName) {
+      if (!card) return null;
+      const colorKey = card.color === 'wild' ? (chosenColor || 'wild') : card.color;
+      const info = UnoEngine.COLOR_INFO[colorKey] || UnoEngine.COLOR_INFO.wild;
+      const bgMap = {
+        red: '#FCE4E0',
+        jade: '#DCF4EA',
+        gold: '#FFF3CC',
+        blue: '#DFECFC',
+        wild: '#ECE6DE'
+      };
+      return {
+        id: card.id,
+        label: unoCardShortLabel(card),
+        sublabel: info.label,
+        icon: cardGlyph(card.value),
+        badge: ownerName ? ownerName.slice(0, 6) : '',
+        color: info.hex,
+        bg: bgMap[colorKey] || '#FFF7E6',
+        kind: card.type || 'number',
+        ownerName: ownerName || ''
+      };
+    }
+
+    function pushCardToDiscardPile(card, chosenColor, ownerName, rawDrop) {
+      if (!discardPile || !card) return;
+      const spec = unoCardToStackSpec(card, chosenColor, ownerName);
+      if (!spec) return;
+      discardPile.push(spec, rawDrop);
+    }
+
+    function seedDiscardPileFromView(v) {
+      if (!discardPile || !v || !v.topCard) return;
+      discardPile.clear();
+      pushCardToDiscardPile(v.topCard, v.activeColor, '', { xPct: 58, yPct: 48, rotDeg: -4 });
+      seededInitialTop = true;
+    }
+
+    function detachHandDrags() {
+      while (handDetachFns.length > 0) {
+        const fn = handDetachFns.pop();
+        try {
+          if (typeof fn === 'function') fn();
+        } catch {
+          // ignore
+        }
+      }
+    }
+
     function throwUnoCard(card, actorIdx, chosenColor, fromOverride = null) {
       if (!card) return;
       const colorKey = card.color === 'wild' ? (chosenColor || 'wild') : card.color;
@@ -1154,6 +1227,10 @@ export const unoGame = (() => {
       });
     }
 
+    if (view && view.topCard) {
+      seedDiscardPileFromView(view);
+    }
+
     const root = document.createElement('div');
     root.className = 'uno-root';
     container.innerHTML = '';
@@ -1161,6 +1238,7 @@ export const unoGame = (() => {
 
     function render() {
       if (destroyed) return;
+      detachHandDrags();
       root.innerHTML = '';
 
       if (!view) {
@@ -1212,7 +1290,7 @@ export const unoGame = (() => {
 
       // 2. Jade Felt Tabletop
       const table = document.createElement('div');
-      table.className = `uno-table is-active-${v.activeColor}`;
+      table.className = `uno-table is-active-${v.activeColor}${discardPile ? ' has-stack-pile' : ''}`;
 
       // Direction ring indicator
       const dirRing = document.createElement('div');
@@ -1227,15 +1305,28 @@ export const unoGame = (() => {
       `;
       table.appendChild(dirRing);
 
+      // Persistent 3D free-drop discard pile surface
+      const stackSurface = document.createElement('div');
+      stackSurface.className = 'uno-stack-surface cs3d-surface';
+      stackSurface.setAttribute('aria-hidden', 'true');
+      table.appendChild(stackSurface);
+      if (discardPile && typeof discardPile.renderInto === 'function') {
+        discardPile.renderInto(stackSurface);
+      }
+
       const pilesRow = document.createElement('div');
       pilesRow.className = 'uno-piles-row';
 
-      // Draw Deck
+      // Draw Deck with dynamic 3D cardstock tower thickness
       const canDraw = isMyTurn && !v.drawnCardId;
       const mustDraw = canDraw && (v.pendingDraw > 0 || v.playableIds.length === 0);
+      const deckLayers = api?.fx?.models?.getDeckLayerCount?.(v.drawCount, 10)
+        ?? (v.drawCount > 0 ? Math.min(10, Math.ceil(v.drawCount / 10)) : 0);
       const drawBtn = document.createElement('button');
       drawBtn.type = 'button';
       drawBtn.className = `uno-draw-deck${mustDraw ? ' is-pulse' : ''}`;
+      drawBtn.style.setProperty('--deck-layers', String(deckLayers));
+      drawBtn.dataset.deckLayers = String(deckLayers);
       drawBtn.disabled = !canDraw;
       drawBtn.setAttribute('aria-label', v.pendingDraw > 0 ? `Rút phạt ${v.pendingDraw} lá` : 'Rút 1 lá bài');
       drawBtn.innerHTML = `
@@ -1250,10 +1341,15 @@ export const unoGame = (() => {
       });
       pilesRow.appendChild(drawBtn);
 
-      // Discard Pile with Active Color Ring
+      // Discard Pile Ring (subtle target halo beneath 3D dropped stack; fallback card if cardStack unavailable)
       const discardWrap = document.createElement('div');
       discardWrap.className = `uno-discard-ring is-color-${v.activeColor}`;
-      if (v.topCard) {
+      if (discardPile) {
+        const targetPad = document.createElement('div');
+        targetPad.className = 'uno-discard-target';
+        targetPad.textContent = 'Thả bài';
+        discardWrap.appendChild(targetPad);
+      } else if (v.topCard) {
         discardWrap.appendChild(buildCardEl(v.topCard, { size: 'pile' }));
       }
       pilesRow.appendChild(discardWrap);
@@ -1342,7 +1438,24 @@ export const unoGame = (() => {
         cardEl.style.setProperty('--fan-deg', `${fanDeg}deg`);
         cardEl.style.setProperty('--fan-y', `${fanY}px`);
         cardEl.style.zIndex = String(idx + 1);
-        cardEl.addEventListener('click', () => handleCardTap(card));
+        cardEl.addEventListener('click', () => {
+          if (cardEl.dataset.wasDragged === '1') return;
+          handleCardTap(card);
+        });
+        if (isPlayable && api?.fx?.cardStack?.attachDraggableCard) {
+          const detach = api.fx.cardStack.attachDraggableCard(cardEl, {
+            getDropZoneEl: () => root.querySelector('.uno-table'),
+            canDrag: () => !destroyed && isMyTurn && v.playableIds.includes(card.id),
+            cardSpec: unoCardToStackSpec(
+              card,
+              card.color === 'wild' ? v.activeColor : card.color,
+              v.players[v.myIndex]?.name || ''
+            ),
+            onDrop: (dropCoords) => handleCardTap(card, dropCoords),
+            onReject: () => api?.playSound?.('woodTap')
+          });
+          if (typeof detach === 'function') handDetachFns.push(detach);
+        }
         handScroll.appendChild(cardEl);
       });
 
@@ -1384,11 +1497,30 @@ export const unoGame = (() => {
           if (destroyed) return;
           const payload = msg && msg.kind === 'uno-view' ? msg.payload : msg;
           if (!payload || !Array.isArray(payload.players)) return;
+          const prevView = view;
           const act = payload.lastAction;
           const actKey = act ? `${payload.turnNumber}:${act.type}:${act.playerIdx}:${act.card?.id || ''}:${act.count || 0}` : null;
-          if (lastGuestActionKey !== null && actKey && actKey !== lastGuestActionKey) {
+          if (prevView && payload.turnNumber < prevView.turnNumber) {
+            discardPile?.clear?.();
+            pendingDrop = null;
+            seededInitialTop = false;
+            lastGuestActionKey = null;
+          }
+          if (!seededInitialTop && payload.topCard) {
+            seedDiscardPileFromView(payload);
+          } else if (lastGuestActionKey !== null && actKey && actKey !== lastGuestActionKey) {
             if ((act.type === 'play' || act.type === 'win') && act.card) {
-              throwUnoCard(act.card, act.playerIdx, act.chosenColor || payload.activeColor, act.playerIdx === payload.myIndex ? 'me' : act.playerIdx);
+              const isMeActor = act.playerIdx === payload.myIndex;
+              const drop = isMeActor ? pendingDrop : null;
+              if (isMeActor) pendingDrop = null;
+              const playedColor = act.chosenColor || payload.activeColor;
+              pushCardToDiscardPile(
+                act.card,
+                playedColor,
+                payload.players[act.playerIdx]?.name || '',
+                drop || { seed: payload.turnNumber * 31 + act.playerIdx }
+              );
+              throwUnoCard(act.card, act.playerIdx, playedColor, isMeActor ? 'me' : act.playerIdx);
             } else if (act.type === 'draw_penalty' || act.type === 'draw_playable' || act.type === 'draw_pass') {
               throwUnoDraw();
             }
@@ -1411,8 +1543,12 @@ export const unoGame = (() => {
         clearAiTimer();
         state = undoStack.pop();
         hintedCardId = null;
+        pendingDrop = null;
         reportedGameOver = false;
         refreshLocalView();
+        discardPile?.clear?.();
+        seededInitialTop = false;
+        seedDiscardPileFromView(view);
         persistLocal();
         api?.playSound?.('woodTap');
         render();
@@ -1455,9 +1591,13 @@ export const unoGame = (() => {
         clearAiTimer();
         undoStack = [];
         hintedCardId = null;
+        pendingDrop = null;
         privacyCurtainForTurn = null;
         revealedTurnIdx = 0;
         reportedGameOver = false;
+        lastGuestActionKey = null;
+        discardPile?.clear?.();
+        seededInitialTop = false;
         state = initFreshState();
         if (isRoom) {
           syncRoomViews();
@@ -1465,6 +1605,7 @@ export const unoGame = (() => {
           refreshLocalView();
           persistLocal();
         }
+        seedDiscardPileFromView(view);
         api?.playSound?.('flip');
         render();
         scheduleAiIfNeeded();
@@ -1472,6 +1613,9 @@ export const unoGame = (() => {
       destroy() {
         destroyed = true;
         clearAiTimer();
+        detachHandDrags();
+        discardPile?.clear?.();
+        pendingDrop = null;
         while (unsubs.length > 0) {
           const fn = unsubs.pop();
           try {

@@ -190,6 +190,8 @@
 }
 
 .game-catan .catan-svg {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   max-width: 100%;
@@ -198,11 +200,21 @@
   touch-action: manipulation;
 }
 
+/* Persistent 3D card stack overlay on island map */
+.game-catan .catan-stack-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
 /* Floating compact warm cream dice chip over ocean corner */
 .game-catan .catan-dice-chip {
   position: absolute;
   top: 7px;
   left: 7px;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -260,6 +272,7 @@
   position: absolute;
   top: 7px;
   right: 7px;
+  z-index: 5;
   padding: 4px 9px;
   border-radius: 999px;
   background: #1E1510;
@@ -283,6 +296,7 @@
   bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 5;
   padding: 3.5px 11px;
   border-radius: 999px;
   background: linear-gradient(180deg, #FFC83D 0%, #F4B41A 100%);
@@ -324,7 +338,7 @@
   cursor: pointer;
 }
 
-.game-catan .catan-robber-target polygon {
+.game-catan .catan-robber-target .catan-hex-top {
   stroke: #F4B41A;
   stroke-width: 3;
 }
@@ -339,44 +353,106 @@
   50% { opacity: 0.42; }
 }
 
-/* Resource Hand Strip */
+/* Resource Hand Strip — Miniature 3D Stacked Resource Cards */
 .game-catan .catan-hand-strip {
   flex: 0 0 auto;
   width: 100%;
   max-width: 440px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-  gap: 4px;
+  gap: 5px;
   align-items: stretch;
+  padding-bottom: 5px;
 }
 
 .game-catan .catan-res-pill {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 5px 4px;
-  border-radius: 10px;
-  background: #FFF7E6;
+  padding: 5px 4px 4px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF2D6 100%);
   border: 2px solid #1E1510;
-  border-bottom: 3.5px solid var(--res-color, #1D6FE0);
+  border-top: 4px solid var(--res-color, #1D6FE0);
   font-size: 0.72rem;
   font-weight: 800;
   color: #1E1510;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 2px 0 #1E1510;
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+.game-catan .catan-res-pill[data-layers="2"] {
+  box-shadow:
+    0 2px 0 #E5D4B3,
+    0 3.5px 0 #1E1510;
+}
+
+.game-catan .catan-res-pill[data-layers="3"] {
+  box-shadow:
+    0 2px 0 #E5D4B3,
+    0 3.5px 0 #1E1510,
+    0 5px 0 #D8C39C,
+    0 6.2px 0 #1E1510;
+}
+
+.game-catan .catan-res-pill[data-layers="4"] {
+  box-shadow:
+    0 2px 0 #E5D4B3,
+    0 3.5px 0 #1E1510,
+    0 5px 0 #D8C39C,
+    0 6.2px 0 #1E1510,
+    0 7.5px 0 #CBB388,
+    0 8.8px 0 #1E1510;
 }
 
 [data-theme="dark"] .game-catan .catan-res-pill {
-  background: #231D26;
+  background: linear-gradient(180deg, #2D2532 0%, #231D26 100%);
   border-color: #0B080D;
-  border-bottom-color: var(--res-color, #3B8AF5);
+  border-top-color: var(--res-color, #3B8AF5);
   color: #FFF4E2;
   box-shadow: 0 2px 0 #09070B;
 }
 
+[data-theme="dark"] .game-catan .catan-res-pill[data-layers="2"] {
+  box-shadow:
+    0 2px 0 #3D3344,
+    0 3.5px 0 #09070B;
+}
+
+[data-theme="dark"] .game-catan .catan-res-pill[data-layers="3"] {
+  box-shadow:
+    0 2px 0 #3D3344,
+    0 3.5px 0 #09070B,
+    0 5px 0 #2F2734,
+    0 6.2px 0 #09070B;
+}
+
+[data-theme="dark"] .game-catan .catan-res-pill[data-layers="4"] {
+  box-shadow:
+    0 2px 0 #3D3344,
+    0 3.5px 0 #09070B,
+    0 5px 0 #2F2734,
+    0 6.2px 0 #09070B,
+    0 7.5px 0 #221C26,
+    0 8.8px 0 #09070B;
+}
+
+.game-catan .catan-res-pill.is-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.game-catan .catan-res-pill.is-draggable:active {
+  cursor: grabbing;
+  transform: translateY(-2px) scale(1.04);
+}
+
 .game-catan .catan-res-pill.is-zero {
-  opacity: 0.55;
+  opacity: 0.5;
+  cursor: default;
 }
 
 .game-catan .catan-res-icon {
@@ -555,7 +631,7 @@
 .game-catan .catan-overlay {
   position: absolute;
   inset: 0;
-  z-index: 15;
+  z-index: 20;
   background: rgba(30, 21, 16, 0.58);
   display: flex;
   align-items: center;
@@ -810,4 +886,42 @@
 
 [data-theme="dark"] .game-catan .catan-cost-row {
   color: #CBBBA6;
+}
+
+/* Compact landscape (920×520) clearance under 24° looking-down tilt */
+@media (min-width: 641px) and (max-height: 640px) {
+  .game-catan,
+  .game-catan .catan-root {
+    gap: 3px;
+  }
+
+  .game-catan .catan-pchip {
+    padding: 2px 5px 3px;
+  }
+
+  .game-catan .catan-hand-strip {
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+
+  .game-catan .catan-res-pill {
+    padding: 3px 3px;
+    font-size: 0.66rem;
+  }
+
+  .game-catan .catan-dev-count {
+    padding: 3px 6px;
+    font-size: 0.64rem;
+  }
+
+  .game-catan .catan-actions {
+    gap: 4px;
+    padding-bottom: 1px;
+  }
+
+  .game-catan .catan-btn {
+    min-height: 29px;
+    padding: 4px 2px;
+    font-size: 0.63rem;
+  }
 }

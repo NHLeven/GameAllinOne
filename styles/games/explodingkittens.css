@@ -238,8 +238,18 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
     0 4px 0 #0E0A10;
 }
 
+/* Persistent 3D Free-Drop Card Stack Surface */
+.game-explodingkittens .ek-stack-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
 /* Danger Gauge */
 .game-explodingkittens .ek-danger-wrap {
+  position: relative;
+  z-index: 4;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -304,6 +314,7 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
 
 /* Piles Row */
 .game-explodingkittens .ek-piles {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -313,14 +324,24 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
   width: 100%;
 }
 
-/* Cobalt-Blue Draw Deck Back with Gold Trim */
+/* Cobalt-Blue Draw Deck Back with Dynamic 3D Cardstock Tower */
 .game-explodingkittens .ek-draw-deck {
+  position: relative;
+  z-index: 4;
   appearance: none;
   border: 2.5px solid #1E1510;
   padding: 0;
   width: clamp(96px, 27vw, 118px);
   height: clamp(132px, 20cqh, 158px);
   border-radius: 16px;
+  --deck-layers: 8;
+  --ek-deck-tower:
+    0 2px 0 #1E1510,
+    0 4px 0 #FFF7E6,
+    0 6px 0 #1E1510,
+    0 8px 0 #1D6FE0,
+    0 10px 0 #1E1510,
+    0 16px 24px var(--ek-shadow);
   background:
     repeating-linear-gradient(
       135deg,
@@ -331,23 +352,91 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
     );
   box-shadow:
     inset 0 0 0 3px #F4B41A,
-    0 4px 0 #1E1510,
-    0 7px 0 #FFF7E6,
-    0 9px 0 #1E1510,
-    0 14px 22px var(--ek-shadow);
+    var(--ek-deck-tower);
   color: #FFF7E6;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms ease, opacity 160ms ease;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
+.game-explodingkittens .ek-draw-deck[data-deck-layers="0"] {
+  --ek-deck-tower: 0 2px 6px rgba(30, 21, 16, 0.25);
+  background: rgba(30, 21, 16, 0.22);
+  border-style: dashed;
+  border-color: rgba(255, 247, 230, 0.65);
+  box-shadow: var(--ek-deck-tower);
+  opacity: 0.5;
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="1"] {
+  --ek-deck-tower: 0 2px 0 #1E1510, 0 6px 12px var(--ek-shadow);
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="2"] {
+  --ek-deck-tower:
+    0 2px 0 #FFF7E6, 0 4px 0 #1E1510,
+    0 8px 14px var(--ek-shadow);
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="3"] {
+  --ek-deck-tower:
+    0 2px 0 #FFF7E6, 0 3.5px 0 #1E1510,
+    0 5px 0 #1D6FE0, 0 6.5px 0 #1E1510,
+    0 10px 16px var(--ek-shadow);
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="4"] {
+  --ek-deck-tower:
+    0 2px 0 #FFF7E6, 0 3.5px 0 #1E1510,
+    0 5px 0 #1D6FE0, 0 6.5px 0 #1E1510,
+    0 8px 0 #FFF7E6, 0 9.5px 0 #1E1510,
+    0 12px 18px var(--ek-shadow);
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="5"],
+.game-explodingkittens .ek-draw-deck[data-deck-layers="6"] {
+  --ek-deck-tower:
+    0 2px 0 #FFF7E6, 0 3.5px 0 #1E1510,
+    0 5px 0 #1D6FE0, 0 6.5px 0 #1E1510,
+    0 8px 0 #FFF7E6, 0 9.5px 0 #1E1510,
+    0 11px 0 #1658B8, 0 12.5px 0 #1E1510,
+    0 15px 22px var(--ek-shadow);
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="7"],
+.game-explodingkittens .ek-draw-deck[data-deck-layers="8"] {
+  --ek-deck-tower:
+    0 2px 0 #FFF7E6, 0 3.5px 0 #1E1510,
+    0 5px 0 #1D6FE0, 0 6.5px 0 #1E1510,
+    0 8px 0 #FFF7E6, 0 9.5px 0 #1E1510,
+    0 11px 0 #1658B8, 0 12.5px 0 #1E1510,
+    0 14px 0 #FFF7E6, 0 15.5px 0 #1E1510,
+    0 18px 25px var(--ek-shadow);
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="9"],
+.game-explodingkittens .ek-draw-deck[data-deck-layers="10"] {
+  --ek-deck-tower:
+    0 2px 0 #FFF7E6, 0 3.5px 0 #1E1510,
+    0 5px 0 #1D6FE0, 0 6.5px 0 #1E1510,
+    0 8px 0 #FFF7E6, 0 9.5px 0 #1E1510,
+    0 11px 0 #1658B8, 0 12.5px 0 #1E1510,
+    0 14px 0 #FFF7E6, 0 15.5px 0 #1E1510,
+    0 17px 0 #1D6FE0, 0 18.5px 0 #1E1510,
+    0 21px 28px var(--ek-shadow);
+}
+
 .game-explodingkittens .ek-draw-deck:disabled {
   opacity: 0.78;
   cursor: default;
+}
+
+.game-explodingkittens .ek-draw-deck[data-deck-layers="0"]:disabled {
+  opacity: 0.45;
 }
 
 .game-explodingkittens .ek-draw-deck.is-active:active {
@@ -370,16 +459,14 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
   0%, 100% {
     box-shadow:
       inset 0 0 0 3px #F4B41A,
-      0 4px 0 #1E1510,
-      0 0 0 0 rgba(46, 230, 62, 0.72),
-      0 14px 22px var(--ek-shadow);
+      var(--ek-deck-tower),
+      0 0 0 0 rgba(46, 230, 62, 0.75);
   }
   50% {
     box-shadow:
       inset 0 0 0 3px #F4B41A,
-      0 4px 0 #1E1510,
-      0 0 0 9px rgba(46, 230, 62, 0),
-      0 14px 22px var(--ek-shadow);
+      var(--ek-deck-tower),
+      0 0 0 10px rgba(46, 230, 62, 0);
   }
 }
 
@@ -418,6 +505,8 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
 }
 
 .game-explodingkittens .ek-discard-slot {
+  position: relative;
+  z-index: 1;
   width: clamp(96px, 27vw, 118px);
   height: clamp(132px, 20cqh, 158px);
   display: flex;
@@ -444,6 +533,8 @@ body.is-tense-atmosphere .game-explodingkittens .ek-table {
 
 /* Ticker */
 .game-explodingkittens .ek-ticker {
+  position: relative;
+  z-index: 4;
   width: 100%;
   padding: 6px 10px;
   border-radius: 999px;
@@ -706,6 +797,17 @@ body.is-tense-atmosphere .game-explodingkittens .ek-turn-note {
 .game-explodingkittens .ek-card.is-tone-terracotta { --ek-tone-ring: #D63E7A; background: #FFECF3; }
 .game-explodingkittens .ek-card.is-tone-ink { --ek-tone-ring: #382B24; background: #F5EEE2; }
 .game-explodingkittens .ek-card.is-tone-cat { --ek-tone-ring: #E0781B; background: #FFF1DF; }
+
+.game-explodingkittens .ek-hand-card.is-draggable {
+  touch-action: pan-x;
+  cursor: grab;
+}
+
+.game-explodingkittens .ek-table.has-stack-pile .ek-discard-empty {
+  background: rgba(30, 21, 16, 0.14);
+  border-color: rgba(255, 247, 230, 0.42);
+  color: rgba(255, 247, 230, 0.68);
+}
 
 /* Signature neon-lime #2EE63E glowing outline on playable/hovered/selected cards */
 .game-explodingkittens .ek-hand-card:not(:disabled):not(.is-dim):hover,
@@ -1175,9 +1277,40 @@ body.is-tense-atmosphere .game-explodingkittens .ek-turn-note {
   .game-explodingkittens .ek-draw-deck {
     box-shadow:
       inset 0 0 0 2px #F4B41A,
-      0 3px 0 #1E1510,
-      0 5px 0 #FFF7E6,
-      0 6px 0 #1E1510;
+      var(--ek-deck-tower);
+  }
+
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="1"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="2"] {
+    --ek-deck-tower:
+      0 2px 0 #FFF7E6, 0 3px 0 #1E1510,
+      0 6px 10px var(--ek-shadow);
+  }
+
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="3"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="4"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="5"] {
+    --ek-deck-tower:
+      0 2px 0 #FFF7E6, 0 3px 0 #1E1510,
+      0 4.5px 0 #1D6FE0, 0 6px 0 #1E1510,
+      0 9px 13px var(--ek-shadow);
+  }
+
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="6"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="7"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="8"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="9"],
+  .game-explodingkittens .ek-draw-deck[data-deck-layers="10"] {
+    --ek-deck-tower:
+      0 1.5px 0 #FFF7E6, 0 2.5px 0 #1E1510,
+      0 4px 0 #1D6FE0, 0 5px 0 #1E1510,
+      0 6.5px 0 #FFF7E6, 0 7.5px 0 #1E1510,
+      0 11px 16px var(--ek-shadow);
+  }
+
+  .game-explodingkittens .ek-stack-surface .cs3d-card {
+    max-width: 36px;
+    max-height: 50px;
   }
 
   .game-explodingkittens .ek-deck-stack {

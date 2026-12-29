@@ -5,6 +5,8 @@ import { room } from './core/room.js';
 import { voice } from './core/voice.js';
 import { table3d } from './core/table3d.js';
 import { fx3d } from './core/fx3d.js';
+import { cardStack3d } from './core/cardstack3d.js';
+import { models3d } from './core/models3d.js';
 import { ui } from './core/ui.js';
 import { GAME_LIST, getGameById } from './core/registry.js';
 
@@ -55,6 +57,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
   let viewMode = '3d';
   let povYaw = 0;
   let povZoom = 1.0;
+  let povTiltOffset = 0;
   let povHandTimer = null;
   let currentAtmosphere = 'normal';
   let explicitSeatsActive = false;
@@ -103,6 +106,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     btnPovZoomIn: document.getElementById('btn-pov-zoom-in'),
     btnPovZoomOut: document.getElementById('btn-pov-zoom-out'),
     btnPovPeek: document.getElementById('btn-pov-peek'),
+    btnPovTilt: document.getElementById('btn-pov-tilt'),
     btnPovCenter: document.getElementById('btn-pov-center'),
     topbarTitle: document.getElementById('game-topbar-title'),
     topbarMode: document.getElementById('game-topbar-mode'),
@@ -177,6 +181,23 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     if (els.btnPovZoomOut) els.btnPovZoomOut.disabled = clamped <= POV_ZOOM_MIN + 0.001;
   }
 
+  function setPovTiltOffset(offsetDeg) {
+    const allowed = [0, 8, -10];
+    const num = Number(offsetDeg);
+    povTiltOffset = allowed.includes(num) ? num : 0;
+    if (els.boardStage) {
+      els.boardStage.style.setProperty('--table-tilt-offset', `${povTiltOffset}deg`);
+    }
+    if (els.btnPovTilt) {
+      els.btnPovTilt.setAttribute('aria-pressed', String(povTiltOffset !== 0));
+      els.btnPovTilt.title = povTiltOffset === 0
+        ? 'Góc nghiêng bàn: Mặc định'
+        : povTiltOffset > 0
+          ? `Góc nghiêng bàn: Sâu hơn (+${povTiltOffset}°)`
+          : `Góc nghiêng bàn: Phẳng hơn (${povTiltOffset}°)`;
+    }
+  }
+
   function applyViewMode(mode) {
     viewMode = mode === '2d' ? '2d' : '3d';
     const is3d = is3dActive();
@@ -203,7 +224,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     els.boardStage.style.setProperty('--table-depth', `${tilt.depthPx}px`);
     els.boardStage.style.setProperty('--table-felt', tilt.feltTint);
     if (els.table3dSlab) {
-      els.table3dSlab.classList.toggle('is-dense', tilt.tiltDeg <= 8);
+      els.table3dSlab.classList.toggle('is-dense', tilt.tiltDeg <= 16);
     }
   }
 
@@ -986,6 +1007,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     focusedSeatIndex = null;
     setPovYaw(0);
     setPovZoom(1.0);
+    setPovTiltOffset(0);
     lastTopPlayer = null;
     lastBottomPlayer = null;
     if (gameOverTimer) {
@@ -1025,6 +1047,8 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     };
 
     const fxApi = {
+      cardStack: cardStack3d,
+      models: models3d,
       rollDice: (values, opts = {}) => {
         if (!isCurrent()) return;
         const { seatCount, mySeatIndex } = resolveSeatMeta();
@@ -1175,6 +1199,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     setAtmosphere('normal');
     setPovYaw(0);
     setPovZoom(1.0);
+    setPovTiltOffset(0);
     renderPlayerHud(els.hudTop, null, 'top');
     renderPlayerHud(els.hudBottom, null, 'bottom');
     renderPovPanorama();
@@ -1444,6 +1469,24 @@ import { GAME_LIST, getGameById } from './core/registry.js';
       });
     }
 
+    if (els.btnPovTilt) {
+      els.btnPovTilt.addEventListener('click', () => {
+        audio.unlock();
+        audio.playSound('woodTap');
+        let next = 0;
+        let label = 'Góc nghiêng: Mặc định';
+        if (povTiltOffset === 0) {
+          next = 8;
+          label = 'Góc nghiêng: Sâu hơn (+8°)';
+        } else if (povTiltOffset > 0) {
+          next = -10;
+          label = 'Góc nghiêng: Phẳng hơn (-10°)';
+        }
+        setPovTiltOffset(next);
+        ui.showToast(label, 1400);
+      });
+    }
+
     if (els.btnPovCenter) {
       els.btnPovCenter.addEventListener('click', () => {
         audio.unlock();
@@ -1451,6 +1494,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
         focusedSeatIndex = null;
         setPovYaw(0);
         setPovZoom(1.0);
+        setPovTiltOffset(0);
       });
     }
 
@@ -1630,6 +1674,7 @@ import { GAME_LIST, getGameById } from './core/registry.js';
     applyTheme(storage.getTheme());
     applyViewMode(storage.getViewMode());
     setPovZoom(1.0);
+    setPovTiltOffset(0);
     syncAudioButtons();
     syncMicButton();
     initStaticIcons();

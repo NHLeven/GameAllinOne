@@ -1116,6 +1116,14 @@ export const explodingkittensGame = (() => {
     let pendingTargetAction = null; // { mode: 'favor' | 'cat_pair', cardId, cardId2? }
     let reportedGameOver = false;
     let lastPeekKey = '';
+    const discardPile = api?.fx?.cardStack?.createPile?.({
+      maxVisible: 22,
+      cardWidth: 48,
+      cardHeight: 66
+    }) || null;
+    const handDetachFns = [];
+    let pendingDrop = null;
+    let seededDiscard = false;
     const unsubs = [];
 
     function makeRoomPlayers() {
@@ -1287,6 +1295,7 @@ export const explodingkittensGame = (() => {
           preferSafeGive: true
         });
         if (!res.ok) {
+          if (isLocalActor) pendingDrop = null;
           if (!fromAi && mode === 'ai' && !isRoom) undoStack.pop();
           if (isLocalActor) {
             api?.playSound?.('invalid');
@@ -1298,9 +1307,18 @@ export const explodingkittensGame = (() => {
         selectedCatCardId = null;
         hintedCardId = null;
         pendingTargetAction = null;
+        const drop = isLocalActor ? pendingDrop : null;
+        if (isLocalActor) pendingDrop = null;
 
         if (playedCard) {
           const info = ExplodingKittensEngine.CARD_INFO[playedCard.type];
+          const actorName = state.players[actorIdx]?.name || '';
+          pushEkCardToPile(
+            playedCard,
+            actorName,
+            drop || { seed: state.seq * 29 + actorIdx },
+            res.effect === 'nope' ? 'KHÔNG!' : null
+          );
           api?.fx?.throwCard?.(
             {
               label: info?.shortName || info?.name || 'Hành động',
@@ -1331,9 +1349,11 @@ export const explodingkittensGame = (() => {
         }
       } else if (action.type === 'cat_pair') {
         if (!fromAi) pushUndoSnapshot();
-        const pairCard = state.hands[actorIdx]?.find((c) => c.id === action.cardId1) || null;
+        const pairCard1 = state.hands[actorIdx]?.find((c) => c.id === action.cardId1) || null;
+        const pairCard2 = state.hands[actorIdx]?.find((c) => c.id === action.cardId2) || null;
         const res = ExplodingKittensEngine.playCatPair(state, actorIdx, action.cardId1, action.cardId2, action.targetIdx ?? null);
         if (!res.ok) {
+          if (isLocalActor) pendingDrop = null;
           if (!fromAi && mode === 'ai' && !isRoom) undoStack.pop();
           if (isLocalActor) {
             api?.playSound?.('invalid');
@@ -1345,9 +1365,24 @@ export const explodingkittensGame = (() => {
         selectedCatCardId = null;
         hintedCardId = null;
         pendingTargetAction = null;
-        if (pairCard) {
-          const info = ExplodingKittensEngine.CARD_INFO[pairCard.type];
+        const drop = isLocalActor ? pendingDrop : null;
+        if (isLocalActor) pendingDrop = null;
+        if (pairCard1) {
+          const info = ExplodingKittensEngine.CARD_INFO[pairCard1.type];
           const targetName = state.players[res.targetIdx]?.name || '';
+          const actorName = state.players[actorIdx]?.name || '';
+          pushEkCardToPile(pairCard1, actorName, drop || { seed: state.seq * 29 + actorIdx });
+          if (pairCard2) {
+            const offsetDrop = drop && Number.isFinite(drop.xPct) && Number.isFinite(drop.yPct)
+              ? {
+                  ...drop,
+                  xPct: drop.xPct + 4,
+                  yPct: drop.yPct - 3,
+                  rotDeg: (Number(drop.rotDeg) || 0) + 10
+                }
+              : { seed: state.seq * 29 + actorIdx + 7 };
+            pushEkCardToPile(pairCard2, actorName, offsetDrop);
+          }
           api?.fx?.throwCard?.(
             {
               label: `Cặp ${info?.shortName || 'Mèo'}`,
@@ -1382,6 +1417,12 @@ export const explodingkittensGame = (() => {
         showPeekModal = false;
 
         if (res.eliminated) {
+          pushEkCardToPile(
+            res.drawnCard || { id: `boom_${state.seq}`, type: 'explode' },
+            state.players[actorIdx]?.name || '',
+            { seed: state.seq * 19 },
+            'MÈO NỔ!'
+          );
           api?.fx?.throwCard?.(
             {
               label: 'MÈO NỔ!',
@@ -1395,6 +1436,13 @@ export const explodingkittensGame = (() => {
           api?.vibrate?.([40, 30, 60]);
           api?.showToast?.(`💥 ${state.players[actorIdx].name} nổ tung và bị loại!`);
         } else if (res.defused) {
+          const topDefuse = state.discardPile[state.discardPile.length - 1] || { id: `def_${state.seq}`, type: 'defuse' };
+          pushEkCardToPile(
+            topDefuse,
+            state.players[actorIdx]?.name || '',
+            { seed: state.seq * 23 },
+            'Gỡ Bom!'
+          );
           api?.fx?.throwCard?.(
             {
               label: 'Gỡ Bom!',
@@ -1478,6 +1526,71 @@ export const explodingkittensGame = (() => {
         .filter((p) => p.idx !== v.myIndex && p.alive && p.handCount > 0);
     }
 
+    function handleCardDrop(card, dropCoords) {
+      if (!view || view.phase !== 'playing') return;
+      const info = ExplodingKittensEngine.CARD_INFO[card.type];
+      if (!info) return;
+
+      if (card.type === 'nope') {
+        if (view.canNope) {
+          pendingDrop = dropCoords || null;
+          sendOrApply({ type: 'play', cardId: card.id });
+        }
+        return;
+      }
+
+      if (view.turn !== view.myIndex) return;
+      if (card.type === 'defuse' || card.type === 'explode') return;
+
+      if (info.isCat) {
+        const partner = view.hand.find((c) => c.type === card.type && c.id !== card.id);
+        if (!partner) {
+          api?.showToast?.(`Cần thêm 1 lá ${info.name} nữa để ghép đôi cướp bài!`);
+          return;
+        }
+        const targets = getStealableOpponents(view);
+        if (targets.length === 0) {
+          pendingDrop = null;
+          api?.showToast?.('Không có đối thủ nào còn bài để cướp.');
+          return;
+        }
+        pendingDrop = dropCoords || null;
+        if (targets.length === 1) {
+          sendOrApply({
+            type: 'cat_pair',
+            cardId1: card.id,
+            cardId2: partner.id,
+            targetIdx: targets[0].idx
+          });
+        } else {
+          pendingTargetAction = { mode: 'cat_pair', cardId1: card.id, cardId2: partner.id };
+          render();
+        }
+        return;
+      }
+
+      if (card.type === 'favor') {
+        const targets = getStealableOpponents(view);
+        if (targets.length === 0) {
+          pendingDrop = null;
+          api?.playSound?.('invalid');
+          api?.showToast?.('Không có đối thủ nào còn bài để xin.');
+          return;
+        }
+        pendingDrop = dropCoords || null;
+        if (targets.length === 1) {
+          sendOrApply({ type: 'play', cardId: card.id, targetIdx: targets[0].idx });
+        } else {
+          pendingTargetAction = { mode: 'favor', cardId: card.id };
+          render();
+        }
+        return;
+      }
+
+      pendingDrop = dropCoords || null;
+      sendOrApply({ type: 'play', cardId: card.id });
+    }
+
     function handleCardClick(card) {
       if (!view || view.phase !== 'playing') return;
       const info = ExplodingKittensEngine.CARD_INFO[card.type];
@@ -1486,6 +1599,7 @@ export const explodingkittensGame = (() => {
       // Nope can be played even outside viewer's turn
       if (card.type === 'nope') {
         if (view.canNope) {
+          pendingDrop = null;
           sendOrApply({ type: 'play', cardId: card.id });
         } else {
           api?.playSound?.('invalid');
@@ -1527,10 +1641,12 @@ export const explodingkittensGame = (() => {
           const targets = getStealableOpponents(view);
           if (targets.length === 0) {
             selectedCatCardId = null;
+            pendingDrop = null;
             api?.showToast?.('Không có đối thủ nào còn bài để cướp.');
             render();
             return;
           }
+          pendingDrop = null;
           if (targets.length === 1) {
             sendOrApply({
               type: 'cat_pair',
@@ -1558,6 +1674,7 @@ export const explodingkittensGame = (() => {
           api?.showToast?.('Không có đối thủ nào còn bài để xin.');
           return;
         }
+        pendingDrop = null;
         if (targets.length === 1) {
           sendOrApply({ type: 'play', cardId: card.id, targetIdx: targets[0].idx });
         } else {
@@ -1567,6 +1684,7 @@ export const explodingkittensGame = (() => {
         return;
       }
 
+      pendingDrop = null;
       sendOrApply({ type: 'play', cardId: card.id });
     }
 
@@ -1643,6 +1761,58 @@ export const explodingkittensGame = (() => {
     };
     let lastGuestSeq = null;
 
+    function ekCardToStackSpec(card, ownerName, labelOverride = null) {
+      if (!card) return null;
+      const info = ExplodingKittensEngine.CARD_INFO[card.type] || ExplodingKittensEngine.CARD_INFO.skip;
+      const bgMap = {
+        bomb: '#FFE2DC',
+        jade: '#E9F9EE',
+        vermilion: '#FFEDE9',
+        slate: '#EBF3FF',
+        teal: '#E6F8F5',
+        brass: '#FFF5D6',
+        terracotta: '#FFECF3',
+        ink: '#F5EEE2',
+        cat: '#FFF1DF'
+      };
+      return {
+        id: card.id,
+        label: labelOverride || info.shortName || info.name,
+        sublabel: ownerName || info.name,
+        icon: info.emoji || '🃏',
+        badge: info.isCat ? '×2' : '',
+        color: CARD_HEX[info.colorKey] || '#B7832B',
+        bg: bgMap[info.colorKey] || '#FFF7E6',
+        kind: card.type,
+        ownerName: ownerName || ''
+      };
+    }
+
+    function pushEkCardToPile(card, ownerName, rawDrop, labelOverride = null) {
+      if (!discardPile || !card) return;
+      const spec = ekCardToStackSpec(card, ownerName, labelOverride);
+      if (!spec) return;
+      discardPile.push(spec, rawDrop);
+    }
+
+    function seedDiscardPileFromView(v) {
+      if (!discardPile || !v || !v.topDiscard) return;
+      discardPile.clear();
+      pushEkCardToPile(v.topDiscard, '', { xPct: 62, yPct: 50, rotDeg: -4 });
+      seededDiscard = true;
+    }
+
+    function detachHandDrags() {
+      while (handDetachFns.length > 0) {
+        const fn = handDetachFns.pop();
+        try {
+          if (typeof fn === 'function') fn();
+        } catch {
+          // ignore
+        }
+      }
+    }
+
     function syncAtmosphereAndSeats(v) {
       if (!v) return;
       const isTense = v.dangerPercent >= 50 || v.phase === 'defuse_place';
@@ -1669,6 +1839,10 @@ export const explodingkittensGame = (() => {
       });
     }
 
+    if (view && view.topDiscard) {
+      seedDiscardPileFromView(view);
+    }
+
     const root = document.createElement('div');
     root.className = 'ek-root';
     container.innerHTML = '';
@@ -1676,6 +1850,7 @@ export const explodingkittensGame = (() => {
 
     function render() {
       if (destroyed) return;
+      detachHandDrags();
       root.innerHTML = '';
 
       if (!view) {
@@ -1715,7 +1890,16 @@ export const explodingkittensGame = (() => {
 
       // 2. Central Tabletop (Danger Gauge + Deck + Discard + Log)
       const table = document.createElement('div');
-      table.className = `ek-table is-danger-${dangerLevel}`;
+      table.className = `ek-table is-danger-${dangerLevel}${discardPile ? ' has-stack-pile' : ''}`;
+
+      // Persistent 3D free-drop discard pile surface
+      const stackSurface = document.createElement('div');
+      stackSurface.className = 'ek-stack-surface cs3d-surface';
+      stackSurface.setAttribute('aria-hidden', 'true');
+      table.appendChild(stackSurface);
+      if (discardPile && typeof discardPile.renderInto === 'function') {
+        discardPile.renderInto(stackSurface);
+      }
 
       // Danger Gauge
       const gauge = document.createElement('div');
@@ -1736,9 +1920,13 @@ export const explodingkittensGame = (() => {
       piles.className = 'ek-piles';
 
       const canDraw = isMyTurn && v.drawCount > 0;
+      const deckLayers = api?.fx?.models?.getDeckLayerCount?.(v.drawCount, 10)
+        ?? (v.drawCount > 0 ? Math.min(10, Math.ceil(v.drawCount / 5)) : 0);
       const drawBtn = document.createElement('button');
       drawBtn.type = 'button';
       drawBtn.className = `ek-draw-deck${canDraw ? ' is-active' : ''}${dangerLevel === 'high' && canDraw ? ' is-risky' : ''}`;
+      drawBtn.style.setProperty('--deck-layers', String(deckLayers));
+      drawBtn.dataset.deckLayers = String(deckLayers);
       drawBtn.disabled = !canDraw;
       drawBtn.setAttribute('aria-label', `Rút 1 lá bài (tỉ lệ nổ ${v.dangerPercent}%)`);
       drawBtn.innerHTML = `
@@ -1756,7 +1944,9 @@ export const explodingkittensGame = (() => {
 
       const discardWrap = document.createElement('div');
       discardWrap.className = 'ek-discard-slot';
-      if (v.topDiscard) {
+      if (discardPile) {
+        discardWrap.innerHTML = `<div class="ek-discard-empty">${v.discardCount > 0 ? `${v.discardCount} lá` : 'Thả bài<br/>vào đây'}</div>`;
+      } else if (v.topDiscard) {
         discardWrap.appendChild(buildCardElement(v.topDiscard, { size: 'pile' }));
       } else {
         discardWrap.innerHTML = `<div class="ek-discard-empty">Chồng bỏ<br/>trống</div>`;
@@ -1785,6 +1975,7 @@ export const explodingkittensGame = (() => {
         nopeBtn.className = 'ek-nope-btn';
         nopeBtn.textContent = `✋ Đánh KHÔNG! (${v.lastActionSummary?.desc || 'Chặn'})`;
         nopeBtn.addEventListener('click', () => {
+          pendingDrop = null;
           if (nopeCard) sendOrApply({ type: 'play', cardId: nopeCard.id });
         });
         actionBar.appendChild(nopeBtn);
@@ -1848,6 +2039,7 @@ export const explodingkittensGame = (() => {
         const cards = v.hand;
         const mid = (cards.length - 1) / 2;
         const spreadDeg = Math.min(18, Math.max(6, cards.length * 2.4));
+        const myAlive = Boolean(v.players[v.myIndex]?.alive);
         cards.forEach((card, idx) => {
           const info = ExplodingKittensEngine.CARD_INFO[card.type];
           const isMatch = Boolean(
@@ -1856,6 +2048,13 @@ export const explodingkittensGame = (() => {
             card.type === selectedCatCard.type
           );
           const canPlayNope = card.type === 'nope' && v.canNope;
+          const hasCatDuplicate = Boolean(
+            info.isCat && cards.some((c) => c.type === card.type && c.id !== card.id)
+          );
+          const canDragCard =
+            myAlive &&
+            v.phase === 'playing' &&
+            (canPlayNope || (isMyTurn && (hasCatDuplicate || (info.playable && card.type !== 'nope'))));
           const dimmed =
             selectedCatCard
               ? card.id !== selectedCatCard.id && !isMatch
@@ -1874,10 +2073,31 @@ export const explodingkittensGame = (() => {
             disabled: false
           });
           cardEl.classList.add('ek-hand-card');
+          if (canDragCard) cardEl.classList.add('is-draggable');
           cardEl.style.setProperty('--fan-deg', `${fanDeg}deg`);
           cardEl.style.setProperty('--fan-y', `${fanY}px`);
           cardEl.style.zIndex = String(idx + 1);
-          cardEl.addEventListener('click', () => handleCardClick(card));
+          cardEl.addEventListener('click', () => {
+            if (cardEl.dataset.wasDragged === '1') return;
+            handleCardClick(card);
+          });
+          if (canDragCard && api?.fx?.cardStack?.attachDraggableCard) {
+            const detach = api.fx.cardStack.attachDraggableCard(cardEl, {
+              getDropZoneEl: () => root.querySelector('.ek-table'),
+              canDrag: () => !destroyed && v.phase === 'playing' && (
+                (card.type === 'nope' && v.canNope) ||
+                (isMyTurn && (hasCatDuplicate || (info.playable && card.type !== 'nope')))
+              ),
+              cardSpec: ekCardToStackSpec(
+                card,
+                v.players[v.myIndex]?.name || '',
+                info.isCat ? `Cặp ${info.shortName}` : (card.type === 'nope' ? 'KHÔNG!' : null)
+              ),
+              onDrop: (dropCoords) => handleCardDrop(card, dropCoords),
+              onReject: () => api?.playSound?.('woodTap')
+            });
+            if (typeof detach === 'function') handDetachFns.push(detach);
+          }
           handScroll.appendChild(cardEl);
         });
       }
@@ -1998,6 +2218,7 @@ export const explodingkittensGame = (() => {
         cancelBtn.textContent = 'Hủy';
         cancelBtn.addEventListener('click', () => {
           pendingTargetAction = null;
+          pendingDrop = null;
           render();
         });
         sheet.appendChild(cancelBtn);
@@ -2040,15 +2261,49 @@ export const explodingkittensGame = (() => {
           const payload = msg && msg.kind === 'ek-view' ? msg.payload : msg;
           if (!payload || !Array.isArray(payload.players)) return;
           const prevView = view;
-          if (lastGuestSeq !== null && typeof payload.seq === 'number' && payload.seq > lastGuestSeq) {
+          if (prevView && typeof payload.seq === 'number' && payload.seq < prevView.seq) {
+            discardPile?.clear?.();
+            pendingDrop = null;
+            seededDiscard = false;
+            lastGuestSeq = null;
+          }
+          if (lastGuestSeq === null) {
+            if (payload.topDiscard && !seededDiscard) {
+              seedDiscardPileFromView(payload);
+            }
+          } else if (typeof payload.seq === 'number' && payload.seq > lastGuestSeq) {
             const topCard = payload.topDiscard;
             const summary = payload.lastActionSummary;
             if (payload.phase === 'defuse_place' && payload.pendingDefuse) {
+              pushEkCardToPile(
+                { id: `def_${payload.seq}`, type: 'defuse' },
+                payload.players[payload.pendingDefuse.playerIdx]?.name || '',
+                { seed: payload.seq * 23 },
+                'Gỡ Bom!'
+              );
               api?.fx?.throwCard?.(
                 { label: 'Gỡ Bom!', sublabel: 'Thoát nạn Mèo Nổ', color: CARD_HEX.jade, icon: '🛠️' },
                 { from: payload.pendingDefuse.isMe ? 'me' : payload.pendingDefuse.playerIdx, action: 'flip' }
               );
             } else if (summary && topCard) {
+              const isMeActor = summary.playerIdx === payload.myIndex;
+              const drop = isMeActor ? pendingDrop : null;
+              if (isMeActor) pendingDrop = null;
+              const actorName = payload.players[summary.playerIdx]?.name || '';
+              if (summary.type === 'cat_pair') {
+                pushEkCardToPile(topCard, actorName, drop || { seed: payload.seq * 29 + summary.playerIdx });
+                const offsetDrop = drop && Number.isFinite(drop.xPct) && Number.isFinite(drop.yPct)
+                  ? {
+                      ...drop,
+                      xPct: drop.xPct + 4,
+                      yPct: drop.yPct - 3,
+                      rotDeg: (Number(drop.rotDeg) || 0) + 10
+                    }
+                  : { seed: payload.seq * 29 + summary.playerIdx + 7 };
+                pushEkCardToPile({ id: `${topCard.id}_b`, type: topCard.type }, actorName, offsetDrop);
+              } else {
+                pushEkCardToPile(topCard, actorName, drop || { seed: payload.seq * 29 + summary.playerIdx });
+              }
               const info = ExplodingKittensEngine.CARD_INFO[topCard.type];
               api?.fx?.throwCard?.(
                 {
@@ -2057,9 +2312,18 @@ export const explodingkittensGame = (() => {
                   color: CARD_HEX[info?.colorKey] || '#B7832B',
                   icon: info?.emoji || '🃏'
                 },
-                { from: summary.playerIdx === payload.myIndex ? 'me' : summary.playerIdx, action: 'play' }
+                { from: isMeActor ? 'me' : summary.playerIdx, action: 'play' }
+              );
+            } else if (prevView && payload.discardCount > prevView.discardCount && topCard?.type === 'nope') {
+              const drop = pendingDrop;
+              pendingDrop = null;
+              pushEkCardToPile(topCard, '', drop || { seed: payload.seq * 17 }, 'KHÔNG!');
+              api?.fx?.throwCard?.(
+                { label: 'KHÔNG!', sublabel: 'Chặn đứng!', color: CARD_HEX.ink, icon: '✋' },
+                { from: 'top', action: 'play' }
               );
             } else if (prevView && payload.discardCount > prevView.discardCount && topCard?.type === 'explode') {
+              pushEkCardToPile(topCard, '', { seed: payload.seq * 19 }, 'MÈO NỔ!');
               api?.fx?.throwCard?.(
                 { label: 'MÈO NỔ!', sublabel: 'Có người bị loại!', color: '#9B2226', icon: '💥' },
                 { from: 'top', action: 'flip' }
@@ -2093,9 +2357,13 @@ export const explodingkittensGame = (() => {
         selectedCatCardId = null;
         hintedCardId = null;
         pendingTargetAction = null;
+        pendingDrop = null;
         showPeekModal = false;
         reportedGameOver = false;
         refreshLocalView();
+        discardPile?.clear?.();
+        seededDiscard = false;
+        if (view && view.topDiscard) seedDiscardPileFromView(view);
         persistLocal();
         api?.playSound?.('woodTap');
         render();
@@ -2144,10 +2412,14 @@ export const explodingkittensGame = (() => {
         selectedCatCardId = null;
         hintedCardId = null;
         pendingTargetAction = null;
+        pendingDrop = null;
         privacyCurtainForTurn = null;
         showPeekModal = false;
         lastPeekKey = '';
+        lastGuestSeq = null;
         reportedGameOver = false;
+        discardPile?.clear?.();
+        seededDiscard = false;
         state = initFreshState();
         if (isRoom) syncRoomViews();
         else {
@@ -2162,6 +2434,9 @@ export const explodingkittensGame = (() => {
         destroyed = true;
         api?.fx?.setAtmosphere?.('normal');
         clearAiTimer();
+        detachHandDrags();
+        discardPile?.clear?.();
+        pendingDrop = null;
         while (unsubs.length > 0) {
           const fn = unsubs.pop();
           try {

@@ -11,26 +11,27 @@
   -webkit-user-select: none;
   touch-action: manipulation;
 
-  --oq-wood-hi: #8B5B34;
-  --oq-wood-mid: #6B4223;
+  --oq-wood-hi: #946238;
+  --oq-wood-mid: #6F4323;
   --oq-wood-lo: #4B2C15;
-  --oq-wood-edge: #311B0B;
-  --oq-pit-hi: #55331A;
-  --oq-pit-lo: #3A210F;
-  --oq-pit-rim: rgba(255, 224, 180, 0.22);
-  --oq-brass: #D7A84E;
-  --oq-jade: #389B7E;
-  --oq-eat: #E06B52;
+  --oq-wood-edge: #1E1510;
+  --oq-pit-hi: #59351A;
+  --oq-pit-lo: #321B0B;
+  --oq-pit-rim: rgba(255, 224, 180, 0.28);
+  --oq-brass: #F4B41A;
+  --oq-jade: #1F9D55;
+  --oq-eat: #DF2A22;
 }
 
 [data-theme="dark"] .game-oanquan {
   --oq-wood-hi: #6A4426;
   --oq-wood-mid: #4B2E18;
-  --oq-wood-lo: #321D0E;
-  --oq-wood-edge: #1B0F06;
-  --oq-pit-hi: #3B2312;
-  --oq-pit-lo: #241409;
-  --oq-pit-rim: rgba(255, 214, 160, 0.16);
+  --oq-wood-lo: #301D10;
+  --oq-wood-edge: #0B080D;
+  --oq-pit-hi: #362013;
+  --oq-pit-lo: #1D1008;
+  --oq-pit-rim: rgba(255, 214, 160, 0.18);
+  --oq-brass: #FFC132;
 }
 
 .game-oanquan .oq-stage {
@@ -51,10 +52,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-bottom: 10px;
+  box-sizing: border-box;
 }
 
 .game-oanquan .oq-board {
-  width: min(100cqw, 520px, calc(74cqh * 2.05));
+  width: min(calc(100cqw - 8px), 520px, calc(72cqh * 2.05));
   aspect-ratio: 2.05 / 1;
   min-height: 158px;
   display: grid;
@@ -65,10 +68,25 @@
   background: linear-gradient(162deg, var(--oq-wood-hi) 0%, var(--oq-wood-mid) 48%, var(--oq-wood-lo) 100%);
   border: 2.5px solid var(--oq-wood-edge);
   box-shadow:
-    0 14px 30px rgba(24, 15, 8, 0.34),
-    inset 0 2px 1px rgba(255, 232, 198, 0.28),
-    inset 0 -4px 8px rgba(15, 8, 3, 0.45);
+    0 2px 0 #704424,
+    0 5px 0 #4D2C14,
+    0 8px 0 #2B170A,
+    0 10px 0 #1E1510,
+    2px 17px 26px rgba(30, 21, 16, 0.42),
+    inset 0 2.5px 1.5px rgba(255, 236, 200, 0.36),
+    inset 0 -5px 9px rgba(15, 8, 3, 0.48);
   box-sizing: border-box;
+}
+
+[data-theme="dark"] .game-oanquan .oq-board {
+  box-shadow:
+    0 2px 0 #4C311E,
+    0 5px 0 #311F13,
+    0 8px 0 #19100B,
+    0 10px 0 #09070B,
+    2px 18px 28px rgba(0, 0, 0, 0.64),
+    inset 0 2px 1px rgba(255, 224, 176, 0.22),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.56);
 }
 
 .game-oanquan .oq-middle {
@@ -87,7 +105,7 @@
   min-height: 0;
 }
 
-/* Pits */
+/* Carved recessed pits */
 .game-oanquan .oq-pit {
   position: relative;
   margin: 0;
@@ -120,14 +138,27 @@
   position: relative;
   flex: 1;
   border-radius: 11px;
-  background: radial-gradient(ellipse at 50% 42%, var(--oq-pit-hi) 0%, var(--oq-pit-lo) 100%);
+  background: radial-gradient(ellipse at 50% 56%, var(--oq-pit-hi) 0%, var(--oq-pit-lo) 76%, #241207 100%);
   box-shadow:
-    inset 0 4px 10px rgba(0, 0, 0, 0.52),
-    inset 0 -1px 3px rgba(255, 224, 180, 0.1),
-    0 1px 0 var(--oq-pit-rim);
+    inset 0 7px 14px rgba(12, 6, 2, 0.68),
+    inset 0 2px 4px rgba(0, 0, 0, 0.62),
+    inset 0 -2px 5px rgba(255, 224, 180, 0.16),
+    0 1.5px 0 var(--oq-pit-rim),
+    0 -1px 0 rgba(20, 10, 4, 0.5);
   overflow: hidden;
-  border: 1.5px solid rgba(25, 13, 5, 0.65);
+  border: 2px solid rgba(30, 21, 16, 0.78);
   transition: border-color 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+[data-theme="dark"] .game-oanquan .oq-cavity {
+  background: radial-gradient(ellipse at 50% 56%, var(--oq-pit-hi) 0%, var(--oq-pit-lo) 76%, #120904 100%);
+  box-shadow:
+    inset 0 8px 16px rgba(0, 0, 0, 0.78),
+    inset 0 2px 4px rgba(0, 0, 0, 0.7),
+    inset 0 -2px 5px rgba(255, 214, 160, 0.12),
+    0 1.5px 0 var(--oq-pit-rim),
+    0 -1px 0 rgba(9, 7, 11, 0.68);
+  border-color: rgba(11, 8, 13, 0.88);
 }
 
 .game-oanquan .oq-quan-left .oq-cavity {
@@ -139,15 +170,16 @@
 }
 
 .game-oanquan .oq-pit-dan.is-selectable .oq-cavity {
-  border-color: rgba(215, 168, 78, 0.45);
+  border-color: rgba(244, 180, 26, 0.52);
 }
 
 .game-oanquan .oq-pit-dan.is-selected .oq-cavity {
   border: 2.5px solid var(--oq-brass);
   box-shadow:
-    inset 0 4px 10px rgba(0, 0, 0, 0.42),
-    0 0 0 3px rgba(215, 168, 78, 0.34),
-    0 0 14px rgba(215, 168, 78, 0.4);
+    inset 0 6px 12px rgba(12, 6, 2, 0.56),
+    inset 0 -2px 5px rgba(244, 180, 26, 0.2),
+    0 0 0 3px rgba(244, 180, 26, 0.36),
+    0 0 14px rgba(244, 180, 26, 0.42);
   filter: brightness(1.1);
 }
 
@@ -159,7 +191,7 @@
 .game-oanquan .oq-pit.is-step .oq-cavity {
   border: 2px solid #F6D884;
   box-shadow:
-    inset 0 3px 8px rgba(246, 216, 132, 0.25),
+    inset 0 4px 10px rgba(246, 216, 132, 0.28),
     0 0 12px rgba(246, 216, 132, 0.52);
   filter: brightness(1.16);
 }
@@ -167,12 +199,12 @@
 .game-oanquan .oq-pit.is-eating .oq-cavity {
   border: 2.5px solid var(--oq-eat);
   box-shadow:
-    inset 0 0 18px rgba(224, 107, 82, 0.55),
-    0 0 16px rgba(224, 107, 82, 0.65);
+    inset 0 0 18px rgba(223, 42, 34, 0.55),
+    0 0 16px rgba(223, 42, 34, 0.65);
   animation: oq-eat-pop 280ms ease-out;
 }
 
-/* Pebbles & Quan stones */
+/* Glossy 3D raised pebbles & Quan stones */
 .game-oanquan .oq-stones {
   position: absolute;
   inset: 0;
@@ -183,28 +215,43 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(9px, 2.7cqw, 12.5px);
-  height: clamp(8px, 2.3cqw, 11px);
+  width: clamp(9.5px, 2.8cqw, 13px);
+  height: clamp(8.5px, 2.4cqw, 11.5px);
   border-radius: 48% 52% 46% 54% / 52% 48% 52% 48%;
+  border: 1px solid rgba(30, 21, 16, 0.48);
   box-shadow:
-    0 2px 3px rgba(0, 0, 0, 0.48),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+    0 1.5px 0 rgba(30, 21, 16, 0.44),
+    1px 3px 4px rgba(12, 6, 2, 0.62),
+    inset 0 2px 2px rgba(255, 255, 255, 0.78),
+    inset -1px -1.5px 2px rgba(30, 21, 16, 0.28);
+}
+
+.game-oanquan .oq-stone-dan::after {
+  content: '';
+  position: absolute;
+  top: 16%;
+  left: 20%;
+  width: 34%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.68);
+  transform: rotate(-22deg);
 }
 
 .game-oanquan .oq-stone-dan.p1 {
-  background: radial-gradient(circle at 34% 28%, #FFFDF8 0%, #E7DCC8 60%, #BBA98B 100%);
+  background: radial-gradient(circle at 34% 26%, #FFFFFF 0%, #EFE3CC 56%, #B4A080 100%);
 }
 
 .game-oanquan .oq-stone-dan.p2 {
-  background: radial-gradient(circle at 34% 28%, #EFECE6 0%, #C8C0B4 58%, #93897B 100%);
+  background: radial-gradient(circle at 34% 26%, #F7F4EE 0%, #D2C9BC 56%, #887E70 100%);
 }
 
 .game-oanquan .oq-stone-dan.p3 {
-  background: radial-gradient(circle at 34% 28%, #F4E0C2 0%, #D4B281 58%, #9E7C4D 100%);
+  background: radial-gradient(circle at 34% 26%, #FBF0DC 0%, #DCB885 56%, #967241 100%);
 }
 
 .game-oanquan .oq-stone-dan.p4 {
-  background: radial-gradient(circle at 34% 28%, #DCE6E0 0%, #A8BDB2 58%, #73887D 100%);
+  background: radial-gradient(circle at 34% 26%, #E8F1EC 0%, #A9C2B5 56%, #667E71 100%);
 }
 
 .game-oanquan .oq-stone-quan {
@@ -213,22 +260,51 @@
   left: 50%;
   width: clamp(22px, 6.2cqw, 30px);
   height: clamp(32px, 9.2cqw, 46px);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -54%);
   border-radius: 46% 54% 48% 52% / 50% 50% 50% 50%;
+  border: 2px solid #1E1510;
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.52),
-    inset 0 3px 6px rgba(255, 255, 255, 0.46),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.34);
+    0 2px 0 rgba(112, 72, 16, 0.92),
+    0 4px 0 #1E1510,
+    2px 8px 12px rgba(12, 6, 2, 0.64),
+    inset 0 4px 7px rgba(255, 255, 255, 0.56),
+    inset 0 -4px 7px rgba(20, 10, 4, 0.42);
+}
+
+.game-oanquan .oq-stone-quan::after {
+  content: '';
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 34%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 76%);
+  transform: rotate(-18deg);
 }
 
 .game-oanquan .oq-stone-quan.is-amber {
-  background: radial-gradient(circle at 34% 26%, #FFE8A3 0%, #D7A84E 48%, #8F6217 100%);
-  border: 1.5px solid #F7DA88;
+  background: radial-gradient(circle at 34% 24%, #FFF1BA 0%, #E0AB3E 46%, #8C5B10 100%);
+  border-color: #1E1510;
+  box-shadow:
+    0 2.5px 0 #A57116,
+    0 4.5px 0 #1E1510,
+    2px 8px 12px rgba(12, 6, 2, 0.64),
+    inset 0 0 0 1.5px rgba(255, 232, 150, 0.68),
+    inset 0 4px 7px rgba(255, 255, 255, 0.5),
+    inset 0 -4px 7px rgba(48, 28, 4, 0.46);
 }
 
 .game-oanquan .oq-stone-quan.is-jade {
-  background: radial-gradient(circle at 34% 26%, #9AE3CA 0%, #389B7E 48%, #145441 100%);
-  border: 1.5px solid #82D9BC;
+  background: radial-gradient(circle at 34% 24%, #AEF0D8 0%, #2FA67E 46%, #124E3B 100%);
+  border-color: #1E1510;
+  box-shadow:
+    0 2.5px 0 #166047,
+    0 4.5px 0 #1E1510,
+    2px 8px 12px rgba(12, 6, 2, 0.64),
+    inset 0 0 0 1.5px rgba(162, 236, 208, 0.62),
+    inset 0 4px 7px rgba(255, 255, 255, 0.46),
+    inset 0 -4px 7px rgba(8, 34, 24, 0.48);
 }
 
 /* Pit Count Badge */
@@ -343,27 +419,33 @@
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
-  border: 1.5px solid var(--border-strong);
-  box-shadow: var(--shadow-sm), var(--inset-highlight);
+  border: 2px solid #1E1510;
+  box-shadow: 0 3px 0 #1E1510, 1px 6px 10px rgba(30, 21, 16, 0.2), var(--inset-highlight);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease, box-shadow 120ms ease;
+}
+
+[data-theme="dark"] .game-oanquan .oq-dir-btn {
+  border-color: #0B080D;
+  box-shadow: 0 3px 0 #09070B, 1px 6px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 244, 226, 0.12);
 }
 
 .game-oanquan .oq-picker.has-selection .oq-dir-btn {
-  background: linear-gradient(180deg, #C7933A, #A67624);
-  color: #FFFDF8;
-  border-color: #825916;
-  box-shadow: 0 4px 12px rgba(181, 132, 46, 0.34), inset 0 1px 0 rgba(255, 245, 210, 0.35);
+  background: linear-gradient(180deg, #FFD046, #F4B41A);
+  color: #1E1510;
+  border-color: #1E1510;
+  box-shadow: 0 2px 0 #C88A10, 0 4.5px 0 #1E1510, 1px 8px 12px rgba(30, 21, 16, 0.28), inset 0 1.5px 0 rgba(255, 250, 226, 0.65);
 }
 
 .game-oanquan .oq-picker.has-selection .oq-dir-btn:active {
-  transform: scale(0.96);
+  transform: translateY(3px) scale(0.97);
+  box-shadow: 0 1px 0 #1E1510;
 }
 
 .game-oanquan .oq-dir-btn:disabled {

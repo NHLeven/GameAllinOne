@@ -8,9 +8,9 @@ Hội Cờ Việt là sảnh trò chơi trực tuyến miễn phí gồm **19 tr
 
 1. **Hình nhân người que ngồi bàn (`renderStickFigureSvg`):** 6 tạo hình Việt hóa (*Thư Sinh*, *Nữ Hiệp*, *Thám Tử*, *Kỳ Thủ*, *Lữ Khách*, *Trà Sư*) phối bảng màu quán cờ Capote, nét mực `#1E1510` sắc sảo, 7 biểu cảm (`idle`, `active`, `thinking`, `win`, `alert`, `speaking`, `sleeping`), thẻ bài cầm trên tay và hiệu ứng bóng mờ khi bị loại.
 2. **Bàn đa giác đều N cạnh (`getTablePolygon`):** Tự động biến hình theo đúng số người chơi (`2..12`): bàn chữ nhật đối diện (2 người), tam giác, tứ giác, ngũ giác, lục giác, bát giác đến thập nhị giác đều kiểu bàn nhựa vàng Boteco viền mực `#1E1510` — cạnh bạn ngồi luôn nằm ngang phía dưới.
-3. **Góc nhìn boteco POV, quay đầu & zoom camera (`getPovCameraTransform`):** Thanh panorama phía trên hiển thị thẻ người chơi dải màu cobalt/đỏ gắn số thứ tự cho phép kéo ngang, trượt thanh góc nhìn (`-75°..+75°`) hoặc chạm từng đối thủ để quay đầu. Thanh công cụ nổi bên trái và cụm nút camera (`+`, `−`, `⟲`, `⌖`) phong cách phím espresso tối giúp phóng to/thu nhỏ (`0.88–1.10`), ngó trái/phải (`-38°` / `+38°` / `0°`) và căn giữa tức thì — trên điện thoại dọc, cụm nút camera tự xếp gọn cạnh pill báo lượt để không che bàn cờ.
-4. **Cử chỉ bài xòe quạt cầm trên tay:** Các trò bài (*UNO*, *Mèo Nổ*) xòe bài theo cung cong cầm tay tự nhiên và tự nâng thẳng khi chọn/gợi ý.
-5. **Xúc xắc & thẻ bài 3D (`fx3d.js`):** Khối lập phương xúc xắc ngà ấm viền mực `#1E1510` chấm đỏ `#DF2A22` (cùng xúc xắc vàng & Bầu Cua) lăn nảy bóng đổ thật và lá bài mặt lưng xanh cobalt viền vàng bay theo quỹ đạo 3D, cô lập hoàn toàn trong lớp `pointer-events: none` nên không ảnh hưởng cảm ứng bàn cờ.
+3. **Góc nhìn boteco POV nghiêng xuống, quay đầu, tilt & zoom camera (`getPovCameraTransform`):** Thanh panorama phía trên hiển thị thẻ người chơi dải màu cobalt/đỏ gắn số thứ tự cho phép kéo ngang, trượt thanh góc nhìn (`-75°..+75°`) hoặc chạm từng đối thủ để quay đầu. Mặt bàn mặc định nghiêng nhìn xuống chân thực (`24°` bàn cổ điển, `15°` bàn dày chữ/thẻ bài). Thanh công cụ nổi bên trái và cụm nút camera (`+`, `−`, `⟲`, `∠`, `⌖`) phong cách phím espresso tối giúp phóng to/thu nhỏ (`0.88–1.10`), ngó trái/phải (`-38°` / `+38°` / `0°`), đổi độ nghiêng nhìn xuống (`0°` / `+8°` / `-10°`) và căn giữa tức thì — trên điện thoại dọc, cụm nút camera tự xếp gọn cạnh pill báo lượt để không che bàn cờ.
+4. **Cử chỉ bài xòe quạt cầm trên tay & quăng chồng bài 3D (`cardstack3d.js`):** Các trò bài (*UNO*, *Mèo Nổ*) xòe bài theo cung cong cầm tay tự nhiên, cho phép chạm hoặc **kéo quăng lá bài lên bàn** kèm hiệu ứng bóng bay, độ xoay/lệch tự nhiên và chồng bài 3D lưu bền vững trên mặt bàn.
+5. **Xúc xắc, thẻ bài & mô hình 3D cel-shaded (`fx3d.js`, `models3d.js`):** Khối lập phương xúc xắc ngà ấm viền mực `#1E1510` chấm đỏ `#DF2A22` (cùng xúc xắc vàng & Bầu Cua) lăn nảy bóng đổ thật, lá bài mặt lưng xanh cobalt viền vàng bay theo quỹ đạo 3D, cùng thư viện mô hình SVG cel-shaded 3D (nhà/khách sạn Cờ Tỷ Phú, quân cờ 3D, cọc tiền, địa hình/làng/thành phố/kẻ cướp Catan).
 6. **Bầu không khí đêm Ma Sói, bình minh & căng thẳng:** Tự động tối dần khung cảnh thành trời đêm ánh trăng sao khi vào pha Đêm của *Ma Sói* (nhân vật nhắm mắt `zZz`), rạng đông vàng hồng ở pha Bình minh và viền đỏ ấm khi nguy hiểm tăng cao (*Mèo Nổ* / *Thợ Săn*).
 7. **Micro đàm thoại WebRTC P2P (`voice.js`):** Nút micro ngay trên thanh đầu bàn cờ và thanh tiện ích bên trái hỗ trợ thoại trực tiếp qua PeerJS kèm phát hiện giọng nói (VAD) và chuyển tiếp trạng thái nói qua host phòng, hiển thị sóng âm quanh đầu nhân vật đang nói.
 
@@ -75,6 +75,6 @@ Máy chủ phục vụ toàn bộ ứng dụng tại `http://localhost:3000` (c�
 # Chạy toàn bộ unit tests cho các engine thuần JS
 npm test
 
-# Đóng gói thành 1 file HTML độc lập tại dist/boardgame_hub.html (23 CSS + 29 JS)
+# Đóng gói thành 1 file HTML độc lập tại dist/boardgame_hub.html (24 CSS + 31 JS)
 npm run build:standalone
 ```

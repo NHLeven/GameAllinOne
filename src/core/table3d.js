@@ -87,27 +87,27 @@ export const table3d = (() => {
   };
 
   const TILT_PROFILES = {
-    // Classic tactile boards (gentle bottom-hinged tilt)
-    chess: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(244, 180, 26, 0.11)' },
-    xiangqi: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(242, 122, 33, 0.11)' },
-    checkers: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(223, 42, 34, 0.09)' },
-    reversi: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(244, 180, 26, 0.10)' },
-    ludo: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(250, 214, 94, 0.14)' },
-    oanquan: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(244, 180, 26, 0.12)' },
-    coganh: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(229, 166, 19, 0.11)' },
-    cohum: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(242, 122, 33, 0.12)' },
-    baucua: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(223, 42, 34, 0.10)' },
-    monopoly: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(244, 180, 26, 0.14)' },
-    catan: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(245, 186, 34, 0.12)' },
-    // Dense reading / card boards (flat plane inside crisp 3D slab for 100% accurate native taps)
-    caro: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(244, 180, 26, 0.09)' },
-    uno: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(245, 186, 34, 0.08)' },
-    explodingkittens: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(242, 122, 33, 0.10)' },
-    codenames: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(244, 180, 26, 0.09)' },
-    werewolf: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(229, 166, 19, 0.09)' },
-    spyfall: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(244, 180, 26, 0.10)' },
-    truthordare: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(242, 122, 33, 0.09)' },
-    detective: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(245, 186, 34, 0.12)' }
+    // Classic tactile boards (angled looking-down tabletop POV)
+    chess: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(244, 180, 26, 0.11)' },
+    xiangqi: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(242, 122, 33, 0.11)' },
+    checkers: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(223, 42, 34, 0.09)' },
+    reversi: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(244, 180, 26, 0.10)' },
+    ludo: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(250, 214, 94, 0.14)' },
+    oanquan: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(244, 180, 26, 0.12)' },
+    coganh: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(229, 166, 19, 0.11)' },
+    cohum: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(242, 122, 33, 0.12)' },
+    baucua: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(223, 42, 34, 0.10)' },
+    monopoly: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(244, 180, 26, 0.14)' },
+    catan: { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(245, 186, 34, 0.12)' },
+    // Dense reading / card boards (moderate looking-down tilt inside crisp 3D slab)
+    caro: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(244, 180, 26, 0.09)' },
+    uno: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(245, 186, 34, 0.08)' },
+    explodingkittens: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(242, 122, 33, 0.10)' },
+    codenames: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(244, 180, 26, 0.09)' },
+    werewolf: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(229, 166, 19, 0.09)' },
+    spyfall: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(244, 180, 26, 0.10)' },
+    truthordare: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(242, 122, 33, 0.09)' },
+    detective: { tiltDeg: 15, scale: 0.985, depthPx: 14, feltTint: 'rgba(245, 186, 34, 0.12)' }
   };
 
   const POLYGON_NAMES = {
@@ -143,7 +143,7 @@ export const table3d = (() => {
   function getGameTilt(gameId) {
     const profile = TILT_PROFILES[gameId];
     if (profile) return { ...profile };
-    return { tiltDeg: 14, scale: 0.96, depthPx: 12, feltTint: 'rgba(56, 189, 248, 0.09)' };
+    return { tiltDeg: 24, scale: 0.96, depthPx: 18, feltTint: 'rgba(56, 189, 248, 0.09)' };
   }
 
   function getTablePolygon(playerCount) {

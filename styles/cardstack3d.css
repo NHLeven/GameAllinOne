@@ -1,0 +1,255 @@
+/* Shared 3D Drag-and-Throw Persistent Card Stack Styles (Capote Boteco Theme) */
+
+.cs3d-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cs3d-pile-base {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  border-radius: 8px;
+  transform: translate(-50%, -44%) rotate(-2deg);
+  background: linear-gradient(155deg, #2F3E59 0%, #1E293B 100%);
+  border: 2px solid #1E1510;
+  box-shadow:
+    0 2px 0 #D8C7A8,
+    0 4px 0 #1E1510,
+    0 6px 0 #C7B28E,
+    0 8px 0 #1E1510,
+    0 11px 16px rgba(30, 21, 16, 0.36);
+  pointer-events: none;
+}
+
+.cs3d-card {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--cs-bg, #FFF7E6);
+  border: 2px solid #1E1510;
+  color: #1E1510;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+  transform: translate(-50%, calc(-50% - var(--cs-z, 0px))) rotate(var(--cs-rot, 0deg));
+  box-shadow:
+    0 1px 0 #E5D4B3,
+    0 2px 0 #1E1510,
+    0 calc(2px + var(--cs-z, 0px) * 0.28) calc(4px + var(--cs-z, 0px) * 0.45) rgba(30, 21, 16, 0.34);
+  will-change: transform;
+}
+
+.cs3d-card.is-landing {
+  animation: cs3d-slap 340ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+@keyframes cs3d-slap {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, calc(-50% - var(--cs-z, 0px) - 34px)) rotate(calc(var(--cs-rot, 0deg) + 10deg)) scale(1.22);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, calc(-50% - var(--cs-z, 0px) + 2px)) rotate(calc(var(--cs-rot, 0deg) - 2deg)) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, calc(-50% - var(--cs-z, 0px))) rotate(var(--cs-rot, 0deg)) scale(1);
+  }
+}
+
+.cs3d-card-head {
+  position: relative;
+  height: 12px;
+  min-height: 12px;
+  width: 100%;
+  background: var(--cs-color, #D9362B);
+  border-bottom: 1.5px solid #1E1510;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 3px;
+  box-sizing: border-box;
+}
+
+.cs3d-card-badge {
+  font-size: 0.48rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #FFF9EC;
+  text-shadow: 0 1px 0 rgba(30, 21, 16, 0.65);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.cs3d-card-body {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 3px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1px;
+}
+
+.cs3d-card-icon {
+  font-size: 1.05rem;
+  line-height: 1.05;
+}
+
+.cs3d-card-label {
+  font-size: 0.58rem;
+  font-weight: 900;
+  line-height: 1.06;
+  color: #1E1510;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs3d-card-sublabel {
+  font-size: 0.44rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #59483B;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs3d-card.is-facedown,
+.cs3d-drag-ghost.is-facedown {
+  background: linear-gradient(150deg, #1D6FE0 0%, #124B9E 100%);
+  padding: 3px;
+}
+
+.cs3d-card-back-pattern {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  border: 1.5px solid #F4B41A;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(244, 180, 26, 0.18) 0 4px,
+    transparent 4px 8px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs3d-card-back-seal {
+  font-size: 1rem;
+  color: #F4B41A;
+  text-shadow: 0 1px 0 #1E1510;
+}
+
+.is-cs3d-dragging {
+  opacity: 0.32 !important;
+}
+
+.cs3d-drag-ghost {
+  position: fixed;
+  z-index: 950;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--cs-bg, #FFF7E6);
+  border: 2px solid #1E1510;
+  color: #1E1510;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 14px 28px rgba(30, 21, 16, 0.38), 0 0 0 3px #2EE63E;
+  transition: box-shadow 120ms ease;
+}
+
+.cs3d-drag-ghost.is-hot {
+  box-shadow: 0 18px 32px rgba(30, 21, 16, 0.44), 0 0 0 3.5px #2EE63E, 0 0 18px rgba(46, 230, 62, 0.55);
+}
+
+.cs3d-drag-ghost .cs3d-card-head {
+  height: 15px;
+  min-height: 15px;
+}
+
+.cs3d-drag-ghost .cs3d-card-icon {
+  font-size: 1.35rem;
+}
+
+.cs3d-drag-ghost .cs3d-card-label {
+  font-size: 0.7rem;
+}
+
+.cs3d-drag-ghost .cs3d-card-sublabel {
+  font-size: 0.52rem;
+}
+
+.cs3d-drop-ready {
+  outline: 2.5px dashed rgba(46, 230, 62, 0.85);
+  outline-offset: -4px;
+}
+
+.cs3d-drop-hot {
+  outline: 3px solid #2EE63E;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 4px rgba(46, 230, 62, 0.22), 0 0 20px rgba(46, 230, 62, 0.42);
+}
+
+.cs3d-drop-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 60;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #1E1510;
+  color: #FFF7E6;
+  border: 2px solid #2EE63E;
+  box-shadow: 0 3px 0 rgba(30, 21, 16, 0.5);
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Dark theme overrides */
+[data-theme="dark"] .cs3d-card {
+  box-shadow:
+    0 1px 0 #C4B49A,
+    0 2px 0 #09070B,
+    0 calc(2px + var(--cs-z, 0px) * 0.28) calc(4px + var(--cs-z, 0px) * 0.45) rgba(0, 0, 0, 0.56);
+}
+
+[data-theme="dark"] .cs3d-pile-base {
+  border-color: #09070B;
+  box-shadow:
+    0 2px 0 #4E5B70,
+    0 4px 0 #09070B,
+    0 6px 0 #394456,
+    0 8px 0 #09070B,
+    0 11px 18px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .cs3d-drop-hint {
+  background: #110E17;
+  color: #FFF4E2;
+  border-color: #2EE63E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs3d-card.is-landing {
+    animation-duration: 120ms !important;
+  }
+}

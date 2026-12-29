@@ -1283,6 +1283,16 @@ export const catanGame = (() => {
       let robberPendingHex = null;
       let discardDraft = { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0 };
       let gameOverSent = false;
+      let cardSeq = 0;
+      const handDragCleanups = [];
+      const tablePile = api?.fx?.cardStack?.createPile?.({ maxVisible: 22, cardWidth: 42, cardHeight: 56 }) || null;
+
+      function clearHandDrags() {
+        while (handDragCleanups.length > 0) {
+          const fn = handDragCleanups.pop();
+          if (typeof fn === 'function') fn();
+        }
+      }
 
       const normConfig = {
         mode: config?.mode === 'pvp' ? 'pvp' : 'ai',
@@ -1344,6 +1354,10 @@ export const catanGame = (() => {
       svgEl.setAttribute('viewBox', '-208 -195 416 390');
       svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
+      const stackSurface = document.createElement('div');
+      stackSurface.className = 'catan-stack-surface cs3d-surface';
+      stackSurface.setAttribute('aria-hidden', 'true');
+
       const diceChip = document.createElement('div');
       diceChip.className = 'catan-dice-chip';
       const modePill = document.createElement('div');
@@ -1353,10 +1367,34 @@ export const catanGame = (() => {
       const overlaySlot = document.createElement('div');
 
       mapWrap.appendChild(svgEl);
+      mapWrap.appendChild(stackSurface);
       mapWrap.appendChild(diceChip);
       mapWrap.appendChild(modePill);
       mapWrap.appendChild(freeBanner);
       mapWrap.appendChild(overlaySlot);
+
+      function pushTableCard(cardSpec, rawDrop) {
+        if (!tablePile || !cardSpec) return;
+        cardSeq += 1;
+        const drop = rawDrop ? { ...rawDrop } : { seed: cardSeq * 17 + (state.turnNumber || 1) * 5 };
+        tablePile.push({ id: cardSpec.id || `catan-${cardSeq}`, ...cardSpec }, drop);
+        tablePile.renderInto?.(stackSurface);
+      }
+
+      function pushResCard(resKey, opts = {}) {
+        const info = CatanEngine.RES_INFO[resKey];
+        if (!info) return;
+        pushTableCard({
+          label: opts.label || info.label,
+          sublabel: opts.sublabel || '',
+          icon: info.icon,
+          badge: opts.badge || '',
+          color: info.color,
+          bg: opts.bg || '#FFF7E6',
+          kind: opts.kind || 'resource',
+          ownerName: opts.ownerName || ''
+        }, opts.rawDrop);
+      }
 
       const handStrip = document.createElement('div');
       handStrip.className = 'catan-hand-strip';
@@ -1517,17 +1555,20 @@ export const catanGame = (() => {
           const g = CatanEngine.GEOM.hexes[h.idx];
           const info = CatanEngine.RES_INFO[h.resource];
           const canRob = isRobberTurn && h.idx !== state.robberHex;
+          const terrainSvg = api?.fx?.models?.renderCatanTerrain3D?.(h.resource, g.x, g.y)
+            || renderTerrainMotif(h.resource, g.x, g.y);
           parts.push(`
             <g class="${canRob ? 'catan-robber-target' : ''}" data-hex="${h.idx}">
-              <polygon points="${hexPointsStr(g.x, g.y, HEX_R)}" fill="${info.tileFill}" stroke="#E6D2AF" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="${hexPointsStr(g.x, g.y + 4.5, HEX_R)}" fill="${info.tileDark}" stroke="#1E1510" stroke-width="1.6" stroke-linejoin="round"/>
+              <polygon class="catan-hex-top" points="${hexPointsStr(g.x, g.y, HEX_R)}" fill="${info.tileFill}" stroke="#E6D2AF" stroke-width="2.4" stroke-linejoin="round"/>
               <polygon points="${hexPointsStr(g.x, g.y, HEX_R - 3.5)}" fill="none" stroke="${info.tileDark}" stroke-width="1.2" opacity="0.5"/>
-              ${renderTerrainMotif(h.resource, g.x, g.y)}
+              ${terrainSvg}
               ${renderNumberDisc(h.number, g.x, g.y)}
             </g>
           `);
         }
 
-        // 3. Built roads
+        // 3. Built roads (3D beveled raised beams)
         for (const e of CatanEngine.GEOM.edges) {
           const owner = state.edges[e.id];
           if (owner === null || owner === undefined) continue;
@@ -1536,8 +1577,9 @@ export const catanGame = (() => {
           const col = state.players[owner].color;
           parts.push(`
             <g pointer-events="none">
-              <line x1="${v1.x}" y1="${v1.y}" x2="${v2.x}" y2="${v2.y}" stroke="#FCF9F3" stroke-width="8.5" stroke-linecap="round"/>
-              <line x1="${v1.x}" y1="${v1.y}" x2="${v2.x}" y2="${v2.y}" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/>
+              <line x1="${v1.x}" y1="${v1.y + 2.5}" x2="${v2.x}" y2="${v2.y + 2.5}" stroke="#1E1510" stroke-width="8.8" stroke-linecap="round"/>
+              <line x1="${v1.x}" y1="${v1.y}" x2="${v2.x}" y2="${v2.y}" stroke="#FCF9F3" stroke-width="8.4" stroke-linecap="round"/>
+              <line x1="${v1.x}" y1="${v1.y}" x2="${v2.x}" y2="${v2.y}" stroke="${col}" stroke-width="5.2" stroke-linecap="round"/>
             </g>
           `);
         }
@@ -1565,18 +1607,21 @@ export const catanGame = (() => {
           const col = state.players[occ.owner].color;
           const isCityUp = validVertSet.has(vid);
           if (occ.type === 'settlement') {
+            const setSvg = api?.fx?.models?.renderCatanSettlement3D?.(v.x, v.y, col)
+              || `<path d="M${v.x - 7},${v.y + 6} L${v.x - 7},${v.y - 1} L${v.x},${v.y - 8} L${v.x + 7},${v.y - 1} L${v.x + 7},${v.y + 6} Z" fill="${col}" stroke="#FCF9F3" stroke-width="1.8" stroke-linejoin="round"/>`;
             parts.push(`
               <g class="${isCityUp ? 'catan-valid-vertex' : ''}" data-vertex="${vid}">
                 ${isCityUp ? `<circle class="catan-v-ring" cx="${v.x}" cy="${v.y}" r="13" fill="rgba(223,176,84,0.35)" stroke="#DFB054" stroke-width="2.2"/>` : ''}
-                <path d="M${v.x - 7},${v.y + 6} L${v.x - 7},${v.y - 1} L${v.x},${v.y - 8} L${v.x + 7},${v.y - 1} L${v.x + 7},${v.y + 6} Z" fill="${col}" stroke="#FCF9F3" stroke-width="1.8" stroke-linejoin="round"/>
+                ${setSvg}
                 ${isCityUp ? `<circle cx="${v.x}" cy="${v.y}" r="16" fill="transparent"/>` : ''}
               </g>
             `);
           } else {
+            const citySvg = api?.fx?.models?.renderCatanCity3D?.(v.x, v.y, col)
+              || `<path d="M${v.x - 9.5},${v.y + 7} L${v.x - 9.5},${v.y - 2} L${v.x - 3},${v.y - 2} L${v.x - 3},${v.y - 9} L${v.x + 3.5},${v.y - 12} L${v.x + 9.5},${v.y - 8} L${v.x + 9.5},${v.y + 7} Z" fill="${col}" stroke="#FCF9F3" stroke-width="1.9" stroke-linejoin="round"/><circle cx="${v.x + 3.5}" cy="${v.y - 4}" r="1.6" fill="#DFB054"/>`;
             parts.push(`
               <g pointer-events="none">
-                <path d="M${v.x - 9.5},${v.y + 7} L${v.x - 9.5},${v.y - 2} L${v.x - 3},${v.y - 2} L${v.x - 3},${v.y - 9} L${v.x + 3.5},${v.y - 12} L${v.x + 9.5},${v.y - 8} L${v.x + 9.5},${v.y + 7} Z" fill="${col}" stroke="#FCF9F3" stroke-width="1.9" stroke-linejoin="round"/>
-                <circle cx="${v.x + 3.5}" cy="${v.y - 4}" r="1.6" fill="#DFB054"/>
+                ${citySvg}
               </g>
             `);
           }
@@ -1597,13 +1642,13 @@ export const catanGame = (() => {
         // 7. Robber pawn
         const rg = CatanEngine.GEOM.hexes[state.robberHex];
         if (rg) {
-          parts.push(`
-            <g transform="translate(${rg.x + 15},${rg.y - 2})" pointer-events="none">
+          const robberSvg = api?.fx?.models?.renderCatanRobber3D?.(rg.x + 15, rg.y - 2)
+            || `<g transform="translate(${rg.x + 15},${rg.y - 2})">
               <ellipse cx="0" cy="8" rx="6.5" ry="3" fill="rgba(0,0,0,0.35)"/>
               <path d="M-5.5,7 L-4,-3 C-4,-6 4,-6 4,-3 L5.5,7 Z" fill="#2A231E" stroke="#DFB054" stroke-width="1.3"/>
               <circle cx="0" cy="-7.5" r="4.2" fill="#2A231E" stroke="#DFB054" stroke-width="1.3"/>
-            </g>
-          `);
+            </g>`;
+          parts.push(`<g pointer-events="none">${robberSvg}</g>`);
         }
 
         svgEl.innerHTML = parts.join('');
@@ -1639,18 +1684,68 @@ export const catanGame = (() => {
       }
 
       function renderHandStrip() {
+        clearHandDrags();
         const focusIdx = getFocusPlayerIdx();
         const p = state.players[focusIdx] || state.players[0];
+        const canDragApi = Boolean(api?.fx?.cardStack?.attachDraggableCard);
         handStrip.innerHTML = CatanEngine.RESOURCES.map((r) => {
           const info = CatanEngine.RES_INFO[r];
           const cnt = p.res[r] || 0;
+          const layers = cnt > 1 ? Math.min(4, cnt) : (cnt === 1 ? 1 : 0);
           return `
-            <div class="catan-res-pill${cnt === 0 ? ' is-zero' : ''}" style="--res-color:${info.color}" title="${info.label}">
+            <div class="catan-res-pill${cnt === 0 ? ' is-zero' : ''}${cnt > 0 && canDragApi ? ' is-draggable' : ''}" data-res="${r}" data-layers="${layers}" style="--res-color:${info.color}; --res-layers:${layers}" title="${info.label}${cnt > 0 ? ' — kéo lên đảo để quăng' : ''}">
               <span class="catan-res-icon">${info.icon}</span>
               <span>${cnt}</span>
             </div>
           `;
         }).join('') + `<div class="catan-dev-count" title="Thẻ phát triển">📜${p.devCards.length}</div>`;
+
+        if (canDragApi) {
+          for (const r of CatanEngine.RESOURCES) {
+            const cnt = p.res[r] || 0;
+            if (cnt <= 0) continue;
+            const info = CatanEngine.RES_INFO[r];
+            const pillEl = handStrip.querySelector(`.catan-res-pill[data-res="${r}"]`);
+            if (!pillEl) continue;
+            const detach = api.fx.cardStack.attachDraggableCard(pillEl, {
+              getDropZoneEl: () => mapWrap,
+              canDrag: () => !destroyed && (state.players[getFocusPlayerIdx()]?.res[r] || 0) > 0,
+              cardSpec: {
+                label: info.label,
+                icon: info.icon,
+                color: info.color,
+                bg: '#FFF7E6',
+                kind: 'resource',
+                ownerName: p.name
+              },
+              onDrop: (drop) => {
+                if (destroyed) return;
+                const fIdx = getFocusPlayerIdx();
+                const curP = state.players[fIdx] || p;
+                pushResCard(r, {
+                  sublabel: state.phase === 'discard' ? 'Bỏ bài' : 'Đã quăng',
+                  ownerName: curP.name,
+                  rawDrop: drop
+                });
+                api.playSound('flip');
+                const actingIdx = getActingHumanIdx();
+                if (state.phase === 'discard' && actingIdx === fIdx) {
+                  const req = state.pendingDiscards[0]?.count || 0;
+                  if (CatanEngine.totalRes(discardDraft) < req && discardDraft[r] < (curP.res[r] || 0)) {
+                    discardDraft[r] += 1;
+                    renderOverlay();
+                  }
+                } else if (state.phase === 'action' && actingIdx === fIdx) {
+                  const rate = CatanEngine.getTradeRate(state, fIdx);
+                  if ((curP.res[r] || 0) >= rate) {
+                    api.showToast(`Đã quăng ${info.label} lên bàn · Đủ ${rate}:1 để bấm Đổi!`);
+                  }
+                }
+              }
+            });
+            if (typeof detach === 'function') handDragCleanups.push(detach);
+          }
+        }
       }
 
       function renderActions() {
@@ -1941,10 +2036,63 @@ export const catanGame = (() => {
       function emitDevCardFx(pIdx, cardType) {
         const info = CatanEngine.DEV_CARDS[cardType];
         if (!info) return;
+        const iconMap = {
+          knight: '⚔️',
+          road_building: '🛣️',
+          year_of_plenty: '🌾',
+          monopoly: '👑',
+          vp: '⭐'
+        };
+        const ownerName = state.players[pIdx]?.name || '';
+        pushTableCard({
+          label: info.label,
+          sublabel: ownerName,
+          icon: iconMap[cardType] || '📜',
+          color: '#B7832B',
+          bg: '#FFF6D6',
+          kind: 'dev',
+          ownerName
+        });
         api.fx?.throwCard?.(
           { label: info.label, icon: '📜', color: '#B7832B' },
           { from: pIdx === 0 ? 'me' : pIdx, action: 'play' }
         );
+      }
+
+      function pushBuildCards(kind, player, wasFree = false) {
+        const ownerName = player?.name || '';
+        if (kind === 'road') {
+          if (wasFree) {
+            pushTableCard({ label: 'Mở đường', sublabel: ownerName, icon: '🛣️', color: player?.color || '#B7832B', bg: '#FFF6D6', kind: 'dev', ownerName });
+          } else {
+            pushResCard('wood', { sublabel: 'Đường', ownerName });
+            pushResCard('brick', { sublabel: 'Đường', ownerName });
+          }
+        } else if (kind === 'settlement') {
+          pushTableCard({
+            label: 'Làng mới',
+            sublabel: '🪵🧱🐑🌾',
+            icon: '🏠',
+            color: player?.color || '#1F9D55',
+            bg: '#FFF7E6',
+            kind: 'build',
+            ownerName
+          });
+          pushResCard('wood', { sublabel: 'Làng', ownerName });
+        } else if (kind === 'city') {
+          pushResCard('ore', { sublabel: 'Thành phố', badge: '×3', ownerName });
+          pushResCard('wheat', { sublabel: 'Thành phố', badge: '×2', ownerName });
+        }
+      }
+
+      function pushDiscardCards(discardMap, player) {
+        const ownerName = player?.name || '';
+        for (const r of CatanEngine.RESOURCES) {
+          const n = Math.max(0, Math.floor(Number(discardMap?.[r]) || 0));
+          if (n > 0) {
+            pushResCard(r, { sublabel: 'Bỏ bài', badge: `-${n}`, ownerName });
+          }
+        }
       }
 
       function performRoll() {
@@ -1979,9 +2127,14 @@ export const catanGame = (() => {
         }
         if (state.players[actorIdx]?.isHuman) return;
 
+        const actor = state.players[actorIdx];
         const act = CatanEngine.getAiAction(state, actorIdx);
         if (act.type === 'discard') {
+          const prevDiscLen = state.pendingDiscards.length;
           state = CatanEngine.discardResources(state, actorIdx, act.discardMap);
+          if (state.pendingDiscards.length < prevDiscLen) {
+            pushDiscardCards(act.discardMap, actor);
+          }
           api.playSound('flip');
         } else if (act.type === 'setup_settlement') {
           state = CatanEngine.placeSetupSettlement(state, actorIdx, act.vertexId);
@@ -1996,19 +2149,41 @@ export const catanGame = (() => {
           state = CatanEngine.moveRobber(state, act.hexIdx, act.victimIdx);
           api.playSound('capture');
         } else if (act.type === 'road') {
+          const prevEdge = state.edges[act.edgeId];
+          const wasFree = state.roadBuildingLeft > 0;
           state = CatanEngine.buildRoad(state, actorIdx, act.edgeId);
+          if (prevEdge === null && state.edges[act.edgeId] === actorIdx) {
+            pushBuildCards('road', actor, wasFree);
+          }
           api.playSound('woodTap');
         } else if (act.type === 'settlement') {
+          const prevV = state.vertices[act.vertexId];
           state = CatanEngine.buildSettlement(state, actorIdx, act.vertexId);
+          if (!prevV && state.vertices[act.vertexId]?.owner === actorIdx) {
+            pushBuildCards('settlement', actor);
+          }
           api.playSound('capture');
         } else if (act.type === 'city') {
+          const prevType = state.vertices[act.vertexId]?.type;
           state = CatanEngine.upgradeCity(state, actorIdx, act.vertexId);
+          if (prevType !== 'city' && state.vertices[act.vertexId]?.type === 'city') {
+            pushBuildCards('city', actor);
+          }
           api.playSound('capture');
         } else if (act.type === 'trade') {
+          const prevGive = state.players[actorIdx].res[act.giveRes] || 0;
+          const rate = CatanEngine.getTradeRate(state, actorIdx);
           state = CatanEngine.bankTrade(state, actorIdx, act.giveRes, act.getRes);
+          if ((state.players[actorIdx].res[act.giveRes] || 0) < prevGive) {
+            pushResCard(act.giveRes, { sublabel: 'Đổi NH', badge: `×${rate}`, ownerName: actor?.name || '' });
+          }
           api.playSound('flip');
         } else if (act.type === 'buyDev') {
+          const prevDeck = state.devDeck.length;
           state = CatanEngine.buyDevCard(state, actorIdx);
+          if (state.devDeck.length < prevDeck) {
+            pushTableCard({ label: 'Thẻ PT', sublabel: actor?.name || '', icon: '📜', color: '#B7832B', bg: '#FFF6D6', kind: 'dev', ownerName: actor?.name || '' });
+          }
           api.playSound('flip');
         } else if (act.type === 'playDev') {
           const playedCard = state.players[actorIdx]?.devCards.find((c) => c.id === act.cardId);
@@ -2034,6 +2209,7 @@ export const catanGame = (() => {
         const humanIdx = getActingHumanIdx();
         if (humanIdx < 0 || isRolling || modal) return;
 
+        const actor = state.players[humanIdx];
         const vEl = e.target.closest?.('[data-vertex]');
         if (vEl) {
           const vid = Number(vEl.dataset.vertex);
@@ -2041,11 +2217,19 @@ export const catanGame = (() => {
             state = CatanEngine.placeSetupSettlement(state, humanIdx, vid);
             api.playSound('woodTap');
           } else if (state.phase === 'action' && buildMode === 'settlement') {
+            const prevV = state.vertices[vid];
             state = CatanEngine.buildSettlement(state, humanIdx, vid);
+            if (!prevV && state.vertices[vid]?.owner === humanIdx) {
+              pushBuildCards('settlement', actor);
+            }
             buildMode = null;
             api.playSound('capture');
           } else if (state.phase === 'action' && buildMode === 'city') {
+            const prevType = state.vertices[vid]?.type;
             state = CatanEngine.upgradeCity(state, humanIdx, vid);
+            if (prevType !== 'city' && state.vertices[vid]?.type === 'city') {
+              pushBuildCards('city', actor);
+            }
             buildMode = null;
             api.playSound('capture');
           } else {
@@ -2065,7 +2249,12 @@ export const catanGame = (() => {
             state = CatanEngine.placeSetupRoad(state, humanIdx, eid);
             api.playSound('woodTap');
           } else if (state.phase === 'action' && (buildMode === 'road' || state.roadBuildingLeft > 0)) {
+            const prevEdge = state.edges[eid];
+            const wasFree = state.roadBuildingLeft > 0;
             state = CatanEngine.buildRoad(state, humanIdx, eid);
+            if (prevEdge === null && state.edges[eid] === humanIdx) {
+              pushBuildCards('road', actor, wasFree);
+            }
             if (state.roadBuildingLeft <= 0) buildMode = null;
             api.playSound('woodTap');
           } else {
@@ -2150,7 +2339,12 @@ export const catanGame = (() => {
           tradeGet = btn.dataset.res;
           renderOverlay();
         } else if (act === 'confirm-trade') {
+          const prevGive = p.res[tradeGive] || 0;
+          const rate = CatanEngine.getTradeRate(state, humanIdx);
           state = CatanEngine.bankTrade(state, humanIdx, tradeGive, tradeGet);
+          if ((state.players[humanIdx].res[tradeGive] || 0) < prevGive) {
+            pushResCard(tradeGive, { sublabel: 'Đổi NH', badge: `×${rate}`, ownerName: p.name });
+          }
           modal = null;
           api.playSound('flip');
           persist();
@@ -2160,7 +2354,11 @@ export const catanGame = (() => {
           modal = 'dev';
           renderOverlay();
         } else if (act === 'buy-dev') {
+          const prevDeck = state.devDeck.length;
           state = CatanEngine.buyDevCard(state, humanIdx);
+          if (state.devDeck.length < prevDeck) {
+            pushTableCard({ label: 'Thẻ PT', sublabel: p.name, icon: '📜', color: '#B7832B', bg: '#FFF6D6', kind: 'dev', ownerName: p.name });
+          }
           api.playSound('flip');
           persist();
           renderAll();
@@ -2252,7 +2450,11 @@ export const catanGame = (() => {
           }
           renderOverlay();
         } else if (act === 'confirm-discard') {
+          const prevDiscLen = state.pendingDiscards.length;
           state = CatanEngine.discardResources(state, humanIdx, discardDraft);
+          if (state.pendingDiscards.length < prevDiscLen) {
+            pushDiscardCards(discardDraft, p);
+          }
           modal = null;
           api.playSound('flip');
           persist();
@@ -2281,6 +2483,9 @@ export const catanGame = (() => {
 
       function restartGame() {
         clearTimers();
+        clearHandDrags();
+        tablePile?.clear?.();
+        tablePile?.renderInto?.(stackSurface);
         isRolling = false;
         buildMode = null;
         modal = null;
@@ -2323,6 +2528,8 @@ export const catanGame = (() => {
         destroy() {
           destroyed = true;
           clearTimers();
+          clearHandDrags();
+          tablePile?.clear?.();
           svgEl.removeEventListener('click', onSvgClick);
           actionsEl.removeEventListener('click', onRootClick);
           overlaySlot.removeEventListener('click', onRootClick);

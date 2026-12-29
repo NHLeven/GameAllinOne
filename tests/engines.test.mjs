@@ -22,6 +22,8 @@ import { TruthOrDareEngine } from '../src/games/truthordare.js';
 import { DetectiveEngine } from '../src/games/detective.js';
 import { table3d } from '../src/core/table3d.js';
 import { fx3d } from '../src/core/fx3d.js';
+import { cardStack3d } from '../src/core/cardstack3d.js';
+import { models3d } from '../src/core/models3d.js';
 import { voice } from '../src/core/voice.js';
 import { account } from '../src/core/account.js';
 import { storage } from '../src/core/storage.js';
@@ -2409,11 +2411,11 @@ describe('table3d', () => {
     'oanquan', 'coganh', 'cohum', 'baucua',
     'chess', 'xiangqi', 'caro', 'reversi', 'checkers'
   ];
-  const CLASSIC_11_DEG = [
+  const CLASSIC_24_DEG = [
     'chess', 'xiangqi', 'checkers', 'reversi', 'ludo',
     'oanquan', 'coganh', 'cohum', 'baucua', 'monopoly', 'catan'
   ];
-  const DENSE_0_DEG = [
+  const DENSE_15_DEG = [
     'caro', 'uno', 'explodingkittens', 'codenames',
     'werewolf', 'spyfall', 'truthordare', 'detective'
   ];
@@ -2450,22 +2452,24 @@ describe('table3d', () => {
     }
     assert.ok(validIds.has(table3d.getOpponentPersona('unknown_game')));
 
-    for (const id of CLASSIC_11_DEG) {
+    for (const id of CLASSIC_24_DEG) {
       const t = table3d.getGameTilt(id);
-      assert.equal(t.tiltDeg, 11, `${id} should tilt 11°`);
-      assert.equal(t.scale, 0.965);
-      assert.equal(t.depthPx, 12);
+      assert.equal(t.tiltDeg, 24, `${id} should tilt 24°`);
+      assert.equal(t.scale, 0.96);
+      assert.equal(t.depthPx, 18);
       assert.ok(t.feltTint);
     }
-    for (const id of DENSE_0_DEG) {
+    for (const id of DENSE_15_DEG) {
       const t = table3d.getGameTilt(id);
-      assert.equal(t.tiltDeg, 0, `${id} should tilt 0°`);
-      assert.equal(t.scale, 0.99);
-      assert.equal(t.depthPx, 8);
+      assert.equal(t.tiltDeg, 15, `${id} should tilt 15°`);
+      assert.equal(t.scale, 0.985);
+      assert.equal(t.depthPx, 14);
       assert.ok(t.feltTint);
     }
     const fallbackTilt = table3d.getGameTilt('unknown_game');
-    assert.equal(typeof fallbackTilt.tiltDeg, 'number');
+    assert.equal(fallbackTilt.tiltDeg, 24);
+    assert.equal(fallbackTilt.scale, 0.96);
+    assert.equal(fallbackTilt.depthPx, 18);
   });
 
   it('renders valid inline SVGs across all 6 personas × 5 moods with zero external URLs', () => {
@@ -3584,6 +3588,179 @@ describe('fx3d', () => {
     assert.doesNotThrow(() => fx3d.clearFx({}));
     assert.doesNotThrow(() => fx3d.clearFx(mockLayer));
     assert.equal(mockLayer.innerHTML, '');
+  });
+});
+
+describe('cardStack3d', () => {
+  it('preserves exact drop coordinates with flick momentum and clamps bounds', () => {
+    const exact = cardStack3d.computeDropPlacement([], { xPct: 42, yPct: 55, rotDeg: 9.5, vx: 0, vy: 0 });
+    assert.equal(exact.xPct, 42);
+    assert.equal(exact.yPct, 55);
+    assert.equal(exact.rotDeg, 9.5);
+    assert.equal(exact.layer, 0);
+    assert.equal(exact.overlapCount, 0);
+    assert.equal(exact.zPx, 0);
+
+    const flicked = cardStack3d.computeDropPlacement([], { xPct: 50, yPct: 50, vx: 25, vy: -50, rotDeg: -12 });
+    assert.equal(flicked.xPct, 51);
+    assert.equal(flicked.yPct, 48);
+    assert.equal(flicked.rotDeg, -12);
+
+    const clampedHigh = cardStack3d.computeDropPlacement([], { xPct: 140, yPct: 140, vx: 500, vy: 500, rotDeg: 90 });
+    assert.equal(clampedHigh.xPct, 86);
+    assert.equal(clampedHigh.yPct, 82);
+    assert.equal(clampedHigh.rotDeg, 28);
+
+    const clampedLow = cardStack3d.computeDropPlacement([], { xPct: -20, yPct: -10, vx: -500, vy: -500, rotDeg: -90 });
+    assert.equal(clampedLow.xPct, 14);
+    assert.equal(clampedLow.yPct, 18);
+    assert.equal(clampedLow.rotDeg, -28);
+  });
+
+  it('auto-scatters deterministically within center bounds when drop coords are omitted', () => {
+    const p1a = cardStack3d.computeDropPlacement([], { seed: 7 });
+    const p1b = cardStack3d.computeDropPlacement([], { seed: 7 });
+    assert.deepEqual(p1a, p1b);
+    assert.ok(p1a.xPct >= 36 && p1a.xPct <= 64, `xPct out of range: ${p1a.xPct}`);
+    assert.ok(p1a.yPct >= 36 && p1a.yPct <= 62, `yPct out of range: ${p1a.yPct}`);
+    assert.ok(p1a.rotDeg >= -22 && p1a.rotDeg <= 22, `rotDeg out of range: ${p1a.rotDeg}`);
+
+    const p2 = cardStack3d.computeDropPlacement([], { seed: 13 });
+    assert.notDeepEqual(p1a, p2);
+    assert.ok(p2.xPct >= 36 && p2.xPct <= 64);
+    assert.ok(p2.yPct >= 36 && p2.yPct <= 62);
+  });
+
+  it('grows zPx when cards overlap near the same spot and caps height at 52', () => {
+    const items = [];
+    for (let i = 0; i < 6; i += 1) {
+      const p = cardStack3d.computeDropPlacement(items, { xPct: 50, yPct: 50, rotDeg: 0 });
+      if (i > 0) {
+        assert.ok(p.zPx > items[i - 1].zPx, `zPx should grow on overlap at index ${i}`);
+      }
+      items.push(p);
+    }
+
+    const far = cardStack3d.computeDropPlacement(items, { xPct: 14, yPct: 18, rotDeg: 0 });
+    assert.equal(far.overlapCount, 0);
+    assert.ok(far.zPx < items[items.length - 1].zPx);
+
+    const tallStack = Array.from({ length: 40 }, () => ({ xPct: 50, yPct: 50 }));
+    const capped = cardStack3d.computeDropPlacement(tallStack, { xPct: 50, yPct: 50, rotDeg: 0 });
+    assert.ok(capped.zPx <= 52, `zPx ${capped.zPx} must be capped at 52`);
+    assert.equal(capped.zPx, 52);
+  });
+
+  it('manages createPile({ maxVisible: 4 }) with trimming, raised stack base, and clear()', () => {
+    const pile = cardStack3d.createPile({ maxVisible: 4, cardWidth: 50, cardHeight: 70 });
+    assert.equal(pile.items.length, 0);
+    assert.equal(pile.getItems().length, 0);
+    assert.equal(pile.getHeight(), 0);
+
+    const e1 = pile.push({ label: 'Card 1' }, { xPct: 50, yPct: 50, rotDeg: 0 });
+    pile.push({ label: 'Card 2' }, { xPct: 50, yPct: 50, rotDeg: 0 });
+    pile.push({ label: 'Card 3' }, { xPct: 50, yPct: 50, rotDeg: 0 });
+    const e4 = pile.push({ label: 'Card 4' }, { xPct: 50, yPct: 50, rotDeg: 0 });
+    assert.equal(pile.items.length, 4);
+    assert.equal(pile.getItems().length, 4);
+    assert.equal(pile.getHeight(), e4.zPx);
+    assert.ok(pile.getHeight() > 0);
+
+    const hBeforeTrim = pile.getHeight();
+    const e5 = pile.push({ label: 'Card 5' }, { xPct: 50, yPct: 50, rotDeg: 0 });
+    assert.equal(pile.items.length, 4, 'Visible pile must stay capped at maxVisible=4');
+    assert.equal(pile.getItems().length, 4);
+    assert.equal(pile.items.some((it) => it.uid === e1.uid), false, 'Oldest card must be trimmed');
+    assert.equal(pile.items[pile.items.length - 1].uid, e5.uid);
+    assert.ok(e5.zPx > hBeforeTrim, 'Stack base height must rise as 5th card lands over full cap');
+    assert.equal(pile.getHeight(), e5.zPx);
+
+    // Mutating returned getItems() snapshot must not mutate pile internals
+    const snap = pile.getItems();
+    snap[0].label = 'TAMPERED';
+    assert.notEqual(pile.items[0].label, 'TAMPERED');
+
+    pile.clear();
+    assert.equal(pile.items.length, 0);
+    assert.equal(pile.getItems().length, 0);
+    assert.equal(pile.getHeight(), 0);
+  });
+
+  it('treats renderInto(null) and attachDraggableCard(null) as safe Node 22 no-ops', () => {
+    const pile = cardStack3d.createPile({ maxVisible: 4 });
+    pile.push({ label: 'Safe' }, { xPct: 50, yPct: 50 });
+    assert.doesNotThrow(() => pile.renderInto(null));
+    assert.doesNotThrow(() => pile.renderInto(undefined));
+    const detach = cardStack3d.attachDraggableCard(null);
+    assert.equal(typeof detach, 'function');
+    assert.doesNotThrow(() => detach());
+  });
+});
+
+describe('models3d', () => {
+  it('renders valid cel-shaded inline SVG markup across all 8 3D renderers with zero external URLs', () => {
+    const svgOutputs = [
+      ['house', models3d.renderMonopolyHouse3D()],
+      ['house-custom', models3d.renderMonopolyHouse3D('#1D6FE0')],
+      ['hotel', models3d.renderMonopolyHotel3D()],
+      ['hotel-custom', models3d.renderMonopolyHotel3D('#7C3AED')],
+      ['pawn-idle', models3d.renderPawn3D('#D9362B', 'P1', false)],
+      ['pawn-active', models3d.renderPawn3D('#1F9D55', 'P2', true)],
+      ['cash-low', models3d.renderCashStack3D(100)],
+      ['cash-mid', models3d.renderCashStack3D(600)],
+      ['cash-std', models3d.renderCashStack3D(1500)],
+      ['cash-high', models3d.renderCashStack3D(2500)]
+    ];
+    for (const [name, svg] of svgOutputs) {
+      assert.match(svg, /^<svg\b[^>]*aria-hidden="true"/, `${name} must start with <svg>`);
+      assert.match(svg, /<\/svg>\s*$/, `${name} must close </svg>`);
+      assert.equal(/https?:\/\//i.test(svg), false, `${name} must not contain http(s)://`);
+      assert.equal(/url\s*\(/i.test(svg), false, `${name} must not contain url(`);
+    }
+
+    const terrains = ['wood', 'brick', 'sheep', 'wheat', 'ore', 'desert'];
+    const terrainSet = new Set();
+    const groupOutputs = [
+      ['settlement', models3d.renderCatanSettlement3D(10, 20, '#D9362B')],
+      ['city', models3d.renderCatanCity3D(30, 40, '#1D6FE0')],
+      ['robber', models3d.renderCatanRobber3D(50, 60)],
+      ['terrain-fallback', models3d.renderCatanTerrain3D('unknown', 0, 0)]
+    ];
+    for (const t of terrains) {
+      const markup = models3d.renderCatanTerrain3D(t, 25, 35);
+      terrainSet.add(markup);
+      groupOutputs.push([`terrain-${t}`, markup]);
+    }
+    assert.equal(terrainSet.size, terrains.length, 'Each of the 6 Catan terrains should render distinct markup');
+
+    for (const [name, g] of groupOutputs) {
+      assert.match(g, /^<g\b[^>]*transform="translate\(/, `${name} must start with <g transform>`);
+      assert.match(g, /<\/g>\s*$/, `${name} must close </g>`);
+      assert.equal(/https?:\/\//i.test(g), false, `${name} must not contain http(s)://`);
+      assert.equal(/url\s*\(/i.test(g), false, `${name} must not contain url(`);
+    }
+
+    // Unsafe color values must be sanitized out
+    const sanitized = models3d.renderMonopolyHouse3D('url(https://evil.example/x)');
+    assert.equal(/https?:\/\//i.test(sanitized), false);
+    assert.equal(/url\s*\(/i.test(sanitized), false);
+  });
+
+  it('clamps getDeckLayerCount to 0 for non-positive counts and 1..maxLayers for positive counts', () => {
+    assert.equal(models3d.getDeckLayerCount(0, 10), 0);
+    assert.equal(models3d.getDeckLayerCount(-5, 10), 0);
+    assert.equal(models3d.getDeckLayerCount(Number.NaN, 10), 0);
+    assert.equal(models3d.getDeckLayerCount(1, 10), 1);
+    assert.equal(models3d.getDeckLayerCount(5, 10), 1);
+    assert.equal(models3d.getDeckLayerCount(6, 10), 2);
+    assert.equal(models3d.getDeckLayerCount(25, 10), 5);
+    assert.equal(models3d.getDeckLayerCount(200, 10), 10);
+    assert.equal(models3d.getDeckLayerCount(200, 4), 4);
+    for (const n of [1, 3, 12, 37, 999]) {
+      const layers = models3d.getDeckLayerCount(n, 7);
+      assert.ok(Number.isInteger(layers));
+      assert.ok(layers >= 1 && layers <= 7);
+    }
   });
 });
 

@@ -241,6 +241,7 @@
 
 /* 2. Stage (Arena / 3D Card) */
 .game-truthordare .tod-stage {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -253,8 +254,18 @@
   box-sizing: border-box;
 }
 
+/* Persistent 3D Played-Card Stack Surface */
+.game-truthordare .tod-stack-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
 /* Spinning Bottle Arena — Warm Boteco Golden-Cream Wheel */
 .game-truthordare .tod-arena {
+  position: relative;
+  z-index: 2;
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
@@ -389,6 +400,8 @@
 
 /* Spotlight Banner */
 .game-truthordare .tod-spotlight {
+  position: relative;
+  z-index: 5;
   flex: 0 0 auto;
   width: 100%;
   max-width: 340px;
@@ -435,11 +448,27 @@
 
 /* 3D Flip Prompt Card — Capote Comic-Outlined Deck (preserve-3d preserved!) */
 .game-truthordare .tod-card-scene {
+  position: relative;
+  z-index: 4;
   width: min(92vw, 336px);
   height: min(44cqh, 290px);
   min-height: 210px;
   perspective: 1100px;
   flex-shrink: 0;
+}
+
+.game-truthordare .tod-card-scene.is-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.game-truthordare .tod-card-scene.is-draggable:active {
+  cursor: grabbing;
+}
+
+.game-truthordare .tod-stack-surface .cs3d-card {
+  max-width: 46px;
+  max-height: 62px;
 }
 
 .game-truthordare .tod-card-3d {
