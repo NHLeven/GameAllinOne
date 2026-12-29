@@ -1,6 +1,6 @@
 /* ==========================================================================
    Cờ Cá Ngựa (Ludo) — Scoped Styles (.game-ludo)
-   Artisanal Tabletop Studio
+   Bright Toy-Diorama Edition + Crisp Midnight-Azure Dark Mode
    ========================================================================== */
 
 .game-ludo {
@@ -34,24 +34,24 @@
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
   border-radius: 16px;
-  background: #DFC9A6;
+  background: #FFFFFF;
   box-shadow:
-    0 10px 26px rgba(34, 29, 24, 0.22),
-    0 2px 6px rgba(34, 29, 24, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  border: 2px solid #8D6A43;
+    0 10px 24px rgba(24, 62, 108, 0.16),
+    0 3px 0 #7AB6F5,
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 2px solid #93C5FD;
   overflow: hidden;
   display: block;
   touch-action: manipulation;
 }
 
 [data-theme="dark"] .game-ludo .ludo-board {
-  background: #3B2F24;
-  border-color: #6B5135;
+  background: #17243B;
+  border-color: #355885;
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.48),
-    0 2px 6px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 240, 210, 0.12);
+    0 12px 28px rgba(4, 10, 22, 0.55),
+    0 3px 0 #0D1829,
+    inset 0 1px 0 rgba(186, 230, 253, 0.12);
 }
 
 .game-ludo .ludo-svg {
@@ -83,7 +83,7 @@
 }
 
 .game-ludo .ludo-horse.is-hint .ludo-horse-ring {
-  stroke: #D7A84E;
+  stroke: #FFC229;
   stroke-width: 4;
   animation: ludo-hint-ring 0.8s ease-in-out infinite;
 }
@@ -159,16 +159,20 @@
   gap: 10px;
   padding: 6px 10px 6px 14px;
   border-radius: 16px;
-  background: var(--bg-surface, #FFFDF8);
-  border: 1.5px solid #D8C9B0;
-  box-shadow: 0 4px 14px rgba(34, 29, 24, 0.12);
+  background: #FFFFFF;
+  border: 1.5px solid #CBE4F8;
+  box-shadow:
+    0 4px 0 #B6D7F5,
+    0 8px 18px rgba(24, 62, 108, 0.14);
   box-sizing: border-box;
 }
 
 [data-theme="dark"] .game-ludo .ludo-dice-dock {
-  background: var(--bg-surface, #241E19);
-  border-color: #44372C;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  background: #17243B;
+  border-color: #35527A;
+  box-shadow:
+    0 4px 0 #0D1829,
+    0 8px 20px rgba(4, 10, 22, 0.45);
 }
 
 .game-ludo .ludo-dock-info {
@@ -191,13 +195,13 @@
   height: 11px;
   border-radius: 50%;
   flex: 0 0 auto;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 0 0 2px rgba(34, 29, 24, 0.14);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 0 0 2px rgba(35, 148, 247, 0.22);
 }
 
 .game-ludo .ludo-turn-name {
   font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-primary, #221D18);
+  font-weight: 800;
+  color: var(--text-primary, #172436);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -215,48 +219,52 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 1px 5px;
+  padding: 1.5px 6px;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 700;
-  color: #fff;
-  opacity: 0.78;
+  font-weight: 800;
+  color: #FFFFFF;
+  opacity: 0.82;
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .game-ludo .ludo-seat-chip.is-active {
   opacity: 1;
-  transform: scale(1.06);
-  box-shadow: 0 0 0 2px var(--bg-surface, #FFFDF8), 0 0 0 3.5px currentColor;
+  transform: scale(1.07);
+  box-shadow: 0 0 0 2px var(--bg-surface, #FFFFFF), 0 0 0 3.5px currentColor;
 }
 
 .game-ludo .ludo-dock-prompt {
   font-size: 12px;
-  color: var(--text-secondary, #6B5E50);
+  color: var(--text-secondary, #4D627A);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .game-ludo .ludo-dock-prompt.is-alert {
-  color: var(--accent-primary, #A63A2B);
-  font-weight: 700;
+  color: #EF4444;
+  font-weight: 800;
 }
 
-/* Tactile Ivory Die Button (56x56) */
+[data-theme="dark"] .game-ludo .ludo-dock-prompt.is-alert {
+  color: #FF7A5C;
+}
+
+/* Tactile Snow-White Toy Die Button (56x56) */
 .game-ludo .ludo-die-btn {
   flex: 0 0 56px;
   width: 56px;
   height: 56px;
   padding: 0;
   border-radius: 14px;
-  border: 2px solid #C8B493;
-  background: linear-gradient(155deg, #FFFDF9 0%, #F2E7D3 100%);
+  border: 2px solid #93C5FD;
+  background: linear-gradient(155deg, #FFFFFF 0%, #E6F3FF 100%);
   box-shadow:
-    0 4px 0 #BBA37E,
-    0 7px 14px rgba(34, 29, 24, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 4px 0 #7AB6F5,
+    0 7px 14px rgba(24, 62, 108, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -272,22 +280,22 @@
   opacity: 0.72;
   transform: translateY(1px);
   box-shadow:
-    0 2px 0 #BBA37E,
-    0 3px 8px rgba(34, 29, 24, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    0 2px 0 #7AB6F5,
+    0 3px 8px rgba(24, 62, 108, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .game-ludo .ludo-die-btn:not(:disabled):active {
   transform: translateY(3px);
   box-shadow:
-    0 1px 0 #BBA37E,
-    0 2px 5px rgba(34, 29, 24, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 1px 0 #7AB6F5,
+    0 2px 5px rgba(24, 62, 108, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .game-ludo .ludo-die-btn.is-ready {
-  border-color: var(--accent-brass, #B5842E);
-  animation: ludo-die-ready 1.4s ease-in-out infinite;
+  border-color: #FF8A2B;
+  animation: ludo-die-ready 1.35s ease-in-out infinite;
 }
 
 .game-ludo .ludo-die-btn.is-rolling .ludo-die-svg {
@@ -301,30 +309,60 @@
 }
 
 [data-theme="dark"] .game-ludo .ludo-die-btn {
-  border-color: #8A7455;
-  background: linear-gradient(155deg, #FBF6EC 0%, #E7D8BE 100%);
+  border-color: #60A5FA;
+  background: linear-gradient(155deg, #FFFFFF 0%, #DCEEFF 100%);
   box-shadow:
-    0 4px 0 #6A573D,
-    0 7px 18px rgba(0, 0, 0, 0.48),
+    0 4px 0 #2B4C7E,
+    0 7px 18px rgba(4, 10, 22, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="dark"] .game-ludo .ludo-die-btn:disabled {
+  box-shadow:
+    0 2px 0 #2B4C7E,
+    0 3px 10px rgba(4, 10, 22, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
+[data-theme="dark"] .game-ludo .ludo-die-btn:not(:disabled):active {
+  box-shadow:
+    0 1px 0 #2B4C7E,
+    0 2px 6px rgba(4, 10, 22, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
 [data-theme="dark"] .game-ludo .ludo-die-btn.is-ready {
-  border-color: var(--accent-brass, #D7A84E);
+  border-color: #FBBF24;
+  animation: ludo-die-ready-dark 1.35s ease-in-out infinite;
 }
 
 @keyframes ludo-die-ready {
   0%, 100% {
     box-shadow:
-      0 4px 0 #BBA37E,
-      0 0 0 0 rgba(181, 132, 46, 0.48),
-      0 7px 14px rgba(34, 29, 24, 0.2);
+      0 4px 0 #E0701B,
+      0 0 0 0 rgba(255, 138, 43, 0.46),
+      0 7px 14px rgba(24, 62, 108, 0.2);
   }
   50% {
     box-shadow:
-      0 4px 0 #BBA37E,
-      0 0 0 6px rgba(181, 132, 46, 0),
-      0 7px 14px rgba(34, 29, 24, 0.2);
+      0 4px 0 #E0701B,
+      0 0 0 6px rgba(255, 138, 43, 0),
+      0 7px 14px rgba(24, 62, 108, 0.2);
+  }
+}
+
+@keyframes ludo-die-ready-dark {
+  0%, 100% {
+    box-shadow:
+      0 4px 0 #B45309,
+      0 0 0 0 rgba(251, 191, 36, 0.5),
+      0 7px 18px rgba(4, 10, 22, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 4px 0 #B45309,
+      0 0 0 6px rgba(251, 191, 36, 0),
+      0 7px 18px rgba(4, 10, 22, 0.5);
   }
 }
 

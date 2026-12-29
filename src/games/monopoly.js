@@ -11,21 +11,21 @@ export const MonopolyEngine = (() => {
   const MAX_HOUSES = 4; // 4 = Khách sạn (Hotel)
 
   const SEAT_PALETTE = [
-    { key: 'red', name: 'Đỏ', short: 'Đ', color: '#B5422E', avatar: 'Đ' },
-    { key: 'jade', name: 'Ngọc', short: 'N', color: '#1E6B58', avatar: 'N' },
-    { key: 'gold', name: 'Vàng', short: 'V', color: '#B7832B', avatar: 'V' },
-    { key: 'blue', name: 'Lam', short: 'L', color: '#2F6494', avatar: 'L' }
+    { key: 'red', name: 'Đỏ', short: 'Đ', color: '#F24E8C', avatar: 'Đ' },
+    { key: 'jade', name: 'Ngọc', short: 'N', color: '#16B368', avatar: 'N' },
+    { key: 'gold', name: 'Vàng', short: 'V', color: '#FF8A2B', avatar: 'V' },
+    { key: 'blue', name: 'Lam', short: 'L', color: '#2394F7', avatar: 'L' }
   ];
 
   const AI_NAMES = ['Bác Ba', 'Cô Tư', 'Anh Năm'];
 
   const COLOR_GROUPS = {
-    g1: { id: 'g1', name: 'Tây Bắc', color: '#8D5A3B', tiles: [1, 3] },
-    g2: { id: 'g2', name: 'Miền Trung', color: '#2A7E78', tiles: [7, 9] },
-    g3: { id: 'g3', name: 'Cao Nguyên', color: '#C68B2C', tiles: [10, 11] },
-    g4: { id: 'g4', name: 'Biển Đảo', color: '#B5422E', tiles: [13, 15] },
-    g5: { id: 'g5', name: 'Sông Nước', color: '#2E7D5B', tiles: [19, 21] },
-    g6: { id: 'g6', name: 'Đô Thị', color: '#355C8C', tiles: [22, 23] }
+    g1: { id: 'g1', name: 'Tây Bắc', color: '#FF8A2B', tiles: [1, 3] },
+    g2: { id: 'g2', name: 'Miền Trung', color: '#14B8A6', tiles: [7, 9] },
+    g3: { id: 'g3', name: 'Cao Nguyên', color: '#F24E8C', tiles: [10, 11] },
+    g4: { id: 'g4', name: 'Biển Đảo', color: '#2394F7', tiles: [13, 15] },
+    g5: { id: 'g5', name: 'Sông Nước', color: '#16B368', tiles: [19, 21] },
+    g6: { id: 'g6', name: 'Đô Thị', color: '#FF5A5F', tiles: [22, 23] }
   };
 
   // 24-tile clockwise perimeter around a 7x7 grid (row/col 0-indexed)
@@ -945,6 +945,36 @@ export const monopolyGame = (() => {
     return `<div class="mono-die${rolling ? ' is-rolling' : ''}" aria-label="Xúc xắc ${face}">${cells}</div>`;
   }
 
+  function renderCenterOrnamentSvg() {
+    return `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="90" cy="96" r="68" fill="#FFFFFF" stroke="#93C5FD" stroke-width="5"/>
+      <circle cx="90" cy="96" r="56" fill="#EDF8FF" stroke="#CFE4F7" stroke-width="2" stroke-dasharray="6 5"/>
+      <circle cx="90" cy="40" r="4.5" fill="#FF5A5F"/>
+      <circle cx="132" cy="56" r="4.2" fill="#16B368"/>
+      <circle cx="146" cy="98" r="4.5" fill="#FFC229"/>
+      <circle cx="128" cy="138" r="4.2" fill="#F24E8C"/>
+      <circle cx="52" cy="138" r="4.2" fill="#2394F7"/>
+      <circle cx="34" cy="98" r="4.5" fill="#FF8A2B"/>
+      <circle cx="48" cy="56" r="4.2" fill="#FFC229"/>
+      <rect x="83" y="114" width="14" height="20" rx="3" fill="#9A5B2A"/>
+      <path d="M90 66L122 118H58L90 66Z" fill="#0D9655"/>
+      <path d="M90 48L116 92H64L90 48Z" fill="#16B368"/>
+      <path d="M90 32L108 66H72L90 32Z" fill="#22C97A"/>
+      <path d="M90 19L93.4 26.4L101.4 27.3L95.5 32.7L97.1 40.6L90 36.6L82.9 40.6L84.5 32.7L78.6 27.3L86.6 26.4L90 19Z" fill="#FFC229" stroke="#F59E0B" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="80" cy="60" r="3.4" fill="#FF5A5F"/>
+      <circle cx="101" cy="76" r="3.5" fill="#FFC229"/>
+      <circle cx="77" cy="90" r="3.6" fill="#2394F7"/>
+      <circle cx="103" cy="106" r="3.8" fill="#F24E8C"/>
+      <circle cx="88" cy="100" r="3.2" fill="#FFC229"/>
+      <rect x="57" y="118" width="19" height="16" rx="3.5" fill="#FF5A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="65" y="118" width="3" height="16" fill="#FFC229"/>
+      <rect x="104" y="120" width="18" height="14" rx="3.5" fill="#2394F7" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="111.5" y="120" width="3" height="14" fill="#FFFFFF"/>
+      <rect x="78" y="124" width="16" height="12" rx="3" fill="#FFC229" stroke="#FFFFFF" stroke-width="1.4"/>
+      <rect x="84.5" y="124" width="3" height="12" fill="#FF5A5F"/>
+    </svg>`;
+  }
+
   return {
     id: 'monopoly',
     name: 'Cờ Tỷ Phú',
@@ -953,16 +983,16 @@ export const monopolyGame = (() => {
     categories: ['family', 'strategy'],
     playersLabel: '1–4 người',
     durationLabel: '15–30 phút',
-    accentColor: '#2E7D5B',
+    accentColor: '#16B368',
     iconSvg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="8" y="10" width="38" height="44" rx="6" fill="#FCF9F3" stroke="#2E7D5B" stroke-width="2.5"/>
-      <rect x="11" y="13" width="32" height="10" rx="3" fill="#2E7D5B"/>
-      <path d="M18 35l9-7 9 7v11H18V35Z" fill="#DFB054" stroke="#8A5E1B" stroke-width="1.8" stroke-linejoin="round"/>
-      <rect x="24" y="38" width="6" height="8" rx="1" fill="#FCF9F3" stroke="#8A5E1B" stroke-width="1.2"/>
-      <rect x="33" y="32" width="23" height="23" rx="5" fill="#B5422E" stroke="#FCF9F3" stroke-width="2"/>
-      <circle cx="40" cy="39" r="2.2" fill="#FCF9F3"/>
-      <circle cx="49" cy="48" r="2.2" fill="#FCF9F3"/>
-      <circle cx="44.5" cy="43.5" r="2.2" fill="#FCF9F3"/>
+      <rect x="7" y="9" width="39" height="45" rx="7" fill="#FFFFFF" stroke="#16B368" stroke-width="2.5"/>
+      <rect x="10" y="12" width="33" height="11" rx="3.5" fill="#16B368"/>
+      <path d="M17 35l9.5-7.5L36 35v11H17V35Z" fill="#FFC229" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="23.5" y="38" width="6" height="8" rx="1.2" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+      <rect x="33" y="31" width="24" height="24" rx="6" fill="#FF5A5F" stroke="#FFFFFF" stroke-width="2.2"/>
+      <circle cx="40" cy="38" r="2.3" fill="#FFFFFF"/>
+      <circle cx="50" cy="48" r="2.3" fill="#FFFFFF"/>
+      <circle cx="45" cy="43" r="2.3" fill="#FFFFFF"/>
     </svg>`,
     rulesHtml: `
       <h3>Mục tiêu</h3>
@@ -1149,7 +1179,7 @@ export const monopolyGame = (() => {
               active: p.idx === state.turnIdx && state.phase !== 'over',
               alive: !p.bankrupt,
               thinking: p.idx === state.turnIdx && !p.isHuman && state.phase !== 'over',
-              stash: `💰 ${p.cash}đ · 🏠 ${propCount}`,
+              stash: `💵 ${p.cash}đ · 🏠 ${propCount}`,
               badge: p.bankrupt ? 'Phá sản' : (p.inJail ? 'Tù' : '')
             };
           })
@@ -1249,7 +1279,7 @@ export const monopolyGame = (() => {
         const canAct = isCurrentHuman() && ts.owner === state.turnIdx;
         const headerColor = def.group
           ? MonopolyEngine.COLOR_GROUPS[def.group].color
-          : (def.type === 'station' ? '#4F4236' : '#8B6946');
+          : (def.type === 'station' ? '#334155' : '#2394F7');
 
         let bodyHtml = '';
         if (def.type === 'property') {
@@ -1333,7 +1363,11 @@ export const monopolyGame = (() => {
       function renderCourtyard() {
         const cur = state.players[state.turnIdx];
         const maxR = state.config.maxRounds;
-        const roundLabel = maxR > 0 ? `V${Math.min(state.round, maxR)}/${maxR}` : `V${state.round}`;
+        const roundPillPrefix = maxR > 0 ? `VÒNG ${Math.min(state.round, maxR)}/${maxR}` : `VÒNG ${state.round}`;
+        const hasDiceRoll = Boolean(state.lastDice && Number.isFinite(state.lastDice.d1) && Number.isFinite(state.lastDice.d2));
+        const darkPillText = (isRolling || !hasDiceRoll)
+          ? `${roundPillPrefix} · CHỜ TUNG`
+          : `${roundPillPrefix} · ${state.lastDice.d1} + ${state.lastDice.d2} = ${state.lastDice.sum}`;
         const potBadge = state.parkingPot > 0 ? `<span class="mono-pot-pill">🅿 ${state.parkingPot}</span>` : '';
         const d = state.lastDice || { d1: 1, d2: 1, sum: 2 };
         const ev = state.lastEvent || { kind: 'info', title: '', text: '' };
@@ -1346,7 +1380,7 @@ export const monopolyGame = (() => {
         if (state.phase === 'over') {
           actionsHtml = '<button type="button" class="mono-btn mono-btn-jade" data-act="restart">Chơi lại</button>';
         } else if (!humanTurn) {
-          actionsHtml = `<span style="font-size:0.66rem;font-weight:700;color:var(--text-muted);">${isRolling ? 'Đang tung...' : `${esc(cur.name)} đang suy nghĩ...`}</span>`;
+          actionsHtml = `<span class="mono-wait-text">${isRolling ? 'Đang tung...' : `${esc(cur.name)} đang suy nghĩ...`}</span>`;
         } else if (state.phase === 'roll') {
           if (cur.inJail && cur.cash >= MonopolyEngine.BAIL_COST) {
             actionsHtml += `<button type="button" class="mono-btn mono-btn-brass" data-act="bail">Nộp ${MonopolyEngine.BAIL_COST}</button>`;
@@ -1367,12 +1401,13 @@ export const monopolyGame = (() => {
         }
 
         courtyardEl.innerHTML = `
+          <div class="mono-center-ornament" aria-hidden="true">${renderCenterOrnamentSvg()}</div>
           <div class="mono-court-head">
             <span class="mono-brand">Cờ Tỷ Phú</span>
-            <div class="mono-badges">
-              ${potBadge}
-              <span class="mono-round-pill">${roundLabel}</span>
-            </div>
+            <div class="mono-badges">${potBadge}</div>
+          </div>
+          <div class="mono-pill-row">
+            <span class="mono-dark-pill">${darkPillText}</span>
           </div>
           <div class="mono-dice-row">
             ${renderDieHtml(d.d1, isRolling)}
@@ -1451,7 +1486,7 @@ export const monopolyGame = (() => {
               {
                 label: isChance ? 'CƠ HỘI' : 'KHÍ VẬN',
                 sublabel: cardTitle,
-                color: isChance ? '#B7832B' : '#1E6B58',
+                color: isChance ? '#FF8A2B' : '#16B368',
                 icon: isChance ? '❓' : '🎁'
               },
               { from: 'top', action: 'flip' }

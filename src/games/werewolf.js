@@ -1160,7 +1160,7 @@ export const werewolfGame = (() => {
           : curtainOpen && p.id === activeActorId && (phase === 'role_reveal' || phase === 'night');
         const selfRole = isSelfRevealed ? (isRoom ? view?.myRole : p.role) : null;
 
-        let stash = !alive ? '💀 Bị loại' : isNight ? '🌙 Đang ngủ' : '🏮 Còn sống';
+        let stash = !alive ? 'Bị loại' : isNight ? 'Đang ngủ' : 'Còn sống';
         let badge = '';
 
         if (selfRole === 'witch') {

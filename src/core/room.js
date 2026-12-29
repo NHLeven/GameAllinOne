@@ -313,6 +313,13 @@ export const room = (() => {
           for (const fn of voiceStateListeners) {
             try { fn(env.from, payload); } catch { /* ignore */ }
           }
+          if (isHost) {
+            for (const [pid, conn] of peerConns.entries()) {
+              if (pid !== env.from && pid !== myId && conn && conn.open) {
+                try { conn.send(env); } catch { /* ignore */ }
+              }
+            }
+          }
           break;
         }
         default:

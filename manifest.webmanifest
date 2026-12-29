@@ -6,12 +6,12 @@
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F4EFE6",
-  "theme_color": "#F4EFE6",
+  "background_color": "#E6F3FF",
+  "theme_color": "#2394F7",
   "categories": ["games", "board", "entertainment"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='46' fill='%23B5422E'/%3E%3Crect x='15' y='15' width='162' height='162' rx='36' fill='none' stroke='%23FCF9F3' stroke-width='6' stroke-opacity='0.82'/%3E%3Ccircle cx='96' cy='93' r='54' fill='none' stroke='%23DFB054' stroke-width='4' stroke-opacity='0.45'/%3E%3Cpath d='M96 42c13.5 21 19.5 39 19.5 55.5S106.8 129 96 129s-19.5-15-19.5-31.5S82.5 63 96 42Z' fill='%23FCF9F3'/%3E%3Cpath d='M96 129c-19.5-1.5-39-12.6-46.5-34.5 15.6-1.5 31.8 6 46.5 24Z' fill='%23DFB054'/%3E%3Cpath d='M96 129c19.5-1.5 39-12.6 46.5-34.5-15.6-1.5-31.8 6-46.5 24Z' fill='%23DFB054'/%3E%3Cpath d='M54 139.5c13.5 9.6 27.6 14.4 42 14.4s28.5-4.8 42-14.4c-13.5-4.5-27.6-6.6-42-6.6s-28.5 2.1-42 6.6Z' fill='%231E6B58'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='46' fill='%23FF5A5F'/%3E%3Crect x='15' y='15' width='162' height='162' rx='36' fill='none' stroke='%23FFFFFF' stroke-width='6' stroke-opacity='0.88'/%3E%3Ccircle cx='96' cy='93' r='54' fill='none' stroke='%23FFC229' stroke-width='4.5' stroke-opacity='0.6'/%3E%3Cpath d='M96 42c13.5 21 19.5 39 19.5 55.5S106.8 129 96 129s-19.5-15-19.5-31.5S82.5 63 96 42Z' fill='%23FFFFFF'/%3E%3Cpath d='M96 129c-19.5-1.5-39-12.6-46.5-34.5 15.6-1.5 31.8 6 46.5 24Z' fill='%23FFC229'/%3E%3Cpath d='M96 129c19.5-1.5 39-12.6 46.5-34.5-15.6-1.5-31.8 6-46.5 24Z' fill='%23FFC229'/%3E%3Cpath d='M54 139.5c13.5 9.6 27.6 14.4 42 14.4s28.5-4.8 42-14.4c-13.5-4.5-27.6-6.6-42-6.6s-28.5 2.1-42 6.6Z' fill='%2316B368'/%3E%3C/svg%3E",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"

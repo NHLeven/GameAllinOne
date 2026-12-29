@@ -1,4 +1,4 @@
-/* Bầu Cua Tôm Cá — Scoped Đông Hồ & Tết Lacquer Styles */
+/* Bầu Cua Tôm Cá — Scoped Sunlit Festive Coral-Crimson, Gold & Snow-White Tile Styles */
 
 .game-baucua {
   width: 100%;
@@ -15,35 +15,41 @@
   -webkit-user-select: none;
   touch-action: manipulation;
 
-  --bc-lacquer-1: #932D20;
-  --bc-lacquer-2: #5C1A12;
-  --bc-rim: #D7A84E;
-  --bc-card-bg: #FFFDF8;
-  --bc-card-border: #D9CBB2;
-  --bc-die-bg: linear-gradient(155deg, #FFFBF0, #EFE1C4);
-  --bc-die-border: #A88454;
-  --bc-gold: #D49A28;
-  --bc-gold-glow: rgba(212, 154, 40, 0.34);
-  --bc-tray-bg: linear-gradient(145deg, #EFE1C8, #E2CFAF);
-  --bc-tray-border: #C4A97E;
-  --bc-win: #1F6B56;
-  --bc-loss: #B83B2A;
+  --bc-lacquer-1: #FF5E4D;
+  --bc-lacquer-2: #C82328;
+  --bc-rim: #FBBF24;
+  --bc-board-1: #FF7357;
+  --bc-board-2: #DC2F32;
+  --bc-board-lip: #9F1C22;
+  --bc-card-bg: #FFFFFF;
+  --bc-card-border: #D9E8F6;
+  --bc-die-bg: linear-gradient(155deg, #FFFFFF, #EDF4FC);
+  --bc-die-border: #B8CEE4;
+  --bc-gold: #F59E0B;
+  --bc-gold-glow: rgba(251, 191, 36, 0.45);
+  --bc-tray-bg: linear-gradient(145deg, #FFFDF5, #FFEFCC);
+  --bc-tray-border: #F59E0B;
+  --bc-win: #16B368;
+  --bc-loss: #EF4444;
 }
 
 [data-theme="dark"] .game-baucua {
-  --bc-lacquer-1: #7C261B;
-  --bc-lacquer-2: #44130D;
-  --bc-rim: #D7A84E;
-  --bc-card-bg: #261F1A;
-  --bc-card-border: #4A3D31;
-  --bc-die-bg: linear-gradient(155deg, #F6EEDB, #D8C59F);
-  --bc-die-border: #8A6B40;
-  --bc-gold: #E5B95C;
-  --bc-gold-glow: rgba(229, 185, 92, 0.32);
-  --bc-tray-bg: linear-gradient(145deg, #2E241C, #231B15);
-  --bc-tray-border: #4B3D30;
-  --bc-win: #48BA96;
-  --bc-loss: #E56A58;
+  --bc-lacquer-1: #A52A26;
+  --bc-lacquer-2: #5A1416;
+  --bc-rim: #FBBF24;
+  --bc-board-1: #7C2224;
+  --bc-board-2: #4A1317;
+  --bc-board-lip: #2B0A0D;
+  --bc-card-bg: #1B2940;
+  --bc-card-border: #3C5680;
+  --bc-die-bg: linear-gradient(155deg, #F8FBFF, #DDE8F5);
+  --bc-die-border: #7A95B8;
+  --bc-gold: #FBBF24;
+  --bc-gold-glow: rgba(251, 191, 36, 0.36);
+  --bc-tray-bg: linear-gradient(145deg, #21324F, #17243B);
+  --bc-tray-border: #3C5680;
+  --bc-win: #22C97A;
+  --bc-loss: #FF6B5C;
 }
 
 /* 1. Compact Shaker Tray */
@@ -59,10 +65,10 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 12px;
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--bc-tray-bg);
-  border: 1.5px solid var(--bc-tray-border);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 2px solid var(--bc-tray-border);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -82,12 +88,12 @@
   width: min(100%, 238px);
   height: clamp(82px, 19cqh, 112px);
   border-radius: 999px;
-  background: radial-gradient(ellipse at 50% 42%, var(--bc-lacquer-1), var(--bc-lacquer-2));
-  border: 3px solid var(--bc-rim);
+  background: radial-gradient(ellipse at 50% 38%, var(--bc-lacquer-1), var(--bc-lacquer-2));
+  border: 3.5px solid var(--bc-rim);
   box-shadow:
-    0 6px 14px rgba(34, 16, 10, 0.28),
-    inset 0 2px 10px rgba(0, 0, 0, 0.35),
-    inset 0 -1px 0 rgba(255, 232, 180, 0.35);
+    0 6px 16px rgba(23, 52, 92, 0.24),
+    inset 0 2px 10px rgba(92, 10, 12, 0.28),
+    inset 0 -1px 0 rgba(255, 242, 190, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -113,9 +119,9 @@
   background: var(--bc-die-bg);
   border: 2px solid var(--bc-die-border);
   box-shadow:
-    0 4px 8px rgba(18, 8, 4, 0.36),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -2px 0 rgba(120, 88, 48, 0.25);
+    0 4px 10px rgba(23, 52, 92, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(148, 178, 210, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -155,7 +161,7 @@
   transition:
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 360ms ease;
-  filter: drop-shadow(0 6px 10px rgba(20, 10, 6, 0.36));
+  filter: drop-shadow(0 6px 12px rgba(23, 52, 92, 0.3));
 }
 
 .game-baucua .bc-bowl svg {
@@ -182,14 +188,15 @@
 
 .game-baucua .bc-round-pill {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid var(--border-subtle);
   padding: 3px 9px;
   border-radius: 999px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-sm);
 }
 
 .game-baucua .bc-delta-pill {
@@ -197,8 +204,8 @@
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--text-secondary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
   padding: 2px 9px;
   border-radius: 10px;
   white-space: nowrap;
@@ -206,20 +213,20 @@
 }
 
 .game-baucua .bc-delta-pill.is-win {
-  color: #FFFDF8;
+  color: #FFFFFF;
   background: var(--bc-win);
   border-color: var(--bc-win);
 }
 
 .game-baucua .bc-delta-pill.is-loss {
-  color: #FFFDF8;
+  color: #FFFFFF;
   background: var(--bc-loss);
   border-color: var(--bc-loss);
 }
 
 .game-baucua .bc-tray-hint {
   font-size: 0.65rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
   line-height: 1.2;
   max-width: 100%;
@@ -228,17 +235,26 @@
   text-overflow: ellipsis;
 }
 
-/* 2. 3×2 Đông Hồ Mascot Board */
+/* 2. Sunlit Festive Coral-Crimson & Gold 3×2 Mascot Board */
 .game-baucua .bc-board {
   flex: 1 1 auto;
   min-height: 0;
   max-width: 440px;
   width: 100%;
   margin: 0 auto;
+  padding: clamp(7px, 1.4cqh, 11px);
+  border-radius: 22px;
+  background: linear-gradient(155deg, var(--bc-board-1) 0%, var(--bc-board-2) 100%);
+  border: 3px solid var(--bc-rim);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.32),
+    0 5px 0 var(--bc-board-lip),
+    0 12px 24px rgba(23, 52, 92, 0.22);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(6px, 1.5cqh, 10px);
+  gap: clamp(6px, 1.4cqh, 10px);
+  box-sizing: border-box;
 }
 
 .game-baucua .bc-card {
@@ -250,12 +266,20 @@
   align-items: center;
   justify-content: center;
   gap: clamp(2px, 0.7cqh, 4px);
-  padding: clamp(5px, 1.2cqh, 9px) 6px;
+  padding: clamp(5px, 1.1cqh, 9px) 6px;
   border-radius: 16px;
-  background: var(--face-soft, var(--bc-card-bg));
-  border: 2px solid color-mix(in srgb, var(--face-color) 32%, var(--bc-card-border));
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  color: var(--text-primary);
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FFFFFF 72%,
+    color-mix(in srgb, var(--face-color) 9%, #FFFFFF) 100%
+  );
+  border: 2.5px solid color-mix(in srgb, var(--face-color) 34%, #FFFFFF);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--face-color) 24%, #D9E6F2),
+    0 5px 12px rgba(92, 16, 20, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: #172436;
   cursor: pointer;
   touch-action: manipulation;
   overflow: hidden;
@@ -267,12 +291,15 @@
 
 [data-theme="dark"] .game-baucua .bc-card {
   background: var(--face-dark-soft, var(--bc-card-bg));
-  border-color: color-mix(in srgb, var(--face-color) 42%, var(--bc-card-border));
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 245, 225, 0.08);
+  border-color: color-mix(in srgb, var(--face-color) 48%, var(--bc-card-border));
+  box-shadow:
+    0 3px 0 rgba(8, 12, 22, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #F2F7FF;
 }
 
 .game-baucua .bc-card:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.95) translateY(2px);
 }
 
 .game-baucua .bc-card.is-pop {
@@ -281,20 +308,22 @@
 
 .game-baucua .bc-card.has-bet {
   border-color: var(--face-color);
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--face-color) 25%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--face-color) 30%, #FFFFFF),
+    0 4px 12px rgba(23, 52, 92, 0.22);
 }
 
 .game-baucua .bc-card.is-matched {
-  border-color: var(--bc-gold);
+  border-color: #FBBF24;
   box-shadow:
-    0 0 0 2px var(--bc-gold),
+    0 0 0 3px #FBBF24,
     0 0 18px var(--bc-gold-glow),
     var(--shadow-sm);
 }
 
 .game-baucua .bc-card:disabled {
   cursor: default;
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .game-baucua .bc-card-art {
@@ -312,20 +341,20 @@
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 2px 3px rgba(28, 18, 8, 0.16));
+  filter: drop-shadow(0 2px 4px rgba(23, 52, 92, 0.16));
 }
 
 .game-baucua .bc-card-label {
   font-family: var(--font-display);
   font-size: clamp(0.86rem, 3.6cqw, 1.02rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.1;
   color: var(--face-color);
   letter-spacing: 0.01em;
 }
 
 [data-theme="dark"] .game-baucua .bc-card-label {
-  color: color-mix(in srgb, var(--face-color) 72%, #FFF5E6);
+  color: color-mix(in srgb, var(--face-color) 72%, #FFFFFF);
 }
 
 /* Multiplier match badge (×1 / ×2 / ×3) */
@@ -337,14 +366,15 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #F0C44D, #C48A18);
-  color: #2B1A06;
+  background: linear-gradient(135deg, #FDE047, #F59E0B);
+  color: #172436;
   font-size: 0.72rem;
   font-weight: 800;
+  border: 1.5px solid #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(23, 52, 92, 0.25);
   z-index: 2;
   animation: bc-mult-in 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
 }
@@ -370,18 +400,18 @@
 .game-baucua .bc-chip-badge {
   padding: 1px 6px;
   border-radius: 999px;
-  color: #FFFDF8;
+  color: #FFFFFF;
   font-size: 0.66rem;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: 0.01em;
-  border: 1.5px solid #FFF8EB;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.26);
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 2px 5px rgba(23, 52, 92, 0.28);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-/* 3. Compact Chip & Action Dock */
+/* 3. Compact Bright Coin Chip & Action Dock */
 .game-baucua .bc-dock {
   flex: 0 0 auto;
   max-width: 440px;
@@ -401,29 +431,38 @@
 
 .game-baucua .bc-chip-btn {
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--bg-surface);
-  border: 1.5px solid var(--border-strong);
-  color: var(--text-primary);
+  border: 2px solid #2394F7;
+  color: #1475CE;
   font-family: var(--font-sans);
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 3px 0 rgba(35, 148, 247, 0.22), var(--shadow-sm);
   transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
   font-variant-numeric: tabular-nums;
 }
 
+[data-theme="dark"] .game-baucua .bc-chip-btn {
+  border-color: #4DA8FF;
+  color: #93CBFF;
+  box-shadow: 0 3px 0 rgba(4, 10, 22, 0.45);
+}
+
 .game-baucua .bc-chip-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.95) translateY(2px);
 }
 
 .game-baucua .bc-chip-btn.is-selected {
-  background: var(--accent-brass);
-  border-color: color-mix(in srgb, var(--accent-brass) 75%, #4A300A);
-  color: #241605;
-  box-shadow: 0 3px 10px rgba(181, 132, 46, 0.36);
+  background: linear-gradient(180deg, #FDE047, #F59E0B);
+  border-color: #FFFFFF;
+  color: #172436;
+  box-shadow:
+    0 3px 0 #C27006,
+    0 0 0 2px #F59E0B,
+    0 6px 12px rgba(245, 158, 11, 0.34);
 }
 
 .game-baucua .bc-chip-btn:disabled {
@@ -432,16 +471,23 @@
 }
 
 .game-baucua .bc-clear-btn {
-  color: var(--accent-primary);
-  border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-subtle));
+  color: #DC2626;
+  border-color: #FF6B4A;
+  box-shadow: 0 3px 0 rgba(255, 107, 74, 0.22), var(--shadow-sm);
+}
+
+[data-theme="dark"] .game-baucua .bc-clear-btn {
+  color: #FF9A85;
+  border-color: #FF7A5C;
 }
 
 .game-baucua .bc-topup-btn {
-  background: var(--accent-jade);
-  border-color: var(--accent-jade);
-  color: #FFFDF8;
+  background: linear-gradient(180deg, #22C97A, #16B368);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
   font-size: 0.78rem;
   padding: 0 4px;
+  box-shadow: 0 3px 0 #0F844C, var(--shadow-sm);
 }
 
 .game-baucua .bc-chip-btn[hidden] {
@@ -452,30 +498,34 @@
   width: 100%;
   min-height: 46px;
   border-radius: 14px;
-  border: 2px solid #F0CC7B;
-  background: linear-gradient(180deg, #C74430, #962A1B);
-  color: #FFFDF8;
+  border: 2.5px solid #FDE68A;
+  background: linear-gradient(180deg, #FF6B4A, #DC2626);
+  color: #FFFFFF;
   font-family: var(--font-display);
   font-size: 1.02rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.02em;
   box-shadow:
-    0 5px 14px rgba(140, 34, 20, 0.34),
-    inset 0 1px 0 rgba(255, 240, 210, 0.35);
+    0 4px 0 #9F1C22,
+    0 8px 18px rgba(220, 38, 38, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 120ms ease, filter 140ms ease, opacity 140ms ease;
 }
 
 .game-baucua .bc-cta-btn:not(.is-shake) {
-  background: linear-gradient(180deg, #278067, #195947);
-  border-color: #9DD6C3;
-  box-shadow: 0 5px 14px rgba(20, 82, 65, 0.32);
+  background: linear-gradient(180deg, #22C97A, #16B368);
+  border-color: #FFFFFF;
+  box-shadow:
+    0 4px 0 #0E7A48,
+    0 8px 18px rgba(22, 179, 104, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .game-baucua .bc-cta-btn:active:not(:disabled) {
-  transform: scale(0.97);
-  filter: brightness(0.96);
+  transform: scale(0.97) translateY(2px);
+  filter: brightness(0.97);
 }
 
 .game-baucua .bc-cta-btn:disabled {

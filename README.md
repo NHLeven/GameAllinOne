@@ -1,18 +1,18 @@
 # Hội Cờ Việt
 
-Trà quán trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh thám, dân gian và tụ họp** tối ưu cho điện thoại (mobile-first), nâng cấp toàn diện lên **góc nhìn thứ nhất (POV) với nhân vật người que ngồi quanh bàn đa giác đều N cạnh**, **quay đầu nhìn quanh bàn**, **xúc xắc & thả bài 3D**, **bầu không khí đêm Ma Sói** và **đàm thoại micro trực tiếp P2P** — giữ trọn phong cách thủ công *Giấy Dó & Gốm Men Ngọc* và chế độ tối *Đêm Hội Đèn Lồng*.
+Hội Cờ Việt là sảnh trò chơi trực tuyến miễn phí gồm **19 trò chơi bàn cờ, trinh thám, dân gian và tụ họp** tối ưu cho điện thoại (mobile-first), nâng cấp toàn diện lên **góc nhìn thứ nhất (POV) phong cách diorama tươi sáng** (nền trời xanh sáng, bàn nổi trắng tuyết, thẻ người chơi dải màu kèm số thứ tự, nút điều khiển zoom/camera bên hông), **nhân vật người que ngồi quanh bàn đa giác đều N cạnh**, **xúc xắc & thả bài 3D**, **bầu không khí đêm Ma Sói** và **đàm thoại micro trực tiếp P2P** — hỗ trợ cả chế độ tối xanh đêm sao gọn gàng.
 
 - **Chơi ngay trên GitHub Pages:** https://nhleven.github.io/GameAllinOne/
 
 ## 7 Nâng Cấp Bàn POV, 3D & Giọng Nói
 
-1. **Hình nhân người que ngồi bàn (`renderStickFigureSvg`):** 6 tạo hình Việt hóa (*Thư Sinh*, *Nữ Hiệp*, *Thám Tử*, *Kỳ Thủ*, *Lữ Khách*, *Trà Sư*) với mũ/phụ kiện đặc trưng, 7 biểu cảm (`idle`, `active`, `thinking`, `win`, `alert`, `speaking`, `sleeping`), thẻ bài cầm trên tay và hiệu ứng bóng mờ khi bị loại.
+1. **Hình nhân người que ngồi bàn (`renderStickFigureSvg`):** 6 tạo hình Việt hóa (*Thư Sinh*, *Nữ Hiệp*, *Thám Tử*, *Kỳ Thủ*, *Lữ Khách*, *Trà Sư*) với mũ/phụ kiện đặc trưng, bảng màu rực rỡ, 7 biểu cảm (`idle`, `active`, `thinking`, `win`, `alert`, `speaking`, `sleeping`), thẻ bài cầm trên tay và hiệu ứng bóng mờ khi bị loại.
 2. **Bàn đa giác đều N cạnh (`getTablePolygon`):** Tự động biến hình theo đúng số người chơi (`2..12`): bàn chữ nhật đối diện (2 người), tam giác, tứ giác, ngũ giác, lục giác, bát giác đến thập nhị giác đều — cạnh bạn ngồi luôn nằm ngang phía dưới.
-3. **Góc nhìn thứ nhất & quay đầu nhìn quanh (`getPovCameraTransform`):** Thanh panorama gọn nhẹ phía trên bàn cờ cho phép kéo ngang, trượt thanh góc nhìn (`-75°..+75°`) hoặc chạm trực tiếp vào từng người chơi để quay đầu nhìn sang đối thủ, kèm nút **`Nhìn bàn (0°)`** và đôi bàn tay người que ở tiền cảnh.
+3. **Góc nhìn diorama POV, quay đầu & zoom camera (`getPovCameraTransform`):** Thanh panorama phía trên hiển thị thẻ người chơi dải màu gắn số thứ tự cho phép kéo ngang, trượt thanh góc nhìn (`-75°..+75°`) hoặc chạm từng đối thủ để quay đầu. Thanh công cụ nổi bên trái (màn hình rộng: âm thanh, micro, biểu cảm, POV/2D) và cụm nút camera (`+`, `−`, `⟲`, `⌖`) giúp phóng to/thu nhỏ (`0.88–1.10`), ngó trái/phải (`-38°` / `+38°` / `0°`) và căn giữa tức thì — trên điện thoại dọc, cụm nút camera tự xếp gọn cạnh pill báo lượt để không che bàn cờ.
 4. **Cử chỉ bài xòe quạt cầm trên tay:** Các trò bài (*UNO*, *Mèo Nổ*) xòe bài theo cung cong cầm tay tự nhiên và tự nâng thẳng khi chọn/gợi ý.
-5. **Xúc xắc & thẻ bài 3D (`fx3d.js`):** Khối lập phương xúc xắc 6 mặt (ngà, đồng, Bầu Cua) lăn nảy bóng đổ thật và lá bài bay theo quỹ đạo 3D khi đánh/rút/lật bài, cô lập hoàn toàn trong lớp `pointer-events: none` nên không ảnh hưởng cảm ứng bàn cờ.
+5. **Xúc xắc & thẻ bài 3D (`fx3d.js`):** Khối lập phương xúc xắc 6 mặt trắng bóng chấm đỏ san hô (cùng xúc xắc đồng & Bầu Cua) lăn nảy bóng đổ thật và lá bài bay theo quỹ đạo 3D, cô lập hoàn toàn trong lớp `pointer-events: none` nên không ảnh hưởng cảm ứng bàn cờ.
 6. **Bầu không khí đêm Ma Sói, bình minh & căng thẳng:** Tự động tối dần khung cảnh thành trời đêm ánh trăng sao khi vào pha Đêm của *Ma Sói* (nhân vật nhắm mắt `zZz`), rạng đông vàng hồng ở pha Bình minh và viền đỏ ấm khi nguy hiểm tăng cao (*Mèo Nổ* / *Thợ Săn*).
-7. **Micro đàm thoại WebRTC P2P (`voice.js`):** Nút micro ngay trên thanh đầu bàn cờ hỗ trợ thoại trực tiếp qua PeerJS kèm phát hiện giọng nói (VAD) hiển thị sóng âm quanh đầu nhân vật người que đang nói; xử lý êm ái khi chưa cấp quyền hoặc không có micro.
+7. **Micro đàm thoại WebRTC P2P (`voice.js`):** Nút micro ngay trên thanh đầu bàn cờ và thanh tiện ích bên trái hỗ trợ thoại trực tiếp qua PeerJS kèm phát hiện giọng nói (VAD) và chuyển tiếp trạng thái nói qua host phòng, hiển thị sóng âm quanh đầu nhân vật đang nói.
 
 > Giữ nút chuyển nhanh **`POV` / `2D`** trên thanh đầu bàn cờ để đổi tức thì giữa góc nhìn POV và bàn phẳng 2D (tự động lưu lựa chọn).
 

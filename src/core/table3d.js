@@ -3,36 +3,36 @@ export const table3d = (() => {
     {
       id: 'scholar',
       name: 'Thư Sinh',
-      title: 'Áo dài men ngọc · Quạt giấy',
-      cloakColor: '#1E6B58',
-      accentColor: '#DFB054',
+      title: 'Áo dài ngọc bích · Quạt giấy',
+      cloakColor: '#16B368',
+      accentColor: '#FFC229',
       hairStyle: 'khannong',
       accessory: 'fan'
     },
     {
       id: 'heroine',
       name: 'Nữ Hiệp',
-      title: 'Áo đỏ son mài · Trâm đồng cổ',
-      cloakColor: '#B5422E',
-      accentColor: '#E5BE67',
+      title: 'Áo đỏ san hô · Trâm vàng',
+      cloakColor: '#FF5A5F',
+      accentColor: '#FFD166',
       hairStyle: 'bun',
       accessory: 'hairpin'
     },
     {
       id: 'detective',
       name: 'Thám Tử',
-      title: 'Áo khoác nâu · Mũ phớt & kính lúp',
-      cloakColor: '#6D442B',
-      accentColor: '#D7A84E',
+      title: 'Áo xanh trời · Mũ phớt & kính lúp',
+      cloakColor: '#2394F7',
+      accentColor: '#FFC229',
       hairStyle: 'fedora',
       accessory: 'magnifier'
     },
     {
       id: 'master',
       name: 'Kỳ Thủ',
-      title: 'Áo gấm vàng đồng · Râu bạc',
-      cloakColor: '#B7832B',
-      accentColor: '#7A2E20',
+      title: 'Áo cam rực rỡ · Râu bạc',
+      cloakColor: '#FF8A2B',
+      accentColor: '#FF5A5F',
       hairStyle: 'elder',
       accessory: 'beard'
     },
@@ -40,17 +40,17 @@ export const table3d = (() => {
       id: 'traveler',
       name: 'Lữ Khách',
       title: 'Khăn rằn · Nón lá cách điệu',
-      cloakColor: '#2E5E6E',
-      accentColor: '#E8CFA0',
+      cloakColor: '#14B8A6',
+      accentColor: '#FFE08A',
       hairStyle: 'nonla',
       accessory: 'scarf'
     },
     {
       id: 'tea_master',
       name: 'Trà Sư',
-      title: 'Áo nâu thiền · Tách trà sen',
-      cloakColor: '#5B4636',
-      accentColor: '#78A88D',
+      title: 'Áo hồng đào · Tách trà sen',
+      cloakColor: '#F24E8C',
+      accentColor: '#A7F3D0',
       hairStyle: 'topknot',
       accessory: 'teacup'
     }
@@ -88,26 +88,26 @@ export const table3d = (() => {
 
   const TILT_PROFILES = {
     // Classic tactile boards (gentle bottom-hinged tilt)
-    chess: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(138, 92, 50, 0.11)' },
-    xiangqi: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(165, 112, 56, 0.12)' },
-    checkers: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(122, 74, 42, 0.11)' },
-    reversi: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(30, 107, 88, 0.14)' },
-    ludo: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(183, 131, 43, 0.11)' },
-    oanquan: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(104, 76, 48, 0.12)' },
-    coganh: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(148, 96, 52, 0.11)' },
-    cohum: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(128, 66, 42, 0.12)' },
-    baucua: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(181, 66, 46, 0.11)' },
-    monopoly: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(46, 125, 91, 0.13)' },
-    catan: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(43, 118, 128, 0.13)' },
-    // Dense reading / card boards (flat plane inside carved 3D slab for 100% accurate native taps)
-    caro: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(168, 130, 74, 0.08)' },
-    uno: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(181, 66, 46, 0.08)' },
-    explodingkittens: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(186, 76, 40, 0.09)' },
-    codenames: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(46, 94, 110, 0.09)' },
-    werewolf: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(122, 46, 58, 0.10)' },
-    spyfall: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(43, 91, 108, 0.09)' },
-    truthordare: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(169, 70, 58, 0.08)' },
-    detective: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(109, 68, 43, 0.10)' }
+    chess: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(59, 130, 246, 0.08)' },
+    xiangqi: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(255, 138, 43, 0.09)' },
+    checkers: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(242, 78, 140, 0.08)' },
+    reversi: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(22, 179, 104, 0.11)' },
+    ludo: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(35, 148, 247, 0.10)' },
+    oanquan: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(245, 158, 11, 0.09)' },
+    coganh: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(20, 184, 166, 0.09)' },
+    cohum: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(255, 107, 74, 0.09)' },
+    baucua: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(255, 90, 95, 0.10)' },
+    monopoly: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(56, 189, 248, 0.11)' },
+    catan: { tiltDeg: 11, scale: 0.965, depthPx: 12, feltTint: 'rgba(14, 165, 233, 0.12)' },
+    // Dense reading / card boards (flat plane inside crisp 3D slab for 100% accurate native taps)
+    caro: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(56, 189, 248, 0.07)' },
+    uno: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(255, 107, 74, 0.07)' },
+    explodingkittens: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(255, 138, 43, 0.08)' },
+    codenames: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(35, 148, 247, 0.08)' },
+    werewolf: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(242, 78, 140, 0.07)' },
+    spyfall: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(20, 184, 166, 0.08)' },
+    truthordare: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(255, 90, 95, 0.07)' },
+    detective: { tiltDeg: 0, scale: 0.99, depthPx: 8, feltTint: 'rgba(245, 158, 11, 0.08)' }
   };
 
   const POLYGON_NAMES = {
@@ -143,7 +143,7 @@ export const table3d = (() => {
   function getGameTilt(gameId) {
     const profile = TILT_PROFILES[gameId];
     if (profile) return { ...profile };
-    return { tiltDeg: 14, scale: 0.96, depthPx: 12, feltTint: 'rgba(138, 92, 50, 0.10)' };
+    return { tiltDeg: 14, scale: 0.96, depthPx: 12, feltTint: 'rgba(56, 189, 248, 0.09)' };
   }
 
   function getTablePolygon(playerCount) {
@@ -249,7 +249,7 @@ export const table3d = (() => {
     const poly = getTablePolygon(playerCount);
     const accent = typeof accentColor === 'string' && accentColor.trim() ? accentColor.trim() : '#B7832B';
     const studs = poly.vertices.map(
-      (v) => `<circle cx="${v.x}" cy="${v.y}" r="2.6" fill="#DFB054" stroke="#5A3918" stroke-width="0.9"/>`
+      (v) => `<circle cx="${v.x}" cy="${v.y}" r="2.7" fill="#FFC229" stroke="#FFFFFF" stroke-width="1"/>`
     ).join('');
     const notches = poly.seats.map((seat) => {
       const dx = 100 - seat.edgeMidX;
@@ -261,17 +261,17 @@ export const table3d = (() => {
       const y1 = round1(seat.edgeMidY + ny * 1.5);
       const x2 = round1(seat.edgeMidX + nx * 8.5);
       const y2 = round1(seat.edgeMidY + ny * 8.5);
-      const stroke = seat.isMe ? '#DFB054' : accent;
-      const width = seat.isMe ? '2.4' : '1.6';
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" opacity="${seat.isMe ? '0.95' : '0.68'}"/>`;
+      const stroke = seat.isMe ? '#FF8A2B' : accent;
+      const width = seat.isMe ? '2.5' : '1.7';
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" opacity="${seat.isMe ? '0.96' : '0.78'}"/>`;
     }).join('');
 
     return `<svg viewBox="0 0 200 200" aria-hidden="true" data-sides="${poly.sides}">
-      <polygon points="${poly.svgPoints}" transform="translate(0, 7)" fill="#24150C" opacity="0.58"/>
-      <polygon points="${poly.svgPoints}" transform="translate(0, 3.5)" fill="#3B2517"/>
-      <polygon points="${poly.svgPoints}" fill="#593B27" stroke="#2D1B10" stroke-width="1.6"/>
-      <polygon points="${poly.innerPoints}" fill="#462D1E" stroke="${accent}" stroke-width="1.5" stroke-linejoin="round" opacity="0.92"/>
-      <polygon points="${poly.innerPoints}" fill="none" stroke="#F0D088" stroke-width="0.55" stroke-dasharray="3 4" opacity="0.45"/>
+      <polygon points="${poly.svgPoints}" transform="translate(0, 7)" fill="#7AAAD4" opacity="0.34"/>
+      <polygon points="${poly.svgPoints}" transform="translate(0, 3.5)" fill="#9BC4E6"/>
+      <polygon points="${poly.svgPoints}" fill="#FFFFFF" stroke="#B7DAFA" stroke-width="1.6"/>
+      <polygon points="${poly.innerPoints}" fill="#EFF7FF" stroke="${accent}" stroke-width="1.6" stroke-linejoin="round" opacity="0.95"/>
+      <polygon points="${poly.innerPoints}" fill="none" stroke="${accent}" stroke-width="0.65" stroke-dasharray="3 4" opacity="0.42"/>
       ${notches}
       ${studs}
     </svg>`;
@@ -505,7 +505,7 @@ export const table3d = (() => {
     ` : '';
 
     return `<svg viewBox="0 0 80 72" aria-hidden="true"${opacityAttr}>
-      <ellipse cx="40" cy="67.2" rx="26" ry="3.4" fill="rgba(24, 15, 9, 0.2)"/>
+      <ellipse cx="40" cy="67.2" rx="26" ry="3.4" fill="rgba(20, 62, 108, 0.14)"/>
       <g class="stick-body">
         <!-- Crisp stick torso & cloak accent -->
         <line x1="40" y1="41" x2="40" y2="63.5" stroke="${limbStroke}" stroke-width="4.4" stroke-linecap="round"/>

@@ -1,4 +1,4 @@
-/* Mèo Nổ — Scoped Vermilion & Warm Cream Tabletop Card Game Styles */
+/* Mèo Nổ — Scoped Bright Coral Diorama Tabletop & Crisp White Card Styles */
 
 .game-explodingkittens {
   width: 100%;
@@ -13,21 +13,32 @@
   -webkit-user-select: none;
   touch-action: manipulation;
 
-  --ek-felt-top: #7D3324;
-  --ek-felt-mid: #61261A;
-  --ek-felt-rim: #B7832B;
-  --ek-card-bg: #FCF9F3;
-  --ek-card-ink: #26201B;
-  --ek-shadow: rgba(24, 14, 10, 0.28);
+  --ek-felt-top: #FF8761;
+  --ek-felt-mid: #E04B36;
+  --ek-felt-rim: #FFFFFF;
+  --ek-felt-lip: #B63322;
+  --ek-card-bg: #FFFFFF;
+  --ek-card-ink: #172436;
+  --ek-tone-ring: #F59E0B;
+  --ek-shadow: rgba(23, 52, 92, 0.22);
 }
 
 [data-theme="dark"] .game-explodingkittens {
-  --ek-felt-top: #4B2018;
-  --ek-felt-mid: #2E130E;
-  --ek-felt-rim: #C99A44;
-  --ek-card-bg: #F6EFE2;
-  --ek-card-ink: #221B16;
-  --ek-shadow: rgba(0, 0, 0, 0.52);
+  --ek-felt-top: #5C2824;
+  --ek-felt-mid: #32161B;
+  --ek-felt-rim: #4C6382;
+  --ek-felt-lip: #1B0C10;
+  --ek-card-bg: #F5F9FF;
+  --ek-card-ink: #172436;
+  --ek-shadow: rgba(4, 10, 22, 0.56);
+}
+
+body.is-tense-atmosphere .game-explodingkittens {
+  --ek-felt-top: #962E28;
+  --ek-felt-mid: #4B1618;
+  --ek-felt-rim: #FF7A5C;
+  --ek-felt-lip: #2A0B0D;
+  --ek-shadow: rgba(8, 6, 12, 0.54);
 }
 
 .game-explodingkittens .ek-root {
@@ -50,9 +61,10 @@
   padding: 16px 20px;
   border-radius: var(--radius-md, 14px);
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: 0.9rem;
+  box-shadow: var(--shadow-sm);
 }
 
 /* 1. Opponents Strip */
@@ -79,7 +91,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--bg-surface);
   border: 1.5px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
@@ -87,9 +99,9 @@
 }
 
 .game-explodingkittens .ek-opp-pill.is-turn {
-  border-color: var(--accent-brass);
-  background: var(--bg-elevated);
-  box-shadow: 0 0 0 2px var(--accent-brass-soft);
+  border-color: #F59E0B;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28), var(--shadow-sm);
 }
 
 .game-explodingkittens .ek-opp-pill.is-dead {
@@ -103,6 +115,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--bg-elevated);
+  border: 1.5px solid var(--border-subtle);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -144,19 +157,31 @@
   justify-content: space-between;
   gap: clamp(8px, 1.8cqh, 14px);
   padding: clamp(10px, 2.2cqh, 16px) 12px clamp(8px, 1.8cqh, 12px);
-  border-radius: 22px;
-  border: 2px solid var(--ek-felt-rim);
+  border-radius: 24px;
+  border: 3px solid var(--ek-felt-rim);
   background:
-    radial-gradient(circle at 50% 42%, var(--ek-felt-top) 0%, var(--ek-felt-mid) 78%),
+    radial-gradient(circle at 50% 36%, var(--ek-felt-top) 0%, var(--ek-felt-mid) 80%),
     var(--ek-felt-mid);
-  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.25), var(--shadow-md);
+  box-shadow:
+    inset 0 2px 14px rgba(120, 28, 18, 0.2),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.3),
+    0 4px 0 var(--ek-felt-lip),
+    var(--shadow-md);
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
 }
 
 .game-explodingkittens .ek-table.is-danger-high {
-  border-color: #E05A40;
+  border-color: #FDE047;
+}
+
+body.is-tense-atmosphere .game-explodingkittens .ek-table {
+  border-color: #FF7A5C;
+  box-shadow:
+    inset 0 2px 18px rgba(0, 0, 0, 0.38),
+    0 0 24px rgba(255, 107, 74, 0.28),
+    var(--shadow-md);
 }
 
 /* Danger Gauge */
@@ -172,32 +197,33 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  color: #FCF9F3;
+  color: #FFFFFF;
   font-size: 0.78rem;
+  text-shadow: 0 1px 2px rgba(23, 36, 54, 0.28);
 }
 
 .game-explodingkittens .ek-danger-label strong {
   font-size: 0.92rem;
-  color: #FFD782;
+  color: #FEF08A;
 }
 
 .game-explodingkittens .ek-table.is-danger-high .ek-danger-label strong {
-  color: #FFAD99;
+  color: #FFF7AD;
 }
 
 .game-explodingkittens .ek-danger-meta {
   font-size: 0.7rem;
-  font-weight: 600;
-  color: rgba(252, 249, 243, 0.85);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
   white-space: nowrap;
 }
 
 .game-explodingkittens .ek-danger-track {
   width: 100%;
-  height: 10px;
+  height: 11px;
   border-radius: 999px;
-  background: rgba(16, 10, 8, 0.45);
-  border: 1px solid rgba(252, 249, 243, 0.2);
+  background: rgba(23, 36, 54, 0.34);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -209,15 +235,15 @@
 }
 
 .game-explodingkittens .ek-danger-fill.is-low {
-  background: linear-gradient(90deg, #2E9578, #57BA9E);
+  background: linear-gradient(90deg, #16B368, #4ADE80);
 }
 
 .game-explodingkittens .ek-danger-fill.is-med {
-  background: linear-gradient(90deg, #C78A1F, #E8B856);
+  background: linear-gradient(90deg, #F59E0B, #FDE047);
 }
 
 .game-explodingkittens .ek-danger-fill.is-high {
-  background: linear-gradient(90deg, #B53422, #EE6046);
+  background: linear-gradient(90deg, #EF4444, #FF8A2B);
 }
 
 /* Piles Row */
@@ -233,7 +259,7 @@
 
 .game-explodingkittens .ek-draw-deck {
   appearance: none;
-  border: 2.5px solid #DFB054;
+  border: 3px solid #FFFFFF;
   padding: 0;
   width: clamp(96px, 27vw, 118px);
   height: clamp(132px, 20cqh, 158px);
@@ -241,16 +267,16 @@
   background:
     repeating-linear-gradient(
       135deg,
-      #A43420 0px,
-      #A43420 8px,
-      #8E2A19 8px,
-      #8E2A19 16px
+      #FF5A5F 0px,
+      #FF5A5F 9px,
+      #FF8A2B 9px,
+      #FF8A2B 18px
     );
   box-shadow:
-    0 5px 0 #5C1A0E,
-    0 9px 0 rgba(252, 249, 243, 0.25),
-    0 14px 22px var(--ek-shadow);
-  color: #FCF9F3;
+    0 5px 0 #B63322,
+    0 9px 0 rgba(255, 255, 255, 0.72),
+    0 14px 24px var(--ek-shadow);
+  color: #FFFFFF;
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
@@ -261,17 +287,17 @@
 }
 
 .game-explodingkittens .ek-draw-deck:disabled {
-  opacity: 0.72;
+  opacity: 0.75;
   cursor: default;
 }
 
 .game-explodingkittens .ek-draw-deck.is-active:active {
   transform: translateY(3px);
-  box-shadow: 0 2px 0 #5C1A0E, 0 6px 12px var(--ek-shadow);
+  box-shadow: 0 2px 0 #B63322, 0 6px 12px var(--ek-shadow);
 }
 
 .game-explodingkittens .ek-draw-deck.is-active {
-  border-color: #FFE09A;
+  border-color: #FFFFFF;
 }
 
 .game-explodingkittens .ek-draw-deck.is-risky {
@@ -279,8 +305,8 @@
 }
 
 @keyframes ek-pulse-risk {
-  0%, 100% { box-shadow: 0 5px 0 #5C1A0E, 0 0 0 0 rgba(238, 96, 70, 0.45), 0 14px 22px var(--ek-shadow); }
-  50% { box-shadow: 0 5px 0 #5C1A0E, 0 0 0 7px rgba(238, 96, 70, 0), 0 14px 22px var(--ek-shadow); }
+  0%, 100% { box-shadow: 0 5px 0 #B63322, 0 0 0 0 rgba(253, 224, 71, 0.65), 0 14px 22px var(--ek-shadow); }
+  50% { box-shadow: 0 5px 0 #B63322, 0 0 0 8px rgba(253, 224, 71, 0), 0 14px 22px var(--ek-shadow); }
 }
 
 .game-explodingkittens .ek-deck-stack {
@@ -290,9 +316,9 @@
   gap: 6px;
   padding: 10px 6px;
   border-radius: 12px;
-  background: rgba(34, 16, 12, 0.48);
+  background: rgba(23, 36, 54, 0.62);
   width: 84%;
-  border: 1px solid rgba(255, 224, 154, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
 }
 
 .game-explodingkittens .ek-deck-icon {
@@ -304,14 +330,14 @@
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #FFE8B5;
+  color: #FEF08A;
 }
 
 .game-explodingkittens .ek-deck-num {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #FCF9F3;
-  background: rgba(0, 0, 0, 0.35);
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.2);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -329,10 +355,11 @@
   width: 100%;
   height: 100%;
   border-radius: 16px;
-  border: 2px dashed rgba(252, 249, 243, 0.35);
-  color: rgba(252, 249, 243, 0.65);
+  border: 2.5px dashed rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.92);
   font-size: 0.76rem;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -345,8 +372,9 @@
   width: 100%;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(20, 10, 8, 0.42);
-  color: #FAF2E6;
+  background: rgba(23, 36, 54, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #FFFFFF;
   font-size: 0.74rem;
   font-weight: 600;
   text-align: center;
@@ -369,10 +397,10 @@
 
 .game-explodingkittens .ek-nope-btn {
   appearance: none;
-  border: 2px solid #FFE09A;
-  background: var(--accent-primary);
-  color: #FCF9F3;
-  border-radius: 12px;
+  border: 2.5px solid #FFFFFF;
+  background: linear-gradient(180deg, #FF6B4A, #EF4444);
+  color: #FFFFFF;
+  border-radius: 13px;
   min-height: 44px;
   padding: 6px 14px;
   font-size: 0.8rem;
@@ -380,7 +408,7 @@
   width: 100%;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 0 #B91C1C, var(--shadow-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -392,12 +420,12 @@
   min-width: 0;
   min-height: 36px;
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid var(--border-subtle);
   color: var(--text-primary);
   font-size: 0.76rem;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -405,11 +433,25 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-shadow: var(--shadow-sm);
 }
 
 .game-explodingkittens .ek-pair-hint {
-  border-color: var(--accent-brass);
-  background: var(--accent-brass-soft);
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  color: #92400E;
+}
+
+[data-theme="dark"] .game-explodingkittens .ek-pair-hint {
+  border-color: #FBBF24;
+  background: rgba(251, 191, 36, 0.16);
+  color: #FDE68A;
+}
+
+body.is-tense-atmosphere .game-explodingkittens .ek-turn-note {
+  background: rgba(23, 36, 54, 0.88);
+  border-color: rgba(255, 122, 92, 0.55);
+  color: #FFFFFF;
 }
 
 .game-explodingkittens .ek-mini-btn {
@@ -417,19 +459,30 @@
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  border: 2px solid #2394F7;
   background: var(--bg-surface);
-  color: var(--text-primary);
+  color: #1475CE;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .game-explodingkittens .ek-mini-btn {
+  border-color: #4DA8FF;
+  color: #82C4FF;
 }
 
 .game-explodingkittens .ek-mini-btn.is-teal {
-  border-color: var(--accent-jade);
-  color: var(--accent-jade);
+  border-color: #16B368;
+  color: #0F9456;
+}
+
+[data-theme="dark"] .game-explodingkittens .ek-mini-btn.is-teal {
+  border-color: #22C97A;
+  color: #6EE7B7;
 }
 
 /* 4. Hand Dock & Cards — True Held-in-Hand Fanned Card Arc */
@@ -477,7 +530,7 @@
   padding: 18px 14px;
   border-radius: 14px;
   background: var(--bg-surface);
-  border: 1.5px dashed var(--accent-primary);
+  border: 2px dashed #FF6B4A;
   color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 700;
@@ -489,12 +542,14 @@
   flex: 0 0 auto;
   width: 74px;
   height: 106px;
-  padding: 5px 4px 6px;
-  border-radius: 12px;
+  padding: 6px 5px 7px;
+  border-radius: 13px;
   background: var(--ek-card-bg);
   color: var(--ek-card-ink);
-  border: 2.5px solid #B7832B;
-  box-shadow: 0 4px 10px var(--ek-shadow);
+  border: 3px solid #FFFFFF;
+  box-shadow:
+    inset 0 0 0 2px var(--ek-tone-ring),
+    0 5px 12px var(--ek-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -515,9 +570,9 @@
 .game-explodingkittens .ek-card.is-pile {
   width: 100%;
   height: 100%;
-  border-width: 3px;
+  border-width: 3.5px;
   border-radius: 16px;
-  padding: 8px 6px 10px;
+  padding: 9px 7px 11px;
   cursor: default;
 }
 
@@ -528,24 +583,27 @@
 }
 
 .game-explodingkittens .ek-card.is-tone-bomb {
-  background: #2C211C;
-  color: #FCF9F3;
-  border-color: #DD604A;
+  background: #1B2432;
+  color: #FFFFFF;
+  --ek-tone-ring: #FF5A5F;
 }
 
-.game-explodingkittens .ek-card.is-tone-jade { border-color: #1E6B58; background: #EAF6F2; }
-.game-explodingkittens .ek-card.is-tone-vermilion { border-color: #C84B28; background: #FDF0EC; }
-.game-explodingkittens .ek-card.is-tone-slate { border-color: #3F5C7A; background: #EFF4F8; }
-.game-explodingkittens .ek-card.is-tone-teal { border-color: #217A70; background: #E9F6F4; }
-.game-explodingkittens .ek-card.is-tone-brass { border-color: #B7832B; background: #FCF6E8; }
-.game-explodingkittens .ek-card.is-tone-terracotta { border-color: #A9463A; background: #FAEFEA; }
-.game-explodingkittens .ek-card.is-tone-ink { border-color: #2B241F; background: #ECE6DE; }
-.game-explodingkittens .ek-card.is-tone-cat { border-color: #9C7A4D; background: #FCF9F2; }
+.game-explodingkittens .ek-card.is-tone-jade { --ek-tone-ring: #16B368; background: #E9FBF2; }
+.game-explodingkittens .ek-card.is-tone-vermilion { --ek-tone-ring: #FF6B4A; background: #FFF1EC; }
+.game-explodingkittens .ek-card.is-tone-slate { --ek-tone-ring: #2394F7; background: #EAF5FF; }
+.game-explodingkittens .ek-card.is-tone-teal { --ek-tone-ring: #14B8A6; background: #E6FAF7; }
+.game-explodingkittens .ek-card.is-tone-brass { --ek-tone-ring: #F59E0B; background: #FFF9E6; }
+.game-explodingkittens .ek-card.is-tone-terracotta { --ek-tone-ring: #F24E8C; background: #FFF0F6; }
+.game-explodingkittens .ek-card.is-tone-ink { --ek-tone-ring: #1B2432; background: #EEF3F9; }
+.game-explodingkittens .ek-card.is-tone-cat { --ek-tone-ring: #FF8A2B; background: #FFF6EB; }
 
 .game-explodingkittens .ek-hand-card:not(:disabled):not(.is-dim):hover,
 .game-explodingkittens .ek-hand-card:focus-visible {
   transform: translateY(-16px) rotate(0deg) scale(1.06);
-  box-shadow: 0 12px 22px var(--ek-shadow), 0 0 0 2px #FCF9F3;
+  box-shadow:
+    inset 0 0 0 2px var(--ek-tone-ring),
+    0 14px 24px var(--ek-shadow),
+    0 0 0 2px #FFFFFF;
   z-index: 30 !important;
   outline: none;
 }
@@ -557,26 +615,32 @@
 
 .game-explodingkittens .ek-card.is-selected {
   transform: translateY(-17px) rotate(0deg) scale(1.07);
-  border-color: #B5422E;
-  box-shadow: 0 0 0 3px rgba(181, 66, 46, 0.35), 0 12px 20px var(--ek-shadow);
+  border-color: #FF6B4A;
+  box-shadow:
+    0 0 0 3px rgba(255, 107, 74, 0.36),
+    0 12px 22px var(--ek-shadow);
   z-index: 32 !important;
 }
 
 .game-explodingkittens .ek-card.is-match {
   transform: translateY(-14px) rotate(0deg) scale(1.04);
-  border-color: #DFB054;
-  box-shadow: 0 0 0 3px rgba(223, 176, 84, 0.58), 0 10px 18px var(--ek-shadow);
+  border-color: #F59E0B;
+  box-shadow:
+    0 0 0 3px rgba(245, 158, 11, 0.52),
+    0 10px 18px var(--ek-shadow);
   z-index: 28 !important;
 }
 
 .game-explodingkittens .ek-card.is-hint {
   transform: translateY(-16px) rotate(0deg) scale(1.06);
-  box-shadow: 0 0 0 3px #3AA084, 0 12px 20px var(--ek-shadow);
+  box-shadow:
+    0 0 0 3px #16B368,
+    0 12px 22px var(--ek-shadow);
   z-index: 30 !important;
 }
 
 .game-explodingkittens .ek-card.is-dim {
-  opacity: 0.6;
+  opacity: 0.62;
 }
 
 .game-explodingkittens .ek-hand-card.is-dim {
@@ -602,11 +666,19 @@
 .game-explodingkittens .ek-card-badge {
   font-size: 0.6rem;
   font-weight: 800;
-  color: #FCF9F3;
-  background: #8E6837;
+  color: #FFFFFF;
+  background: var(--ek-tone-ring);
   border-radius: 999px;
-  padding: 1px 5px;
+  padding: 1px 6px;
 }
+
+.game-explodingkittens .ek-card.is-tone-jade .ek-card-badge { background: #0F7A48; }
+.game-explodingkittens .ek-card.is-tone-vermilion .ek-card-badge { background: #C83226; }
+.game-explodingkittens .ek-card.is-tone-slate .ek-card-badge { background: #1475CE; }
+.game-explodingkittens .ek-card.is-tone-teal .ek-card-badge { background: #0F766E; }
+.game-explodingkittens .ek-card.is-tone-brass .ek-card-badge { background: #B45309; }
+.game-explodingkittens .ek-card.is-tone-terracotta .ek-card-badge { background: #BE185D; }
+.game-explodingkittens .ek-card.is-tone-cat .ek-card-badge { background: #C2410C; }
 
 .game-explodingkittens .ek-card-art {
   width: 100%;
@@ -645,8 +717,8 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(24, 16, 12, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(23, 36, 54, 0.66);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -658,9 +730,9 @@
 .game-explodingkittens .ek-curtain-card {
   width: 100%;
   max-width: 340px;
-  border-radius: 20px;
+  border-radius: 22px;
   background: var(--bg-surface);
-  border: 2px solid var(--border-strong);
+  border: 2px solid var(--border-subtle);
   box-shadow: var(--shadow-lg);
   padding: 18px 16px;
   display: flex;
@@ -691,8 +763,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--accent-brass-soft);
-  border: 2px solid var(--accent-brass);
+  background: rgba(245, 158, 11, 0.16);
+  border: 2.5px solid #F59E0B;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -719,7 +791,7 @@
 }
 
 .game-explodingkittens .ek-peek-item.is-bomb {
-  background: rgba(200, 75, 40, 0.16);
+  background: rgba(255, 90, 95, 0.18);
 }
 
 .game-explodingkittens .ek-peek-pos {
@@ -759,18 +831,18 @@
 }
 
 .game-explodingkittens .ek-depth-btn.is-danger {
-  border-color: var(--accent-primary);
-  background: var(--accent-primary-soft);
+  border-color: #FF6B4A;
+  background: rgba(255, 107, 74, 0.12);
 }
 
 .game-explodingkittens .ek-depth-btn.is-safe {
-  border-color: var(--accent-jade);
-  background: var(--accent-jade-soft);
+  border-color: #16B368;
+  background: rgba(22, 179, 104, 0.12);
 }
 
 .game-explodingkittens .ek-depth-btn.is-brass {
-  border-color: var(--accent-brass);
-  background: var(--accent-brass-soft);
+  border-color: #F59E0B;
+  background: rgba(245, 158, 11, 0.14);
 }
 
 .game-explodingkittens .ek-target-list {
@@ -825,7 +897,8 @@
 }
 
 .game-explodingkittens .ek-modal-btn.is-primary {
-  border-color: var(--accent-primary);
-  background: var(--accent-primary);
-  color: #FCF9F3;
+  border-color: #FF6B4A;
+  background: linear-gradient(180deg, #FF7F5C, #FF5A45);
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #C93A28;
 }

@@ -43,7 +43,7 @@
   width: 40px;
   height: 12px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(16, 10, 5, 0.5) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(20, 62, 108, 0.36) 0%, transparent 72%);
   transform: scale(0.95);
   animation: fx3d-die-shadow-bounce 780ms cubic-bezier(0.24, 0.82, 0.34, 1) var(--fx-delay, 0ms) both;
 }
@@ -67,7 +67,7 @@
 .fx3d-face {
   position: absolute;
   inset: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   backface-visibility: hidden;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -76,18 +76,18 @@
   justify-items: center;
   padding: 6px;
   box-sizing: border-box;
-  border: 1.5px solid rgba(74, 50, 34, 0.32);
-  box-shadow: inset 0 1px 4px rgba(255, 250, 238, 0.65), inset 0 -2px 5px rgba(56, 36, 20, 0.2);
+  border: 1.5px solid rgba(116, 162, 206, 0.48);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.92), inset 0 -2px 5px rgba(84, 134, 184, 0.22);
 }
 
 .fx3d-face.is-ivory {
-  background: linear-gradient(145deg, #FFFDF7 0%, #EFE4CF 100%);
+  background: linear-gradient(145deg, #FFFFFF 0%, #EAF5FF 100%);
 }
 
 .fx3d-face.is-brass {
-  background: linear-gradient(145deg, #F0CB78 0%, #B7832B 100%);
-  border-color: rgba(88, 56, 18, 0.55);
-  box-shadow: inset 0 1px 3px rgba(255, 246, 214, 0.75), inset 0 -2px 5px rgba(68, 42, 10, 0.35);
+  background: linear-gradient(145deg, #FFE07D 0%, #F59E0B 100%);
+  border-color: rgba(180, 108, 8, 0.52);
+  box-shadow: inset 0 2px 4px rgba(255, 250, 224, 0.85), inset 0 -2px 5px rgba(146, 82, 0, 0.28);
 }
 
 .fx3d-face.is-baucua {
@@ -97,7 +97,7 @@
   justify-content: center;
   gap: 1px;
   padding: 4px;
-  border-color: rgba(96, 66, 40, 0.4);
+  border-color: rgba(116, 162, 206, 0.46);
 }
 
 .fx3d-baucua-icon {
@@ -109,7 +109,7 @@
   font-size: 0.54rem;
   font-weight: 800;
   line-height: 1;
-  color: #3A2618;
+  color: #172436;
   letter-spacing: 0.02em;
 }
 
@@ -124,12 +124,13 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2C211A;
-  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.45);
+  background: #1B2432;
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.35);
 }
 
 .fx3d-pip.is-red {
-  background: #B53528;
+  background: #FF4D4F;
+  box-shadow: inset 0 1px 1.5px rgba(140, 18, 22, 0.3);
 }
 
 .fx3d-pip.is-ace {
@@ -229,7 +230,7 @@
   position: absolute;
   inset: 8px 6px -6px;
   border-radius: 10px;
-  background: rgba(14, 9, 5, 0.34);
+  background: rgba(20, 62, 108, 0.28);
   filter: blur(8px);
   transform: translateZ(-20px);
 }
@@ -251,8 +252,8 @@
   inset: 0;
   border-radius: 10px;
   backface-visibility: hidden;
-  border: 2px solid #FCF9F3;
-  box-shadow: 0 6px 18px rgba(18, 10, 5, 0.36);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 6px 18px rgba(20, 62, 108, 0.26);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -260,8 +261,8 @@
 }
 
 .fx3d-card-front {
-  background: linear-gradient(155deg, var(--fx-card-color, #B5422E) 0%, color-mix(in srgb, var(--fx-card-color, #B5422E) 76%, #1B120C) 100%);
-  color: #FCF9F3;
+  background: linear-gradient(155deg, var(--fx-card-color, #FF6B4A) 0%, color-mix(in srgb, var(--fx-card-color, #FF6B4A) 78%, #172436) 100%);
+  color: #FFFFFF;
   padding: 6px;
 }
 
@@ -269,7 +270,7 @@
   width: 100%;
   height: 100%;
   border-radius: 6px;
-  border: 1.4px solid rgba(255, 248, 232, 0.56);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -288,8 +289,8 @@
   font-size: 0.72rem;
   font-weight: 800;
   line-height: 1.12;
-  color: #FFFDF8;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
   word-break: break-word;
 }
 
@@ -297,12 +298,12 @@
   font-size: 0.58rem;
   font-weight: 600;
   line-height: 1.1;
-  color: rgba(255, 249, 235, 0.88);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .fx3d-card-back {
   transform: rotateY(180deg);
-  background: linear-gradient(150deg, #2D221B 0%, #1C140F 100%);
+  background: linear-gradient(150deg, #1E3A5F 0%, #0F2138 100%);
   padding: 6px;
 }
 
@@ -310,10 +311,10 @@
   width: 100%;
   height: 100%;
   border-radius: 6px;
-  border: 1.5px solid rgba(223, 176, 84, 0.72);
+  border: 1.5px solid rgba(255, 194, 41, 0.78);
   background: repeating-linear-gradient(
     45deg,
-    rgba(223, 176, 84, 0.08) 0 5px,
+    rgba(255, 194, 41, 0.1) 0 5px,
     transparent 5px 10px
   );
   display: flex;
@@ -323,7 +324,7 @@
 
 .fx3d-card-back-seal {
   font-size: 1.45rem;
-  color: #DFB054;
+  color: #FFC229;
 }
 
 @keyframes fx3d-card-arc {

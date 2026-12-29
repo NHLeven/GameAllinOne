@@ -1,38 +1,45 @@
-/* Trà Quán Lạc Việt — Artisanal Vietnamese Design Tokens */
+/* Hội Cờ Việt — Cheerful Toy-Diorama Design Tokens */
 
 :root {
   color-scheme: light;
 
-  /* Light Theme: "Giấy Dó & Gốm Men Ngọc" */
-  --bg-canvas: #F4EFE6;
-  --bg-surface: #FCF9F3;
-  --bg-elevated: #ECE3D3;
-  --bg-sunken: #E4D8C4;
-  --border-subtle: #DFD3BF;
-  --border-strong: #C9B79C;
+  /* Light Theme: Bright Sky & Snow-White Diorama */
+  --bg-canvas: #E6F3FF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F8FF;
+  --bg-sunken: #D9ECFF;
+  --border-subtle: #CBE2F7;
+  --border-strong: #A6CBEB;
 
-  --text-primary: #26201B;
-  --text-secondary: #685C50;
-  --text-muted: #8B7C6B;
-  --text-on-accent: #FCF9F3;
+  --text-primary: #172436;
+  --text-secondary: #4D627A;
+  --text-muted: #7288A1;
+  --text-on-accent: #FFFFFF;
 
-  --accent-primary: #B5422E;
-  --accent-primary-hover: #9B3624;
-  --accent-primary-soft: rgba(181, 66, 46, 0.11);
+  --accent-primary: #FF6B4A;
+  --accent-primary-hover: #EB5737;
+  --accent-primary-soft: rgba(255, 107, 74, 0.14);
 
-  --accent-jade: #1E6B58;
-  --accent-jade-hover: #175647;
-  --accent-jade-soft: rgba(30, 107, 88, 0.12);
+  --accent-jade: #16B368;
+  --accent-jade-hover: #119958;
+  --accent-jade-soft: rgba(22, 179, 104, 0.14);
 
-  --accent-brass: #B7832B;
-  --accent-brass-soft: rgba(183, 131, 43, 0.15);
+  --accent-brass: #F59E0B;
+  --accent-brass-soft: rgba(245, 158, 11, 0.16);
 
-  --backdrop-color: rgba(38, 32, 27, 0.46);
-  --shadow-sm: 0 1px 2px rgba(38, 32, 27, 0.06), 0 1px 1px rgba(38, 32, 27, 0.04);
-  --shadow-md: 0 6px 18px rgba(38, 32, 27, 0.09), 0 2px 6px rgba(38, 32, 27, 0.05);
-  --shadow-lg: 0 -6px 32px rgba(38, 32, 27, 0.16), 0 -1px 4px rgba(38, 32, 27, 0.08);
-  --shadow-card-hover: 0 10px 24px rgba(38, 32, 27, 0.11), 0 2px 6px rgba(38, 32, 27, 0.06);
-  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  --accent-sky: #2394F7;
+  --accent-sky-hover: #1580DF;
+  --accent-sky-soft: rgba(35, 148, 247, 0.14);
+  --accent-pink: #F24E8C;
+  --accent-orange: #FF8A2B;
+  --navy-pill: #1B2432;
+
+  --backdrop-color: rgba(23, 52, 92, 0.42);
+  --shadow-sm: 0 2px 6px rgba(23, 52, 92, 0.08), 0 1px 2px rgba(23, 52, 92, 0.05);
+  --shadow-md: 0 8px 22px rgba(23, 52, 92, 0.12), 0 2px 6px rgba(23, 52, 92, 0.06);
+  --shadow-lg: 0 -8px 34px rgba(23, 52, 92, 0.18), 0 -1px 4px rgba(23, 52, 92, 0.08);
+  --shadow-card-hover: 0 12px 26px rgba(23, 52, 92, 0.14), 0 3px 8px rgba(23, 52, 92, 0.07);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
   /* Typography */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
@@ -58,43 +65,49 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  /* Subtle giấy dó paper grain texture */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  --paper-grain: none;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Dark Theme: "Đêm Hội Đèn Lồng" */
-  --bg-canvas: #161310;
-  --bg-surface: #221D18;
-  --bg-elevated: #2D261F;
-  --bg-sunken: #120F0C;
-  --border-subtle: #382F26;
-  --border-strong: #4F4236;
+  /* Dark Theme: Crisp Starry Midnight-Azure */
+  --bg-canvas: #0E1726;
+  --bg-surface: #17243B;
+  --bg-elevated: #21324F;
+  --bg-sunken: #0A111D;
+  --border-subtle: #2A3F61;
+  --border-strong: #3C5680;
 
-  --text-primary: #F2EAE0;
-  --text-secondary: #AFA191;
-  --text-muted: #857767;
-  --text-on-accent: #FCF9F3;
+  --text-primary: #F2F7FF;
+  --text-secondary: #9CB4D4;
+  --text-muted: #6E88AA;
+  --text-on-accent: #FFFFFF;
 
-  --accent-primary: #DD604A;
-  --accent-primary-hover: #E8705B;
-  --accent-primary-soft: rgba(221, 96, 74, 0.18);
+  --accent-primary: #FF7A5C;
+  --accent-primary-hover: #FF9077;
+  --accent-primary-soft: rgba(255, 122, 92, 0.2);
 
-  --accent-jade: #3AA084;
-  --accent-jade-hover: #47B395;
-  --accent-jade-soft: rgba(58, 160, 132, 0.18);
+  --accent-jade: #22C97A;
+  --accent-jade-hover: #36D88C;
+  --accent-jade-soft: rgba(34, 201, 122, 0.18);
 
-  --accent-brass: #DFB054;
-  --accent-brass-soft: rgba(223, 176, 84, 0.18);
+  --accent-brass: #FBBF24;
+  --accent-brass-soft: rgba(251, 191, 36, 0.2);
 
-  --backdrop-color: rgba(8, 6, 4, 0.68);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 1px rgba(0, 0, 0, 0.22);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.26);
-  --shadow-lg: 0 -8px 36px rgba(0, 0, 0, 0.58), 0 -1px 4px rgba(0, 0, 0, 0.32);
-  --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.28);
-  --inset-highlight: inset 0 1px 0 rgba(255, 245, 230, 0.06);
+  --accent-sky: #4DA8FF;
+  --accent-sky-hover: #6BB7FF;
+  --accent-sky-soft: rgba(77, 168, 255, 0.2);
+  --accent-pink: #F66DA2;
+  --accent-orange: #FF9F4A;
+  --navy-pill: #0A1220;
 
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  --backdrop-color: rgba(6, 11, 20, 0.72);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 -8px 36px rgba(0, 0, 0, 0.6), 0 -1px 4px rgba(0, 0, 0, 0.34);
+  --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.48), 0 3px 8px rgba(0, 0, 0, 0.3);
+  --inset-highlight: inset 0 1px 0 rgba(210, 232, 255, 0.08);
+
+  --paper-grain: none;
 }
